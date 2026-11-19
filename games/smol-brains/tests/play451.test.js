@@ -3,6 +3,9 @@
 //      put "a " before a name it looked up (ranks, callings, tiers, homes, machines, gems, furniture) uses it
 //   2. two banners: harvest.js's loom banner shares the kind "banner" with the yard banner (town.js), and its words took over
 //      the yard banner's button, so "change the banner" could not be had from the banner itself (row 198's sitting)
+//   3. the kids' hut (row 193): of four kids sent there at dusk only one got there, and a kid is grown by morning (a kid is
+//      150 s of play), so none woke less lonely. Now 90 s to walk, kept there through the night, and the morning counts
+//      every smol it took in, grown or not
 // node games/smol-brains/tests/play451.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -63,6 +66,44 @@ seeded(4512, () => {
   // a loom-only helper station (no other system gives it a use) still shows its words
   const ws = SB.World.addStructure(game.world, game, "torchpost", me.x - 1.2, me.z, { done: true });
   check("a torch post (a helper station nothing else uses) still shows its own words, and can be taken down", lab(ws) === SB.Harvest.machText(ws) && /take the torch post down/.test(lab(ws, "place")), lab(ws) + " / " + lab(ws, "place"));
+});
+
+console.log("3. a night at the kids' hut");
+seeded(4513, () => {
+  const { SB, game, me, P } = island(4513);
+  P.leave();
+  const D = SB.DAY_LENGTH, W = SB.World, w = game.world;
+  SB.Town.state(game);
+  const hm = SB.Society.home(game, 0);
+  let spot = null;
+  for (let r = 6; r < 30 && !spot; r += 2) for (let a = 0; a < 12 && !spot; a++) { const x = hm.x + Math.sin(a) * r, z = hm.z + Math.cos(a) * r; if (W.walkable(w, x, z) && W.depthAt(w, x, z) < 0.05) spot = { x, z }; }
+  const hut = W.addStructure(w, game, "dorm", spot.x, spot.z, { done: true });
+  // four kids, 14 to 22 paces off on dry ground, at the start of their kid days
+  const kids = [];
+  for (let a = 0; a < 40 && kids.length < 4; a++) { const r = 14 + (a % 4) * 2.6, x = hut.x + Math.sin(a * 1.7) * r, z = hut.z + Math.cos(a * 1.7) * r; if (W.walkable(w, x, z) && W.depthAt(w, x, z) < 0.05 && (!W.pathTo || true)) { const k = SB.Game.spawnSmol(game, { x, z, age: 70 }); if (k) kids.push(k); } }
+  check("four kids out by the hut", kids.length === 4 && kids.every(k => k.stage === 1), kids.map(k => k.stage).join(","));
+  // a little before dusk; then the island runs as the game does until the next dawn
+  game.time = Math.floor(game.time / D) * D + 0.80 * D; w.time = game.time;
+  const near = kids.map(() => 0), within = kids.map(() => 0), reached = kids.map(() => false); let nights = 0, dawned = false, lonelySet = false;
+  SB.bus.on("dawn", () => { dawned = true; });
+  for (let t = 0; t < 0.42 * D && !dawned; t += SB.TICK) {
+    SB.Game.step(game, SB.TICK);
+    if (w.night) { nights++; kids.forEach((k, i) => { const d = SB.dist(k.x, k.z, hut.x, hut.z); if (k.alive && d <= 4) { near[i]++; reached[i] = true; } if (k.alive && d < 12) within[i]++; }); }
+    const tday = (game.time / D) % 1;
+    if (!lonelySet && tday > 0.15 && tday < 0.18) { kids.forEach(k => { k.chem.lonely = 0.9; }); lonelySet = true; }
+  }
+  const frac = within.map(n => n / Math.max(1, nights)), at = near.map(n => n / Math.max(1, nights));
+  check("it got dark and came light", nights > 0 && dawned, nights + " ticks of night");
+  check("every kid got to the hut", reached.every(Boolean), reached.join(" "));
+  const mean = frac.reduce((a, b) => a + b, 0) / frac.length; // 0.38 on 4.50 (the same island and kids)
+  check("together they spent most of the night by it (within 12 paces, where the morning counts; a meal takes a kid away)", mean > 0.65 && frac.every(f => f > 0.35), "mean " + mean.toFixed(2) + ": " + frac.map(f => f.toFixed(2)).join(" ") + "; at the door " + at.map(f => f.toFixed(2)).join(" "));
+  const by = kids.map(k => SB.dist(k.x, k.z, hut.x, hut.z) < 12), fed = kids.map(k => k.chem.hunger <= 0.6);
+  const where = kids.map((k, i) => SB.dist(k.x, k.z, hut.x, hut.z).toFixed(1) + (fed[i] ? "" : " (hungry " + k.chem.hunger.toFixed(2) + ")")).join(", ");
+  check("at dawn every kid not off eating is by it, and three of the four in all (a hungry kid eats first)", kids.every((k, i) => by[i] || !fed[i]) && by.filter(Boolean).length >= 3, where);
+  check("they grew up overnight, as kids do", kids.every(k => k.stage >= 3), kids.map(k => k.stage).join(","));
+  check("every one by it woke less lonely (0.9 the hour before dawn)", kids.every((k, i) => !by[i] || k.chem.lonely < 0.65), kids.map(k => k.chem.lonely.toFixed(2)).join(" "));
+  check("a sleepover was counted", (hut.data.sleepovers || 0) >= 1, hut.data.sleepovers);
+  check("the marks are gone with the night", kids.every(k => !k.dormBed));
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");

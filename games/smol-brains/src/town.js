@@ -2658,9 +2658,10 @@
         if (who) { try { SB.Creature.learnWord(who, wd, 0.5, game); d.taught = (d.taught || 0) + 1; } catch (e2) {} }
       } else if (b.kind === "pond" && dn % 3 === 0 && K.fish && !winter) U.addStock(b, "fish", 1, 3);
       else if (b.kind === "playground" && (d.toys || 0) < 5 && adults.some(function (o) { return SB.dist(o.x, o.z, b.x, b.z) < 20; }) && dn % 2 === 0) d.toys = (d.toys || 0) + 1;
-      else if (b.kind === "dorm" || b.kind === "treehouse") { var n = 0; smols.forEach(function (o) { if (o.stage != null && o.stage <= 2 && SB.dist(o.x, o.z, b.x, b.z) < 12) { o.chem.lonely = lower(o.chem.lonely, 0.3); o.chem.bored = lower(o.chem.bored, 0.2); n++; } }); if (n >= 2) { d.sleepovers = (d.sleepovers || 0) + 1; emit("townSleepover", { st: b, n: n }); } }
+      else if (b.kind === "dorm" || b.kind === "treehouse") { var n = 0; smols.forEach(function (o) { var mine = o.dormBed && o.dormBed.id === b.id; if (((o.stage != null && o.stage <= 2) || mine) && SB.dist(o.x, o.z, b.x, b.z) < 12) { o.chem.lonely = lower(o.chem.lonely, 0.3); o.chem.bored = lower(o.chem.bored, 0.2); n++; } }); if (n >= 2) { d.sleepovers = (d.sleepovers || 0) + 1; emit("townSleepover", { st: b, n: n }); } }
       else if (b.kind === "statue" && !b.name) T.carve(game, b);
     });
+    smols.forEach(function (o) { if (o.dormBed) o.dormBed = null; }); // the night at the kids' hut is over
   }
   T.carve = function (game, b) {
     var ch = game.chronicle || [], e = ch[ch.length - 1], txt = e ? (Array.isArray(e) ? e[2] : e.txt || e.text) : null;
@@ -2687,7 +2688,9 @@
     if (allBeaten(game)) T.callTrader(game, "grump");
     var s = st(game);
     if (!game.offline && SB.Creature.sendTo) structs(game, function (b) { return b.done && (b.kind === "dorm" || b.kind === "treehouse") && T.works(b); }).slice(0, 2).forEach(function (b) {
-      game.creatures.forEach(function (o) { if (isSmol(o) && o.stage != null && o.stage >= 1 && o.stage <= 2 && o !== me() && SB.dist(o.x, o.z, b.x, b.z) < 25) SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 40); });
+      // 4.51 (proof pass row 193): 90 s to get there (40 was too short for a kid 25 paces off), and the kid is marked as the
+      // hut's for the night: called back if it wanders off awake, and it wakes less lonely there even if it grew up overnight
+      game.creatures.forEach(function (o) { if (isSmol(o) && o.stage != null && o.stage >= 1 && o.stage <= 2 && o !== me() && SB.dist(o.x, o.z, b.x, b.z) < 25 && SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 90)) o.dormBed = { id: b.id, until: Math.round(game.time + SB.DAY_LENGTH * 0.5) }; });
     });
     void s;
   }
@@ -2714,6 +2717,17 @@
   /* ---------------- the slow tick ---------------- */
   var AURA = { pond: 6, playground: 6, treehouse: 6, banner: 6, statue: 5, beaconlamp: 14, tidestone: 10, watchfire: 7, camp: 4 };
   var tT = 0, sT = 0, aT = 0;
+  // a kid marked for the kids' hut at dusk: awake and wandering off in the night, it is called back, no more than every
+  // 20 s. A hungry kid (over 0.6) is left to eat first. The mark goes at dawn or when the hut does
+  function dormKeep(game, o) {
+    var m = o.dormBed, b = m && game.world.structures.find(function (s) { return s.id === m.id; });
+    if (!m || typeof m !== "object" || game.time > m.until || !b || !b.done) { o.dormBed = null; return; }
+    if (game.offline || o.asleep || o._pov || o.heldBy || o === me() || !SB.Creature.sendTo || (o.chem && o.chem.hunger > 0.6)) return;
+    if (SB.dist(o.x, o.z, b.x, b.z) <= 4 || (o.action && o.action.called && SB.dist(o.action.tx, o.action.tz, b.x, b.z) < 3)) return;
+    if (o._dormCall && game.time - o._dormCall < 20) return;
+    o._dormCall = game.time;
+    SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 60);
+  }
   function slow(game, step) {
     var list = structs(game, function (b) { return b.done && (!!AURA[b.kind] || b.kind === "bell" || b.kind === "plate") && T.works(b); }), night = !!game.world.night, cs = game.creatures, c = me(), s = st(game);
     var lighter = structs(game, function (b) { return b.kind === "lamp" && b.done && !!T.keeper(game, b); }).length > 0, lamps = lighter && night ? T.all(game, "lamp") : [];
@@ -2724,6 +2738,7 @@
       if (o.species !== "smol") continue;
       var ch = o.chem;
       if (o.hireT > game.time && c && o.hireBy === c.id && !game.offline && !o.asleep && SB.dist(o.x, o.z, c.x, c.z) > 6 && SB.Creature.sendTo) SB.Creature.sendTo(o, c.x + 1, c.z + 1, game, 20);
+      if (o.dormBed) dormKeep(game, o);
       if (o.blessT > game.time) { if (ch.health < 1) ch.health = Math.min(1, ch.health + 0.004 * step); ch.fear = lower(ch.fear, 0.01 * step); }
       if (poorly(o)) for (j = 0; j < swings.length; j++) if (SB.dist(o.x, o.z, swings[j].x, swings[j].z) <= 5) ch.bored = Math.min(1, (ch.bored || 0) + (o.stage != null && o.stage < 3 ? 0.02 : 0.005) * step);
       for (j = 0; j < lamps.length; j++) if (SB.dist(o.x, o.z, lamps[j].x, lamps[j].z) <= 10) ch.fear = lower(ch.fear, 0.008 * step);
