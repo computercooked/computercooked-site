@@ -4,6 +4,8 @@
 //      (0.85): one bite and it was sent home. Loa (island 101 on 4.49, a hide spell on, food across water) went home
 //      through the water six times in six minutes and died five paces short of a berry
 //      (smol-brains-handover/4.49-the-two-that-starved.txt). Now it stays out until its hunger is down to 0.5
+//   2. the friends upkeep (traits, wishes, moods) visits six smols every 2 s, but never one smol twice in a round. On an
+//      island of under six it came back to the same smol: a greedy one alone got its +0.02 hunger six times every 2 s
 // node games/smol-brains/tests/play450.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -59,21 +61,24 @@ seeded(4501, () => {
   let meals = 0, turnedHome = 0, hungerAtTurn = [], wasOut = false, fedAt = -1;
   SB.bus.on("eat", d => { if (d && d.c === me) meals++; });
   // "turned home": it is held (the shelter's own idle, or the walk home) while its hunger is still over 0.5
-  const heldNow = () => !!me.action && ((me.action.verb === SB.V.wander && me.action.called) || me.action.verb === SB.V.idle) && SB.dist(me.x, me.z, spot.x, spot.z) > 3;
+  const heldNow = () => !!me.action && me.action.verb === SB.V.wander && me.action.called && SB.dist(me.action.tx, me.action.tz, hm.x, hm.z) < 4; // the shelter's walk home
   const t0 = game.time;
   step(SB, game, 150, () => {
     hold();
-    if (me.letOut) wasOut = true;
-    if (wasOut && !me.letOut && fedAt < 0) fedAt = game.time - t0;
-    if (wasOut && me.letOut && me.chem.hunger > C.LET_OUT_FED && me.chem.hunger <= C.STARVING && heldNow() && !(me._held)) { me._held = true; turnedHome++; hungerAtTurn.push(me.chem.hunger.toFixed(2)); }
+    // judged by where it is and how hungry, not by the 4.50 flag, so the check means the same on the old rule
+    if (me.chem.hunger > C.STARVING && SB.dist(me.x, me.z, hm.x, hm.z) > 4) wasOut = true;
+    if (wasOut && me.chem.hunger <= 0.5 && fedAt < 0) fedAt = game.time - t0;
+    if (wasOut && fedAt < 0 && me.chem.hunger > 0.5 && me.chem.hunger <= 0.85 && heldNow() && !(me._held)) { me._held = true; turnedHome++; hungerAtTurn.push(me.chem.hunger.toFixed(2)); }
     if (!heldNow()) me._held = false;
-    return me.alive;
+    return me.alive && fedAt < 0; // stops once it is fed
   });
-  check("starving, it was let out", wasOut);
+  check("starving, it was let out", wasOut && (fedAt >= 0 || me.letOut));
   check("it ate more than one thing before it went home", meals >= 2, meals + " meals");
   check("it was not sent home while its hunger was still over 0.5", turnedHome === 0, turnedHome + " times, at " + hungerAtTurn.join(" "));
-  check("once fed (hunger 0.5 or under), it is held at home again", fedAt >= 0 && me.chem.hunger <= C.STARVING && !me.letOut, fedAt >= 0 ? "fed after " + Math.round(fedAt) + "s, hunger now " + me.chem.hunger.toFixed(2) : "never fed");
-  step(SB, game, 40, hold);
+  step(SB, game, 1, hold); // its next think
+  check("once fed (hunger 0.5 or under), the let-out ends", fedAt >= 0 && me.chem.hunger <= C.LET_OUT_FED && !me.letOut, fedAt >= 0 ? "fed after " + Math.round(fedAt) + "s, hunger now " + me.chem.hunger.toFixed(2) : "never fed");
+  // fed, it is held again: back home while it is not starving (hunger kept under the line for the walk)
+  step(SB, game, 40, () => { hold(); me.chem.hunger = Math.min(me.chem.hunger, 0.6); });
   check("and goes back to shelter", SB.dist(me.x, me.z, hm.x, hm.z) < 6, SB.dist(me.x, me.z, hm.x, hm.z).toFixed(1) + " paces from home");
   check("it lived", me.alive && me.chem.health > 0.5);
   // the old rule's flicker in numbers: a smol just under 0.85 that was let out is not held
@@ -84,6 +89,30 @@ seeded(4501, () => {
   me.shelterT = 0; me.hideAt = null; me.chem.hunger = 0.7;
   step(SB, game, 1);
   check("no shelter and no hiding: nothing is left set", !me.letOut);
+});
+
+console.log("2. the friends upkeep visits a smol once a round");
+seeded(4502, () => {
+  const { SB, game, w } = island(101), F = SB.Friends;
+  const hm = SB.Society.home(game, 0);
+  const count = n => {
+    const cs = []; for (let i = 0; i < n; i++) cs.push(put(SB, game, hm.x + i, hm.z + 1, { hunger: 0.2 }));
+    const seen = {}, v0 = F.visit; F.visit = (g, c) => { seen[c.id] = (seen[c.id] || 0) + 1; return v0(g, c); };
+    step(SB, game, 20, () => { cs.forEach(c => { c.chem.hunger = 0.2; }); });
+    F.visit = v0;
+    const most = Math.max.apply(null, cs.map(c => seen[c.id] || 0));
+    cs.forEach(c => { c.alive = false; c.gone = true; }); game.creatures = game.creatures.filter(c => c.alive);
+    return most;
+  };
+  const one = count(1);
+  check("one smol alone: about one visit every 2 s (10 in 20 s), not six", one >= 9 && one <= 11, one + " visits");
+  const three = count(3);
+  check("three smols: each about once every 2 s", three >= 9 && three <= 11, three + " visits at most");
+  // a greedy smol alone: its hunger over 20 s is the trait's 0.02 a visit, not six times that
+  const me = put(SB, game, hm.x + 1, hm.z + 1, { hunger: 0.2 });
+  F.grantTrait(game, me, false); me.fr.trait = "greedy";
+  const h0 = me.chem.hunger; step(SB, game, 20, () => { if (me.action && me.action.verb === SB.V.eat) me.action = null; });
+  check("a greedy smol alone gains under 0.4 hunger in 20 s (0.8 on 4.49)", me.chem.hunger - h0 < 0.4, (me.chem.hunger - h0).toFixed(2));
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");
