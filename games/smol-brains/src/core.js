@@ -74,8 +74,12 @@
   SB.STAGES = [
     { id: "baby", name: "baby", from: 0, scale: 0.55 },
     { id: "kid", name: "kid", from: 60, scale: 0.72 },
-    { id: "teen", name: "teen", from: 130, scale: 0.86 },
-    { id: "adult", name: "adult", from: 210, scale: 1 },
+    // 4.54 (cc-lead): a smol is little for longer. Teen from 250 s (it was 130) and grown from 450 s (it was 210): players
+    // see kids for twice as long, and the islands hold as many smols and eggs as before (smol-brains-handover/
+    // 4.53-population-measure-correction.txt). A whole night as a kid would need 1300 s and costs a third of the eggs, so
+    // that part is "young" (creature.js C.young, 4.52), from 450 s to 1300 s now
+    { id: "teen", name: "teen", from: 250, scale: 0.86 },
+    { id: "adult", name: "adult", from: 450, scale: 1 },
     { id: "elder", name: "elder", from: 2100, scale: 0.97 }
   ];
   SB.BASE_LIFESPAN = 2700; // ± genome.lifespan (about 45 min at 1x)

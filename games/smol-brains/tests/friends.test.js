@@ -15,7 +15,7 @@ seeded(4340, () => {
   const game = SB.Game.newGame(88); SB.Game.current = game; game.tutorial.done = true;
   SB.Game.hatch(game, game.world.items.find(o => o.data && o.data.pod));
   const nest = game.world.T.nest;
-  const mk = (name, sex, dx, dz, age) => { const c = SB.Game.spawnSmol(game, { name, sex, x: nest.x + dx, z: nest.z + dz, age: age == null ? 400 : age }); if (game.creatures.indexOf(c) < 0) game.creatures.push(c); c.tier = 3; return c; };
+  const mk = (name, sex, dx, dz, age) => { const c = SB.Game.spawnSmol(game, { name, sex, x: nest.x + dx, z: nest.z + dz, age: age == null ? SB.STAGES[3].from + 190 : age }); if (game.creatures.indexOf(c) < 0) game.creatures.push(c); c.tier = 3; return c; };
   const me = SB.Game.smols(game)[0]; me.tier = 3; me.stage = 3; me.x = nest.x + 6; me.z = nest.z + 6;
   const bo = mk("Bo", "f", 7, 6), cy = mk("Cy", "m", 8, 7), di = mk("Di", "f", 9, 5), kid = mk("Pup", "m", 5, 8, 70);
   const all = [bo, cy, di, kid];
@@ -268,7 +268,7 @@ seeded(4341, () => {
   const game = SB.Game.newGame(91); SB.Game.current = game; game.tutorial.done = true;
   SB.Game.hatch(game, game.world.items.find(o => o.data && o.data.pod));
   const nest = game.world.T.nest;
-  const mk = (name, sex, dx, dz, age, tier) => { const c = SB.Game.spawnSmol(game, { name, sex, x: nest.x + dx, z: nest.z + dz, age: age == null ? 400 : age }); if (game.creatures.indexOf(c) < 0) game.creatures.push(c); c.tier = tier == null ? 3 : tier; return c; };
+  const mk = (name, sex, dx, dz, age, tier) => { const c = SB.Game.spawnSmol(game, { name, sex, x: nest.x + dx, z: nest.z + dz, age: age == null ? SB.STAGES[3].from + 190 : age }); if (game.creatures.indexOf(c) < 0) game.creatures.push(c); c.tier = tier == null ? 3 : tier; return c; };
   const me = SB.Game.smols(game)[0]; me.tier = 3; me.stage = 3; me.x = nest.x + 6; me.z = nest.z + 6;
   const bo = mk("Bo", "f", 7, 6), cy = mk("Cy", "m", 8, 7), di = mk("Di", "f", 9, 5), kid = mk("Pup", "m", 5, 8, 70), old = mk("Gran", "f", 6, 9, 2200), baby = mk("Bub", "f", 7, 8, 5);
   kid.parents = [bo.id, cy.id]; baby.parents = [bo.id, cy.id];
@@ -813,7 +813,7 @@ seeded(4341, () => {
   game.world.fires.pop(); game.world.night = false; bo.look.wings = 0; bo.genome.genes.glow = 0.2;
   bo.fr.boon = "family"; const heir = mk("Heir", "f", 4, 9, 2); heir.parents = [bo.id]; SB.bus.emit("hatch", { c: heir, obj: { data: {} } });
   check("a smol whose life wish came true passes something on", heir.fr.born === "family" && F.cont(heir) === 70 && heir.fr.luck >= 0.15);
-  const teen = mk("Tee", "m", 5, 9, 150);
+  const teen = mk("Tee", "m", 5, 9, SB.STAGES[2].from + 20); // 4.54: a teen (150 s was one when teens began at 130)
   check("teens have teen-sized wishes", teen.stage === 2 && ["mentor", "catch", "crowd"].indexOf(F.young(game, teen).def.id) >= 0);
   [old, bo].forEach(c => { c.asleep = false; c.x = nest.x + 2; c.z = nest.z + 2; }); F.state(game).eve = null; ev = []; SB.bus.emit("dusk", {});
   check("at dusk the grown-ups get a class too", got("eveningClass").length === 1);

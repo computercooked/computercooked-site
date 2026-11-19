@@ -24,6 +24,7 @@ return BODY_R*st.scale*((c.look&&c.look.size)||1)*(c.species==="grump"?1.1:1)*(1
 };
 C.TALKER_LIFE=1.4;
 C.YOUNG_UNTIL=1300;
+C.GROWN_WAS=210;C.GROWN_SHIFT=Math.max(0,SB.STAGES[3].from-C.GROWN_WAS);
 C.young=function(c){return!!c&&c.species==="smol"&&(c.age||0)<C.YOUNG_UNTIL;};
 C.youngGrown=function(c){return!!c&&c.species==="smol"&&c.stage===3&&(c.age||0)<C.YOUNG_UNTIL;};
 C.stageName=function(c){return C.youngGrown(c)?"young":(SB.STAGES[c&&c.stage]||SB.STAGES[3]).name;};
@@ -91,6 +92,7 @@ lifespan:SB.BASE_LIFESPAN*(0.8+0.4*gene(genome,"lifespan",0.5))
 };
 derive(c);
 if(lifeK(c)>1){c.lifespan*=lifeK(c);c.lifeX=1;c.stage=stageFor(c.age,c);}
+if(c.species==="smol"&&age>=SB.STAGES[3].from)c.lifespan+=C.GROWN_SHIFT;
 c.brain=o.brain||C.newBrain(genome,c.tier,game.rng);
 if(c.species==="grump"){c.chem.hunger=0.5;c.chem.anger=0.3;}
 if(c.stage===0)c.chem.hunger=0.45;
@@ -129,6 +131,7 @@ if(c.tribe==null)c.tribe=0;
 if(c.sex!=="f"&&c.sex!=="m")c.sex=c.id%2?"f":"m";
 c.clade=c.genome.clade||0;
 c.thinkT=0.5;c.chatT=4;c.tapCount=0;c.tapT=0;c.stuckT=0;c.eggCooldown=c.eggCooldown||0;c.inspired=c.inspired||0;
+if(c.species==="smol"&&p.stage>=3&&c.age<SB.STAGES[3].from){c.lifespan+=SB.STAGES[3].from-c.age;c.age=SB.STAGES[3].from;}
 c.stage=stageFor(c.age,c);
 c.iq=C.iq(c,true);
 if(M())M().revive(c);

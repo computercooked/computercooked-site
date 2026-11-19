@@ -1933,7 +1933,7 @@ if(SB.Render&&SB.Render.flash&&live(game))SB.Render.flash(0.7,true);
 return ok("⛈ the caged storm bursts out: "+n+" grump"+(n>1?"s":"")+" struck silly and sent running",{n:n});
 }},
 jointtea:{label:"drink the joint tea",go:function(game,c){PW.buff(c,"limber",600,game);return ok("🍵 your knees stop creaking for a good while");}},
-youthberry:{label:"eat the youth berry",go:function(game,c){if(c.age<300)return fail("you are young enough");c.age=Math.max(210,c.age-700);if(SB.Creature.stageFor)c.stage=SB.Creature.stageFor(c.age,c);emit("younger",{c:c});return ok("🫐 a season falls off "+(inBody(c)?"you":c.name));}},
+youthberry:{label:"eat the youth berry",go:function(game,c){if(c.age<SB.STAGES[3].from+90)return fail("you are young enough");c.age=Math.max(SB.STAGES[3].from,c.age-700);if(SB.Creature.stageFor)c.stage=SB.Creature.stageFor(c.age,c);emit("younger",{c:c});return ok("🫐 a season falls off "+(inBody(c)?"you":c.name));}},
 glowseed:{label:"swallow the glow seed",go:upgrade("pep",3,"🌟 your inner light grows: every power costs a tenth less pep")},
 luckstone:{label:"rub the luck stone",go:upgrade("luck",3,"🍀 lucky: picking, chopping, mining and fishing turn up more")},
 skillstone:{label:"read the skill stone",go:function(game,c){
@@ -2072,7 +2072,7 @@ var genes;try{genes=G.unsnap(f.gx);}catch(e){genes=null;}
 if(!genes||!G.random)return fail("the Lantern can't remember "+f.name+" well enough");
 var genome=G.random(dice(game,"back:"+f.id),{species:"smol"});
 for(var gk in genes)if(genome.genes[gk]!=null)genome.genes[gk]=genes[gk];
-var c=SB.Game.spawnSmol(game,{genome:genome,name:f.name,x:g.x+0.8,z:g.z+0.4,age:400,gen:f.gen,parents:f.parents,how:"returned"});
+var c=SB.Game.spawnSmol(game,{genome:genome,name:f.name,x:g.x+0.8,z:g.z+0.4,age:SB.STAGES[3].from+190,gen:f.gen,parents:f.parents,how:"returned"});
 g.data.risen=1;
 var p=m2(c);p.back=1;p.scars=1;U.bump();
 note(game,"🕯 "+c.name+" walked back out of the dark. it is a little see-through now, and the glooms can't touch it.");

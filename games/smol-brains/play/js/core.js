@@ -51,8 +51,8 @@ SB.SPEEDS=[0,1,2,4,8,16];
 SB.STAGES=[
 {id:"baby",name:"baby",from:0,scale:0.55},
 {id:"kid",name:"kid",from:60,scale:0.72},
-{id:"teen",name:"teen",from:130,scale:0.86},
-{id:"adult",name:"adult",from:210,scale:1},
+{id:"teen",name:"teen",from:250,scale:0.86},
+{id:"adult",name:"adult",from:450,scale:1},
 {id:"elder",name:"elder",from:2100,scale:0.97}
 ];
 SB.BASE_LIFESPAN=2700;

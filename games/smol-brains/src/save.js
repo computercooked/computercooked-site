@@ -443,6 +443,7 @@
       genome: SB.Genome.encode(c.genome), brain: c.brain ? plain(SB.Brain.serialize(c.brain), 0) : null,
       vocab: vocab, ideas: ideas, age: Math.min(Math.round(c.age || 0), SB.STAGES[3].from)
     };
+    payload.g = SB.STAGES[3].from; // 4.54: the age "grown" came at when this code was made (210 s before; a code with no g is from then)
     if (c.sex === "f" || c.sex === "m") payload.sex = c.sex; // 4.53: a smol keeps its sex between islands (it was rolled again on arrival: a girl could arrive a boy)
     if (SB.Collect) {
       if (c.oid) payload.oid = c.oid;
@@ -478,7 +479,7 @@
     for (var id in obj(p.ideas)) if (SB.Ideas.BY_ID[id]) ideas[id] = 1;
     var name = String(p.name || "smol").replace(/[\u0000-\u001f]/g, "").trim().slice(0, 24) || "smol";
     var oid = typeof p.oid === "string" ? p.oid.slice(0, 40) : null;
-    return { name: name, gen: Math.max(1, Math.floor(num(p.gen, 1))), genome: genome, brain: p.brain || null, vocab: vocab, ideas: ideas, age: SB.clamp(num(p.age, 0), 0, SB.STAGES[3].from), sex: p.sex === "f" || p.sex === "m" ? p.sex : null,
+    return { name: name, gen: Math.max(1, Math.floor(num(p.gen, 1))), genome: genome, brain: p.brain || null, vocab: vocab, ideas: ideas, age: num(p.age, 0) >= num(p.g, 210) ? SB.STAGES[3].from : SB.clamp(num(p.age, 0), 0, SB.STAGES[3].from), sex: p.sex === "f" || p.sex === "m" ? p.sex : null,
       oid: oid, ser: num(p.ser, 0), key: SB.Collect ? SB.Collect.importKey(typeof p.genome === "string" ? p.genome : JSON.stringify(p.genome), oid) : null };
   };
 })();

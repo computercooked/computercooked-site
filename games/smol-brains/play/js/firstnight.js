@@ -34,7 +34,7 @@ FN.start=function(game){
 var st=game.tutorial;
 var nest=game.world.T.nest,w=game.world,x=nest.x+3,z=nest.z+1.5;
 for(var a=0;a<12&&!W().walkable(w,x,z);a++){x=nest.x+Math.cos(a)*3;z=nest.z+Math.sin(a)*3;}
-var pip=SB.Game.spawnSmol(game,{genome:SB.Genome.forTier(game.rng,0),name:"Pip",x:x,z:z,age:260,how:"story"});
+var pip=SB.Game.spawnSmol(game,{genome:SB.Genome.forTier(game.rng,0),name:"Pip",x:x,z:z,age:SB.STAGES[3].from+50,how:"story"});
 pip.pip=true;pip.asleep=false;pip.chem.hunger=0.8;
 st.night={v:2,s:"wake",t:0,pip:pip.id,grump:null,sticks:0,stickIds:[],lit:null,bush:null};
 var later=game.time+SB.DAY_LENGTH;

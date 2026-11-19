@@ -39,6 +39,7 @@
   // and it still counts for the kids' hut, lessons and the growing-up card. A day is 1200 s, so a smol hatched at any hour
   // is still young at its first dusk. A player reads "young" for it, never "kid" or "child"
   C.YOUNG_UNTIL = 1300;
+  C.GROWN_WAS = 210; C.GROWN_SHIFT = Math.max(0, SB.STAGES[3].from - C.GROWN_WAS); // 4.54: grown came at 210 s until now
   C.young = function (c) { return !!c && c.species === "smol" && (c.age || 0) < C.YOUNG_UNTIL; };            // hatchling to young
   C.youngGrown = function (c) { return !!c && c.species === "smol" && c.stage === 3 && (c.age || 0) < C.YOUNG_UNTIL; }; // grown, and young
   C.stageName = function (c) { return C.youngGrown(c) ? "young" : (SB.STAGES[c && c.stage] || SB.STAGES[3]).name; };
@@ -113,6 +114,10 @@
     };
     derive(c);
     if (lifeK(c) > 1) { c.lifespan *= lifeK(c); c.lifeX = 1; c.stage = stageFor(c.age, c); }
+    // 4.54: a smol that comes to the island already grown (a pod's survivor, a stranger, a smol from a code) is made at
+    // "grown, and a little": with grown at 450 s in place of 210 that alone would make every arrival 240 s older and take
+    // those seconds off its life. It keeps the years ahead of it that it had
+    if (c.species === "smol" && age >= SB.STAGES[3].from) c.lifespan += C.GROWN_SHIFT;
     c.brain = o.brain || C.newBrain(genome, c.tier, game.rng);
     if (c.species === "grump") { c.chem.hunger = 0.5; c.chem.anger = 0.3; }
     if (c.stage === 0) c.chem.hunger = 0.45;
@@ -152,6 +157,9 @@
     if (c.sex !== "f" && c.sex !== "m") c.sex = c.id % 2 ? "f" : "m"; // older saves
     c.clade = c.genome.clade || 0;
     c.thinkT = 0.5; c.chatT = 4; c.tapCount = 0; c.tapT = 0; c.stuckT = 0; c.eggCooldown = c.eggCooldown || 0; c.inspired = c.inspired || 0;
+    // 4.54: a save from before grown moved to 450 s holds grown smols under that age. Each stays grown, with the years ahead
+    // of it that it had (only such a save has a grown smol this young, so this cannot fire twice)
+    if (c.species === "smol" && p.stage >= 3 && c.age < SB.STAGES[3].from) { c.lifespan += SB.STAGES[3].from - c.age; c.age = SB.STAGES[3].from; }
     c.stage = stageFor(c.age, c);
     c.iq = C.iq(c, true);
     if (M()) M().revive(c);

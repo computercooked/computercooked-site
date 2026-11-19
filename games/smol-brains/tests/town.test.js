@@ -257,7 +257,7 @@ seeded(4341, () => {
   const game = SB.Game.newGame(89); SB.Game.current = game; game.tutorial.done = true;
   SB.Game.hatch(game, game.world.items.find(o => o.data && o.data.pod));
   const nest = game.world.T.nest;
-  const mk = (name, dx, dz, age) => { const c = SB.Game.spawnSmol(game, { name, sex: "f", x: nest.x + dx, z: nest.z + dz, age: age == null ? 400 : age }); if (game.creatures.indexOf(c) < 0) game.creatures.push(c); c.tier = 3; return c; };
+  const mk = (name, dx, dz, age) => { const c = SB.Game.spawnSmol(game, { name, sex: "f", x: nest.x + dx, z: nest.z + dz, age: age == null ? SB.STAGES[3].from + 190 : age }); if (game.creatures.indexOf(c) < 0) game.creatures.push(c); c.tier = 3; return c; };
   const me = SB.Game.smols(game)[0]; me.tier = 4; me.stage = 3; me.x = nest.x + 6; me.z = nest.z + 6;
   const bo = mk("Bo", 7, 6), cy = mk("Cy", 8, 7), di = mk("Di", 9, 5), pup = mk("Pup", 5, 8, 70);
   const ev = {}; ["townBought", "townHaggle", "townService", "townCaller", "townWorked", "townBurnout", "townPromoted", "townJobsDone", "townAsk", "townFunded", "townTithe", "townLook", "townPainted", "townAddon", "townMate", "townCamp", "townCarried", "townSetDown", "townBell", "townAlarm", "townFed", "townSleepover", "townCoinDrop", "townWill", "townHeld", "townMarker", "townPassOut", "townRoofFell", "townDayEnd", "townCrateSold", "townShopSales", "townWoke", "townWord", "townPlay", "townThunder", "townSwap", "townBarter", "townWash", "townCleared", "townPackFetched", "townInvest", "townSpec", "townDayOff", "townSignal", "townFeast", "townPlot", "townTidied", "townSwept", "townBarricade"].forEach(n => SB.bus.on(n, d => { ev[n] = (ev[n] || 0) + 1; }));
