@@ -727,6 +727,20 @@ if(tr==="curious"&&!c._pov&&Sv().spawn&&dice(game,"find:"+c.id+":"+d)()<0.25){va
 }
 F._dawn=dawn;
 var tT=0,slowT=0,playT=50,cursor=0;
+F.VISIT_REF=2*20/6;
+var DOSED=["hunger","fear","pain","bored","lonely","anger","sleepy","cold","tired","love"],DOSED_F=["in","aw","coat"];
+function dosed(game,c){
+var last=c._frV,k=last==null?1:Math.max(0,Math.min(3,(game.time-last)/F.VISIT_REF)),ch=c.chem,f=c.fr,b={},bf={},i,key;
+c._frV=game.time;
+if(ch)for(i=0;i<DOSED.length;i++){key=DOSED[i];if(typeof ch[key]==="number")b[key]=ch[key];}
+if(f)for(i=0;i<DOSED_F.length;i++){key=DOSED_F[i];if(typeof f[key]==="number")bf[key]=f[key];}
+F.visit(game,c);
+if(k===1)return;
+ch=c.chem;f=c.fr;
+if(ch)for(key in b)if(typeof ch[key]==="number"&&ch[key]!==b[key])ch[key]=Math.max(0,Math.min(1,b[key]+(ch[key]-b[key])*k));
+if(f)for(key in bf)if(typeof f[key]==="number"&&f[key]!==bf[key]&&Math.abs(f[key]-bf[key])<=2.0001)f[key]=Math.max(0,bf[key]+(f[key]-bf[key])*k);
+}
+F.dosed=dosed;
 function visit(game,c){
 if(!isSmol(c))return;
 lifeCheck(game,c);
@@ -748,7 +762,7 @@ errandTick(game);followTick(game);matchTick(game);wedTick(game);festTick(game);s
 if((slowT-=step)<=0){
 slowT=2;
 var list=SB.Game.smols(game);
-for(var i=0;i<Math.min(6,list.length);i++){cursor=(cursor+1)%list.length;F.visit(game,list[cursor]);}
+for(var i=0;i<Math.min(6,list.length);i++){cursor=(cursor+1)%list.length;dosed(game,list[cursor]);}
 }
 if(story(game))return;
 if((playT-=step)<=0){

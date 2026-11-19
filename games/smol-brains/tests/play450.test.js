@@ -12,6 +12,8 @@
 //   4. a camp pitched by an opened crashed pod is "the wreck den", by a shut one "the pod den" (proof-pass row 190: the
 //      wreck den could never be had). A badly hurt defender making for home is in threats.test.js section 6
 //   5. a beast's notice posted before 4.49 gets the line its beast now gives ("see its pack off first"), once an island
+//   6. the upkeep's doses follow the time since a smol's last visit (cc-lead): a greedy smol gains hunger from its trait
+//      at the same rate on a 3-smol island and a 20-smol island (each visit's dose was the same however often it came)
 // node games/smol-brains/tests/play450.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -189,6 +191,20 @@ seeded(4505, () => {
   check("a done one is left as it was", shut.t === "drive off a grump hound", shut.t);
   D.state(game);
   check("and only once", open.t === "drive off a grump hound (see its pack off first)", open.t);
+});
+
+console.log("6. the same trait rate on any island");
+seeded(4506, () => {
+  const rate = n => {
+    const { SB, game } = island(101), F = SB.Friends, hm = SB.Society.home(game, 0);
+    const cs = []; for (let i = 0; i < n; i++) { const c = put(SB, game, hm.x + (i % 5), hm.z + Math.floor(i / 5), { hunger: 0.2 }); c.stage = 3; F.grantTrait(game, c, false); c.fr.trait = "greedy"; cs.push(c); }
+    // only the upkeep runs (no chemistry, no eating), for two minutes
+    for (let t = 0; t < 120; t += 0.5) { game.time += 0.5; F.tick(game, 0.5); }
+    return cs.reduce((a, c) => a + (c.chem.hunger - 0.2), 0) / n / 120;
+  };
+  const r3 = rate(3), r20 = rate(20), want = 0.02 / (2 * 20 / 6);
+  check("3 smols and 20 smols: the same hunger rate from the greedy trait, per smol", Math.abs(r3 - r20) < want * 0.25, (r3 * 60).toFixed(3) + " and " + (r20 * 60).toFixed(3) + " a minute");
+  check("and it is the twenty-smol island's rate (0.02 a visit, a visit every 6.7 s)", Math.abs(r20 - want) < want * 0.25, (want * 60).toFixed(3) + " a minute wanted");
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");

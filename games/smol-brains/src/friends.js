@@ -802,6 +802,25 @@
 
   /* ---------------- the frame ---------------- */
   var tT = 0, slowT = 0, playT = 50, cursor = 0;
+  // 4.50 (cc-lead): a visit's doses (a trait's +hunger or -fear, a need's +bored, the counters that end in a mood) were
+  // per visit, so a smol on an island of under twenty was dosed more often than one on a big island: on three smols a
+  // smol is visited every 2 s, on twenty every 6.7 s. Now what a visit changes is scaled by the time since that smol's
+  // last visit against F.VISIT_REF, the gap on a twenty-smol island, so the rate per smol is the same on any island
+  F.VISIT_REF = 2 * 20 / 6;
+  var DOSED = ["hunger", "fear", "pain", "bored", "lonely", "anger", "sleepy", "cold", "tired", "love"], DOSED_F = ["in", "aw", "coat"];
+  function dosed(game, c) {
+    var last = c._frV, k = last == null ? 1 : Math.max(0, Math.min(3, (game.time - last) / F.VISIT_REF)), ch = c.chem, f = c.fr, b = {}, bf = {}, i, key;
+    c._frV = game.time;
+    if (ch) for (i = 0; i < DOSED.length; i++) { key = DOSED[i]; if (typeof ch[key] === "number") b[key] = ch[key]; }
+    if (f) for (i = 0; i < DOSED_F.length; i++) { key = DOSED_F[i]; if (typeof f[key] === "number") bf[key] = f[key]; }
+    F.visit(game, c);
+    if (k === 1) return;
+    ch = c.chem; f = c.fr;
+    if (ch) for (key in b) if (typeof ch[key] === "number" && ch[key] !== b[key]) ch[key] = Math.max(0, Math.min(1, b[key] + (ch[key] - b[key]) * k));
+    // the counters are only scaled when they moved by a visit's step (one that was reset, a mood fired, is left as set)
+    if (f) for (key in bf) if (typeof f[key] === "number" && f[key] !== bf[key] && Math.abs(f[key] - bf[key]) <= 2.0001) f[key] = Math.max(0, bf[key] + (f[key] - bf[key]) * k);
+  }
+  F.dosed = dosed;
   function visit(game, c) { // one smol's slow upkeep: its wish, its trait, its mood
     if (!isSmol(c)) return;
     lifeCheck(game, c);
@@ -826,7 +845,7 @@
       // 4.50: six visits a round, but never the same smol twice in one. On an island of under six smols the round came back
       // to the same smol: a greedy one alone got its +0.02 hunger six times every 2 s (about 18 times the normal rate),
       // and every trait and wish worked that many times faster on a small island
-      for (var i = 0; i < Math.min(6, list.length); i++) { cursor = (cursor + 1) % list.length; F.visit(game, list[cursor]); }
+      for (var i = 0; i < Math.min(6, list.length); i++) { cursor = (cursor + 1) % list.length; dosed(game, list[cursor]); }
     }
     if (story(game)) return;
     if ((playT -= step) <= 0) {
