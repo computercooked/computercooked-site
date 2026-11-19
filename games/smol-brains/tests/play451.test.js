@@ -79,6 +79,9 @@ seeded(4513, () => {
   P.leave();
   const D = SB.DAY_LENGTH, W = SB.World, w = game.world;
   SB.Town.state(game);
+  // the storyteller asleep, no raid and no pod coming down: an incident or a pod's rescue party calls smols away from
+  // anywhere (a pod that crashed in the night drafted two of the four the moment they grew up), and this is about the hut
+  { const DR = SB.Director.state(game); DR.active = null; DR.nextT = game.time + 1e7; try { SB.Dark._h.st(game).raid.truce = game.time + 1e7; } catch (e) {} game.podT = game.time + 1e7; }
   const hm = SB.Society.home(game, 0);
   let spot = null;
   for (let r = 6; r < 30 && !spot; r += 2) for (let a = 0; a < 12 && !spot; a++) { const x = hm.x + Math.sin(a) * r, z = hm.z + Math.cos(a) * r; if (W.walkable(w, x, z) && W.depthAt(w, x, z) < 0.05) spot = { x, z }; }
