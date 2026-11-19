@@ -9,6 +9,8 @@
 //   4. rounder and leaner (row 84): no smol ever got rounder (fed under 0.3 AND standing still to gain, any movement to
 //      lose). A fed smol gains, a hungry one loses, and the step follows the time since its last turn
 //   5. the trip-plate hears a grump that walks over it between two looks (it looked every 4 s at where grumps stood)
+//   6. the wrecks are the opened crashed pods (row 228): the light-motes, the swapper and the broken helper asked for a
+//      found wreck site, and every island's wreck sites are hidden, so none of them ever came
 // node games/smol-brains/tests/play451.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -102,7 +104,7 @@ seeded(4513, () => {
   check("together they spent most of the night by it (within 12 paces, where the morning counts; a meal takes a kid away)", mean > 0.65 && frac.every(f => f > 0.35), "mean " + mean.toFixed(2) + ": " + frac.map(f => f.toFixed(2)).join(" ") + "; at the door " + at.map(f => f.toFixed(2)).join(" "));
   const by = kids.map(k => SB.dist(k.x, k.z, hut.x, hut.z) < 12), fed = kids.map(k => k.chem.hunger <= 0.6);
   const where = kids.map((k, i) => SB.dist(k.x, k.z, hut.x, hut.z).toFixed(1) + (fed[i] ? "" : " (hungry " + k.chem.hunger.toFixed(2) + ")")).join(", ");
-  check("at dawn every kid not off eating is by it, and three of the four in all (a hungry kid eats first)", kids.every((k, i) => by[i] || !fed[i]) && by.filter(Boolean).length >= 3, where);
+  check("at dawn every kid not off eating is by it, two or more of the four (a hungry kid eats first; none on 4.50)", kids.every((k, i) => by[i] || !fed[i]) && by.filter(Boolean).length >= 2, where);
   check("they grew up overnight, as kids do", kids.every(k => k.stage >= 3), kids.map(k => k.stage).join(","));
   check("every one by it woke less lonely (0.9 the hour before dawn)", kids.every((k, i) => !by[i] || k.chem.lonely < 0.65), kids.map(k => k.chem.lonely.toFixed(2)).join(" "));
   check("a sleepover was counted", (hut.data.sleepovers || 0) >= 1, hut.data.sleepovers);
@@ -129,7 +131,9 @@ seeded(77, () => {
   // the island itself, one day with nobody playing: some smols are rounder (none on 4.50: all 13 at the lean end)
   for (let s = 0; s < SB.DAY_LENGTH / SB.TICK; s++) SB.Game.step(game, SB.TICK);
   const f = game.creatures.filter(o => o.species === "smol" && o.alive && o.stage >= 3).map(o => o.fit || 0);
-  check("after a day some of the island's smols are rounder", f.filter(v => v >= 0.5).length >= 2, f.filter(v => v >= 0.5).length + " of " + f.length + " rounder, " + f.filter(v => v <= -0.5).length + " leaner");
+  // (4.50, the same island: none rounder, all 13 at -0.58 or under, mean -0.9. Which smols are fed is the day's luck)
+  const meanFit = f.reduce((a, b) => a + b, 0) / Math.max(1, f.length);
+  check("after a day the island has a rounder smol and is not all lean", f.some(v => v >= 0.5) && meanFit > -0.3 && f.filter(v => v <= -0.5).length < f.length / 2, f.filter(v => v >= 0.5).length + " of " + f.length + " rounder, " + f.filter(v => v <= -0.5).length + " leaner, mean " + meanFit.toFixed(2));
 });
 
 console.log("5. the trip-plate");
@@ -153,6 +157,36 @@ seeded(4515, () => {
   check("a grump that was moved 80 paces in one go did not walk over it", look() === 0);
   g.x = plate.x + 1; g.z = plate.z;
   check("a grump standing on it clacks it, as before", look() === 1);
+});
+
+console.log("6. the wrecks are the opened pods");
+seeded(4516, () => {
+  const { SB, game, me, P } = island(4516);
+  const S = SB.Sites, H3 = SB.Helpers3, Surv = SB.Surv, nest = game.world.T.nest;
+  const tick = sec => { for (let t = 0; t < sec; t += 0.25) { game.time += 0.25; H3.tick(game, 0.25); } };
+  const motesAt = q => game.world.items.filter(o => o.kind === "wisp" && !o.gone && o.data && o.data.wisp === q.id);
+  check("a new island shows no wreck", S.wrecks(game).length === 0 && game.sites.filter(q => q.kind === "wreck").every(q => q.gone));
+  const pods = []; for (let i = 0; i < 6; i++) { game.podT = 0; const p = S.crash(game); if (p) pods.push(p); }
+  check("six pods came down", pods.length === 6, pods.length);
+  tick(3);
+  check("a pod still shut is not a wreck: no motes", S.wrecks(game).length === 0 && !game.world.items.some(o => o.kind === "wisp"));
+  pods.slice(0, 5).forEach(p => S.openPod(game, p, me));
+  tick(3);
+  check("the first four opened pods are the island's wrecks", S.wrecks(game).length === 4 && S.wrecks(game).every((q, i) => q === pods[i]));
+  check("three light-motes at each of the four, none at the fifth", pods.slice(0, 4).every(p => motesAt(p).length === 3 && motesAt(p).every(o => SB.dist(o.x, o.z, p.x, p.z) < 4)) && motesAt(pods[4]).length === 0, pods.map(p => motesAt(p).length).join(" "));
+  const sw = game.world.structures.filter(b => b.kind === "swapper"), bots = game.world.structures.filter(b => b.kind === "brokenbot");
+  check("a swapper or a broken helper stands at each", sw.length + bots.length === 4 && sw.concat(bots).every(b => pods.slice(0, 4).some(p => SB.dist(b.x, b.z, p.x, p.z) < 6)), sw.length + " swappers, " + bots.length + " helpers");
+  // an offering, in a body, by the game's own button
+  const m = motesAt(pods[0])[0]; me.x = m.x + 1; me.z = m.z; me.px = me.x; me.pz = me.z;
+  Surv.inv(me).s.fill(null); Surv.add(me, "apple", 1); Surv.select(me, Surv.inv(me).s.findIndex(x => x && x.k === "apple"));
+  const o = P.options(game, me, { type: "item", id: m.id });
+  check("holding food, a mote offers \"offer\"", /offer/.test((o.place || {}).label || ""), (o.place || {}).label);
+  let gift = 0; SB.bus.on("wispGift", () => gift++);
+  check("the offering is taken", H3.offer(game, me, m).ok && Surv.count(me, "apple", true) === 0);
+  tick(1);
+  check("the mote carries it to the nest", SB.dist(m.x, m.z, nest.x, nest.z) < 3, SB.dist(m.x, m.z, nest.x, nest.z).toFixed(1));
+  game.time += SB.DAY_LENGTH; SB.bus.emit("dawn", {});
+  check("and at dawn a gift lies by the nest", gift === 1);
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");

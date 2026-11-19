@@ -26,6 +26,15 @@
   ];
 
   function rng(seed) { return SB.rng((seed * 7919 + 1337) >>> 0); }
+  // 4.51: the wrecks you can stand at. The island's four wreck sites are made hidden (below) and nothing shows them: the
+  // wrecks of play are the pods that crash and are opened. So a wreck is a found wreck site (an old save may hold one) or
+  // an opened crashed pod, the first S.WRECKS of them in the order they came down
+  S.WRECKS = 4;
+  S.wrecks = function (game) {
+    var out = (game.sites || []).filter(function (q) { return q && q.kind === "wreck" && q.found && !q.gone; });
+    (game.sites || []).forEach(function (q) { if (out.length < S.WRECKS && q && q.kind === "pod" && q.done && !q.gone && q.x != null && (q.x || q.z)) out.push(q); });
+    return out;
+  };
   S.generate = function (game) {
     var w = game.world, T = w.T, r = rng(game.seed), out = [], id = 0, sp = T.spawn;
     Object.keys(S.KINDS).forEach(function (k) {

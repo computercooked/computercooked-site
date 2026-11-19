@@ -540,7 +540,9 @@
   function sites(game, kind) { return (game.sites || []).filter(function (q) { return q.kind === kind && q.found && !q.gone; }); }
   function places(game) {
     var s = st(game);
-    sites(game, "wreck").forEach(function (q) {
+    // 4.51 (proof pass row 228): the wrecks are the opened crashed pods (SB.Sites.wrecks). It asked for found wreck sites,
+    // which no island ever shows, so the motes, the swapper and the broken helper never came
+    (SB.Sites && SB.Sites.wrecks ? SB.Sites.wrecks(game) : sites(game, "wreck")).forEach(function (q) {
       if (!s.wk["w" + q.id]) { var ids = []; for (var i = 0; i < 3; i++) ids.push(put(game, "wisp", q.x + i * 0.4, q.z, { keep: 1, wisp: q.id, i: i }).id); s.wk["w" + q.id] = ids; }
       if (q.id % 2 === 0) plant(game, "swap" + q.id, "swapper", q.x, q.z, {});
       else plant(game, "bot" + q.id, "brokenbot", q.x, q.z, {});

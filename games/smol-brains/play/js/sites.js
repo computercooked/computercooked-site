@@ -20,6 +20,12 @@ S.LOGS=[
 "ark log, last entry: you can't rebuild an ark out of sticks. but a light, on a spire, taller than any tree: the others would see that. build the beacon."
 ];
 function rng(seed){return SB.rng((seed*7919+1337)>>>0);}
+S.WRECKS=4;
+S.wrecks=function(game){
+var out=(game.sites||[]).filter(function(q){return q&&q.kind==="wreck"&&q.found&&!q.gone;});
+(game.sites||[]).forEach(function(q){if(out.length<S.WRECKS&&q&&q.kind==="pod"&&q.done&&!q.gone&&q.x!=null&&(q.x||q.z))out.push(q);});
+return out;
+};
 S.generate=function(game){
 var w=game.world,T=w.T,r=rng(game.seed),out=[],id=0,sp=T.spawn;
 Object.keys(S.KINDS).forEach(function(k){
