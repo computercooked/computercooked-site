@@ -266,10 +266,12 @@ return false;
 }
 function chem(c,k,d){if(c.chem&&typeof c.chem[k]==="number")c.chem[k]=SB.clamp(c.chem[k]+d,0,1);}
 X.DRY=500;
+X.FIT_FED=0.45;
 X.visit=function(game,c,el){
 var Wr=W(),f0=c.fit?Math.round(c.fit):0,ch=c.chem||{},busy=c.moving||!!c.plan||(c.action&&c.action.phase==="go"),w=game.world;
-var f=(c.fit||0)+(ch.hunger<0.3&&!busy?0.05:0)-(busy?0.04:0)-(ch.hunger>0.7?0.06:0);
-f=SB.clamp(f,-1,1);if(f)c.fit=Math.round(f*100)/100;else if(c.fit)delete c.fit;
+var fk=SB.clamp((el||30)/30,0.1,3),fed=ch.hunger<X.FIT_FED;
+var f=(c.fit||0)+fk*((fed?(busy?0.02:0.05):0)-(!fed&&busy?0.02:0)-(ch.hunger>0.7?0.06:0));
+f=SB.clamp(f,-1,1);if(f)c.fit=Math.round(f*1000)/1000;else if(c.fit)delete c.fit;
 if(Wr&&(c.fit?Math.round(c.fit):0)!==f0)Wr.fresh(c);
 if((c.look&&c.look.fins)||c.leafy){
 if(wet(game,c)){if(c.dry)delete c.dry;if(c.leafy&&!w.night){chem(c,"hunger",-0.02);chem(c,"reward",0.02);}}

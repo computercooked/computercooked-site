@@ -294,11 +294,17 @@
   }
   function chem(c, k, d) { if (c.chem && typeof c.chem[k] === "number") c.chem[k] = SB.clamp(c.chem[k] + d, 0, 1); }
   X.DRY = 500;
+  X.FIT_FED = 0.45;
   // one smol's turn (el = seconds since its last): its shape, what its kind of body wants, the paint it has earned
   X.visit = function (game, c, el) {
     var Wr = W(), f0 = c.fit ? Math.round(c.fit) : 0, ch = c.chem || {}, busy = c.moving || !!c.plan || (c.action && c.action.phase === "go"), w = game.world;
-    var f = (c.fit || 0) + (ch.hunger < 0.3 && !busy ? 0.05 : 0) - (busy ? 0.04 : 0) - (ch.hunger > 0.7 ? 0.06 : 0);
-    f = SB.clamp(f, -1, 1); if (f) c.fit = Math.round(f * 100) / 100; else if (c.fit) delete c.fit;
+    // 4.51 (proof pass row 84: on a day-62 island all 39 smols sat at the lean end, none rounder). The gain wanted a smol
+    // under 0.3 hunger AND standing still, the loss came whenever it moved, and smols move over half the time. Now: fed
+    // (under X.FIT_FED) gains, more when idle; hungry (over 0.7) loses; busy in between loses a little. And the step
+    // follows the time since this smol's last turn (el, 30 s the measure), so it is the same on any island
+    var fk = SB.clamp((el || 30) / 30, 0.1, 3), fed = ch.hunger < X.FIT_FED;
+    var f = (c.fit || 0) + fk * ((fed ? (busy ? 0.02 : 0.05) : 0) - (!fed && busy ? 0.02 : 0) - (ch.hunger > 0.7 ? 0.06 : 0));
+    f = SB.clamp(f, -1, 1); if (f) c.fit = Math.round(f * 1000) / 1000; else if (c.fit) delete c.fit; // three places: two rounded every small step up
     if (Wr && (c.fit ? Math.round(c.fit) : 0) !== f0) Wr.fresh(c);
     // finned and leafy smols want water near (or rain); leafy ones feed a little on the sun when they have it
     if ((c.look && c.look.fins) || c.leafy) {

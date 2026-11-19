@@ -6,6 +6,8 @@
 //   3. the kids' hut (row 193): of four kids sent there at dusk only one got there, and a kid is grown by morning (a kid is
 //      150 s of play), so none woke less lonely. Now 90 s to walk, kept there through the night, and the morning counts
 //      every smol it took in, grown or not
+//   4. rounder and leaner (row 84): no smol ever got rounder (fed under 0.3 AND standing still to gain, any movement to
+//      lose). A fed smol gains, a hungry one loses, and the step follows the time since its last turn
 // node games/smol-brains/tests/play451.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -104,6 +106,29 @@ seeded(4513, () => {
   check("every one by it woke less lonely (0.9 the hour before dawn)", kids.every((k, i) => !by[i] || k.chem.lonely < 0.65), kids.map(k => k.chem.lonely.toFixed(2)).join(" "));
   check("a sleepover was counted", (hut.data.sleepovers || 0) >= 1, hut.data.sleepovers);
   check("the marks are gone with the night", kids.every(k => !k.dormBed));
+});
+
+console.log("4. rounder and leaner");
+seeded(77, () => {
+  const { SB, game, me, P } = island(77);
+  P.leave();
+  const X = SB.Wardrobe3 || SB.Ward3 || Object.keys(SB).map(k => SB[k]).find(o => o && typeof o.visit === "function" && o.FIT_FED != null);
+  check("the wardrobe's rule is there", !!X && X.FIT_FED === 0.45);
+  const c = SB.Game.spawnSmol(game, { x: me.x + 2, z: me.z, age: 700 });
+  const turn = (hunger, busy, el, n) => { c.fit = 0; c.chem.hunger = hunger; c.moving = busy; c.plan = null; c.action = null; for (let i = 0; i < n; i++) X.visit(game, c, el); return c.fit || 0; };
+  const a = turn(0.2, false, 30, 6), b = turn(0.4, true, 30, 6), d = turn(0.55, true, 30, 6), e = turn(0.55, false, 30, 6), h = turn(0.8, false, 30, 6);
+  check("fed and idle gains (0.05 a turn)", Math.abs(a - 0.3) < 0.011, a);
+  check("fed and busy still gains, slower (it was a loss)", Math.abs(b - 0.12) < 0.011, b);
+  check("busy and neither fed nor hungry loses a little", Math.abs(d + 0.12) < 0.011, d);
+  check("idle and neither: no change", e === 0, e);
+  check("hungry loses", Math.abs(h + 0.36) < 0.011, h);
+  const one = turn(0.2, false, 60, 3), two = turn(0.2, false, 15, 12);
+  check("the same over the same time, however often its turn comes (3 turns of 60 s, 12 of 15 s, 6 of 30 s)", Math.abs(one - a) < 0.011 && Math.abs(two - a) < 0.011, one + " " + two + " " + a);
+  c.alive = false; c.gone = true;
+  // the island itself, one day with nobody playing: some smols are rounder (none on 4.50: all 13 at the lean end)
+  for (let s = 0; s < SB.DAY_LENGTH / SB.TICK; s++) SB.Game.step(game, SB.TICK);
+  const f = game.creatures.filter(o => o.species === "smol" && o.alive && o.stage >= 3).map(o => o.fit || 0);
+  check("after a day some of the island's smols are rounder", f.filter(v => v >= 0.5).length >= 2, f.filter(v => v >= 0.5).length + " of " + f.length + " rounder, " + f.filter(v => v <= -0.5).length + " leaner");
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");
