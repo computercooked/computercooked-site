@@ -713,7 +713,11 @@ Ashton loved the Higgsfield ad's chunky voxel style ("the ad looks better than t
 
 ## 0.100 What v4.51.0 changes (in work, not bumped): what the proof pass of rows 191 to 240 turned up
 
-**Why.** Rows 191 to 210 of the proof pass (`smol-brains-handover/PROOF-PASS.md`) sent one row back (the kids' hut) and met several faults that are not ledger rows. The fitness row sent back earlier (row 84) is fixed here too.
+**Why.** Rows 191 to 240 of the proof pass (`smol-brains-handover/PROOF-PASS.md`) sent three rows back (the kids' hut, the light-motes, the sing-off) and met several faults that are not ledger rows. The fitness row sent back earlier (row 84) is fixed here too. With these the sample is done: 237 of 240 rows tried, 224 passed, 13 sent back and all 13 fixed on a branch or live; three audio-visual rows want a look in a visible browser.
+
+**The wrecks are the opened crashed pods (row 228).** Every island's four wreck sites are made hidden and nothing shows them; the wrecks of play are the pods that crash and get opened. 4.49 and 4.50 let an opened pod stand in for the slate's level and the camp's name. `SB.Sites.wrecks(game)` now says it once: a found wreck site (an old save may hold one), or the first four opened pods in the order they came down. The light-motes, the ark swapper and the broken helper (`helpers3.js`) come there; they asked for a found wreck site and never came on any island. **Still asking for a found wreck site, and so still never seen** (`dark.js`: the "hold the wreck" notice, the wreck's rooms and the pod to mend, the beasts that guard a wreck, the hexer's spot, "somebody under the rocks", the machine event): turning those on at every opened pod changes every island's dangers and has never been played, so it is put to cc-lead, not done here.
+
+**The sing-off is offered (row 223).** Holding a drum or a flute and looking at a smol should offer "a sing-off". `friends.js` always fills that slot first with "ask NAME…", so it never showed (`qol.test.js` called the options with an empty slate and never met it). The everyday "ask" button is now marked as one that gives way, and a held instrument takes the slot. Asking is still in the bag, and on the button with anything else in hand.
 
 **"A" or "an".** "Stazle is a apprentice teacher now", and "evolution: NAME is a ascended!". `SB.a(word)` picks the article, and the seventeen messages that put "a " before a name they looked up use it (ranks, callings, tiers, homes, machines, gems, furniture, buildings).
 
@@ -727,7 +731,7 @@ Ashton loved the Higgsfield ad's chunky voxel style ("the ad looks better than t
 
 **Not changed, and why.** Smols live two or three island days and are kids for about 150 s: that is the game's pacing, put to cc-lead as a question. Second wind can only be set off by the killing kind of grump (a hunting grump's bite never takes a body under a quarter of its hearts): as designed, the row passed. Things in pack slots past the ninth cannot be held until moved to the hotbar: that is what the hotbar is.
 
-**Tests.** `tests/play451.test.js`, five sections, each failing on the 4.50 code where it can: the article; the banner's button with the whole game loaded (`town.test.js` never loaded `harvest.js`, so it never saw the clash); the night at the hut; the fitness steps and the island's spread; the plate. All 107 test files pass.
+**Tests.** `tests/play451.test.js`, seven sections, each failing on the 4.50 code where it can: the article; the banner's button with the whole game loaded (`town.test.js` never loaded `harvest.js`, so it never saw the clash); the night at the hut; the fitness steps and the island's spread; the plate; six pods down and five opened (motes at the first four, an offering, the gift at dawn); the sing-off from the game's own button. The island checks in sections 3 and 4 ask what the features promise, not one roll's numbers: opened pods now carry motes and helpers, which changes an island's history.
 
 ## 0.99 What v4.50.0 changed: let out until fed, deaths named by what took the hearts, the upkeep's rate, nothing hunts in the grove, and a short window kept apart
 

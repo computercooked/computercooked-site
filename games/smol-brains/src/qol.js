@@ -1441,7 +1441,9 @@
     if (Q.on(game, "autoTool")) { var bi = Q.bestTool(game, c, r); if (bi >= 0) { if (P() && P().active && P().c === c && P().select) P().select(bi); else Sv().select(c, bi); } }
     var hk = x && x.hk, d = PLAY[hk];
     if (d) {
-      if (r && r.type === "creature" && r.ref && r.ref.species === "smol" && !o.pick) o.pick = x.op("🎤 a sing-off with " + r.ref.name, function () { var z = Q.singOff(game, c, r.ref); x.say(z.msg); return z.ok; }, null);
+      // 4.51 (proof pass row 223): friends.js always fills this slot for a smol ("ask NAME…"), so the sing-off was never
+      // offered. With an instrument in hand it takes the slot from that everyday button (asking is still in the bag)
+      if (r && r.type === "creature" && r.ref && r.ref.species === "smol" && (!o.pick || o.pick.general)) o.pick = x.op("🎤 a sing-off with " + r.ref.name, function () { var z = Q.singOff(game, c, r.ref); x.say(z.msg); return z.ok; }, null);
       if (!r && !o.use) o.use = x.op(d.icon + " " + d.verb, function () { var z = Q.play(game, c, hk); x.say(z.msg); return z.ok; }, null);
       else if (!o.place) o.place = x.op(d.icon + " " + d.verb, function () { var z = Q.play(game, c, hk); x.say(z.msg); return z.ok; }, null);
     }

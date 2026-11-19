@@ -939,7 +939,7 @@
       var w = F.wedding(game);
       if (w && !w.bless && w.ph === 0 && (w.a === cr.id || w.b === cr.id)) o.pick = x.op("bless the wedding", function () { var b = F.bless(game); x.say(b.msg); return b.ok; }, null);
       else if (fe && fe.k === 0 && !fe.done && F.atFest(game, c)) o.pick = x.op("dance with " + cr.name, function () { var j = F.joinFest(game, c, cr); x.say(j.msg); return j.ok; }, null);
-      else o.pick = x.op("ask " + cr.name + "… (" + F.hearts(game, cr) + " ♥)", function () { F._focus = cr.id; x.openBag("friends"); return true; }, null);
+      else { o.pick = x.op("ask " + cr.name + "… (" + F.hearts(game, cr) + " ♥)", function () { F._focus = cr.id; x.openBag("friends"); return true; }, null); if (o.pick) o.pick.general = true; } // 4.51: the everyday button; something held for this smol may take the slot (qol.js: a sing-off)
       return;
     }
     if (fe && !fe.done && F.atFest(game, c) && !o.pick && (!r || r.type === "struct")) {

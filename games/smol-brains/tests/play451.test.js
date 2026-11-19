@@ -11,6 +11,8 @@
 //   5. the trip-plate hears a grump that walks over it between two looks (it looked every 4 s at where grumps stood)
 //   6. the wrecks are the opened crashed pods (row 228): the light-motes, the swapper and the broken helper asked for a
 //      found wreck site, and every island's wreck sites are hidden, so none of them ever came
+//   7. the sing-off is offered (row 223): friends.js always took the slot it wants ("ask NAME…"); with an instrument held
+//      it gets the slot
 // node games/smol-brains/tests/play451.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -187,6 +189,24 @@ seeded(4516, () => {
   check("the mote carries it to the nest", SB.dist(m.x, m.z, nest.x, nest.z) < 3, SB.dist(m.x, m.z, nest.x, nest.z).toFixed(1));
   game.time += SB.DAY_LENGTH; SB.bus.emit("dawn", {});
   check("and at dawn a gift lies by the nest", gift === 1);
+});
+
+console.log("7. a sing-off");
+seeded(4517, () => {
+  const { SB, game, me, P } = island(4517);
+  const Surv = SB.Surv, pal = SB.Game.spawnSmol(game, { x: me.x + 1.5, z: me.z, age: 700 });
+  const opts = () => P.options(game, me, { type: "creature", id: pal.id }), lab = k => ((opts()[k] || {}).label || "");
+  Surv.inv(me).s.fill(null);
+  check("empty-handed, looking at a smol: ask it", /^ask /.test(lab("pick")), lab("pick"));
+  Surv.add(me, "drum", 1); Surv.select(me, Surv.inv(me).s.findIndex(x => x && x.k === "drum"));
+  check("holding a drum: a sing-off", /sing-off with/.test(lab("pick")), ["use", "place", "pick"].map(lab).join(" | "));
+  pal.chem.bored = 0.8; me.chem.bored = 0.8;
+  const went = opts().pick.go();
+  check("pressing it holds the sing-off: both are less bored", went === true && pal.chem.bored < 0.6 && me.chem.bored < 0.6, went + ", " + pal.chem.bored.toFixed(2) + " and " + me.chem.bored.toFixed(2));
+  Surv.inv(me).s.fill(null); Surv.add(me, "flute", 1); Surv.select(me, Surv.inv(me).s.findIndex(x => x && x.k === "flute"));
+  check("a flute too", /sing-off with/.test(lab("pick")), lab("pick"));
+  Surv.inv(me).s.fill(null); Surv.add(me, "apple", 1); Surv.select(me, Surv.inv(me).s.findIndex(x => x && x.k === "apple"));
+  check("holding anything else: ask it, as before", /^ask /.test(lab("pick")), lab("pick"));
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");
