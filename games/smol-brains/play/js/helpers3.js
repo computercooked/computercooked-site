@@ -507,7 +507,7 @@ return yes("📖 you watch the grump and take notes: "+LORE[(s.lore-1)%LORE.leng
 function sites(game,kind){return(game.sites||[]).filter(function(q){return q.kind===kind&&q.found&&!q.gone;});}
 function places(game){
 var s=st(game);
-(SB.Sites&&SB.Sites.wrecks?SB.Sites.wrecks(game):sites(game,"wreck")).forEach(function(q){
+sites(game,"wreck").forEach(function(q){
 if(!s.wk["w"+q.id]){var ids=[];for(var i=0;i<3;i++)ids.push(put(game,"wisp",q.x+i*0.4,q.z,{keep:1,wisp:q.id,i:i}).id);s.wk["w"+q.id]=ids;}
 if(q.id%2===0)plant(game,"swap"+q.id,"swapper",q.x,q.z,{});
 else plant(game,"bot"+q.id,"brokenbot",q.x,q.z,{});
