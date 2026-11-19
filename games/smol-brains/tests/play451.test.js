@@ -8,6 +8,7 @@
 //      every smol it took in, grown or not
 //   4. rounder and leaner (row 84): no smol ever got rounder (fed under 0.3 AND standing still to gain, any movement to
 //      lose). A fed smol gains, a hungry one loses, and the step follows the time since its last turn
+//   5. the trip-plate hears a grump that walks over it between two looks (it looked every 4 s at where grumps stood)
 // node games/smol-brains/tests/play451.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -129,6 +130,29 @@ seeded(77, () => {
   for (let s = 0; s < SB.DAY_LENGTH / SB.TICK; s++) SB.Game.step(game, SB.TICK);
   const f = game.creatures.filter(o => o.species === "smol" && o.alive && o.stage >= 3).map(o => o.fit || 0);
   check("after a day some of the island's smols are rounder", f.filter(v => v >= 0.5).length >= 2, f.filter(v => v >= 0.5).length + " of " + f.length + " rounder, " + f.filter(v => v <= -0.5).length + " leaner");
+});
+
+console.log("5. the trip-plate");
+seeded(4515, () => {
+  const { SB, game, me, P } = island(4515);
+  P.leave();
+  const T = SB.Town; T.state(game);
+  const plate = SB.World.addStructure(game.world, game, "plate", me.x + 30, me.z + 30, { done: true });
+  let alarms = 0; SB.bus.on("townAlarm", () => alarms++);
+  const g = SB.Game.spawnGrump(game, plate.x - 6, plate.z);
+  const look = () => { game.time += 61; const a = alarms; T.slow(game, 4); return alarms - a; }; // 61 s on: the alarm's own rest is 60
+  check("a grump six paces off: quiet", look() === 0);
+  g.x = plate.x + 6; g.z = plate.z;
+  check("it walked over the plate between two looks (six paces one side, then six the other): the plate clacks", look() === 1);
+  g.x = plate.x + 6; g.z = plate.z + 8;
+  check("walking on, six paces off and away: quiet", look() === 0);
+  g.x = plate.x - 6; g.z = plate.z + 8;
+  check("walking past eight paces to the side: quiet", look() === 0);
+  g.x = plate.x - 40; g.z = plate.z; look();
+  g.x = plate.x + 40; g.z = plate.z;
+  check("a grump that was moved 80 paces in one go did not walk over it", look() === 0);
+  g.x = plate.x + 1; g.z = plate.z;
+  check("a grump standing on it clacks it, as before", look() === 1);
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");

@@ -2728,6 +2728,8 @@
     o._dormCall = game.time;
     SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 60);
   }
+  // how near the walk from (ax, az) to (bx, bz) came to (px, pz)
+  function segDist(px, pz, ax, az, bx, bz) { var dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz, t = l2 > 0 ? SB.clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) : 0; return SB.dist(px, pz, ax + dx * t, az + dz * t); }
   function slow(game, step) {
     var list = structs(game, function (b) { return b.done && (!!AURA[b.kind] || b.kind === "bell" || b.kind === "plate") && T.works(b); }), night = !!game.world.night, cs = game.creatures, c = me(), s = st(game);
     var lighter = structs(game, function (b) { return b.kind === "lamp" && b.done && !!T.keeper(game, b); }).length > 0, lamps = lighter && night ? T.all(game, "lamp") : [];
@@ -2760,11 +2762,15 @@
     var rang = false;
     for (i = 0; i < grumps.length; i++) {
       var g = grumps[i];
+      // 4.51: this looks every 4 s, and a grump walks over a trip-plate's 3.5 paces in less: the plate hears the stretch
+      // the grump walked since the last look, not only where it stands now (a jump of over 30 paces is not a walk)
+      var gx0 = g._tpx != null && SB.dist(g._tpx, g._tpz, g.x, g.z) < 30 ? g._tpx : g.x, gz0 = g._tpx != null && gx0 === g._tpx ? g._tpz : g.z;
       for (j = 0; j < list.length; j++) {
         var w = list[j], dd = SB.dist(g.x, g.z, w.x, w.z);
         if (w.kind === "watchfire" && !w.data.off && !g.boss && dd < 7) { g.chem.fear = Math.min(1, (g.chem.fear || 0) + 0.1 * step); w.data.scared = (w.data.scared || 0) + 1; }
-        else if ((w.kind === "plate" && dd < 3.5) || (w.kind === "bell" && dd < 8)) rang = true;
+        else if ((w.kind === "plate" && segDist(w.x, w.z, gx0, gz0, g.x, g.z) < 3.5) || (w.kind === "bell" && dd < 8)) rang = true;
       }
+      g._tpx = g.x; g._tpz = g.z;
     }
     if (rang && game.time - num(s, "alarmT") > 60) {
       s.alarmT = Math.round(game.time);
