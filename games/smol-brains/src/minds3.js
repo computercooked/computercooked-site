@@ -609,6 +609,17 @@
     game.creatures.forEach(function (g) {
       if (!g.alive || g.species !== "grump" || g.heldBy || g.boss) return; // a captain's fight goes on where it stands
       var t = Wi.grove(game, g.x, g.z);
+      // 4.50 (cc-lead): the chip says "safe ground", so nothing that hunts may have a smol standing in a grove. A sleep-eater
+      // (dark.js, a beast with a hunt) took a quarter of a body's hearts there at night: the grove only ended the hunts the
+      // gloom sent. Any other hunter loses its prey while the prey is in a grove and goes back to waiting (it may come again
+      // once the smol has left); creature.js's bite does no harm in a grove either, for the second between these checks
+      if (g.caveGrump == null && g.scout && g.scout.who != null && !g.scout.done) {
+        var pr = SB.Game.byId(game, g.scout.who);
+        if (pr && pr.alive && Wi.grove(game, pr.x, pr.z)) {
+          g.scout.who = null; g.scout.hold = true; g.scout.wind = 0;
+          if (pr._pov && pov() && SB.Possess.say && !(game.time - (g._groveSaid || -1e9) < 60)) { g._groveSaid = game.time; SB.Possess.say("🍄 " + (g.name || "it") + " will not come among the glowshrooms. it hangs back while you stay here"); }
+        }
+      }
       if (!t) {
         if (g.caveGrump != null && g.scout && !g.scout.done && g.scout.who != null) {
           var prey = SB.Game.byId(game, g.scout.who), pt = prey && prey.alive ? Wi.grove(game, prey.x, prey.z) : null;

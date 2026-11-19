@@ -1796,6 +1796,7 @@ positionHeld(c,game);finishTick(c,game,gy);
 return;
 }
 function bite(){
+if(!c.boss&&SB.Wilds&&SB.Wilds.grove&&SB.Wilds.grove(game,prey.x,prey.z)){sc.hitT=1.0;SB.bus.emit("scoutMiss",{c:prey,g:c,grove:true});return;}
 {
 sc.hitT=C.BITE_HOLD+0.9;sc.reel=C.BITE_REEL;sc.hits=(sc.hits||0)+1;
 prey.chem.health=Math.max(sc.lethal?0:0.25,prey.chem.health-(sc.dmg||C.LUNGE_DMG)*(SB.Wilds?SB.Wilds.biteMul(game,prey):1));

@@ -14,6 +14,8 @@
 //   5. a beast's notice posted before 4.49 gets the line its beast now gives ("see its pack off first"), once an island
 //   6. the upkeep's doses follow the time since a smol's last visit (cc-lead): a greedy smol gains hunger from its trait
 //      at the same rate on a 3-smol island and a 20-smol island (each visit's dose was the same however often it came)
+//   7. "safe ground" means safe from every hunter (cc-lead): a sleep-eater does not take up a body standing in a
+//      glowshroom grove, loses it if the body steps in, and no bite lands there (one took a quarter of a body's hearts)
 // node games/smol-brains/tests/play450.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -205,6 +207,44 @@ seeded(4506, () => {
   const r3 = rate(3), r20 = rate(20), want = 0.02 / (2 * 20 / 6);
   check("3 smols and 20 smols: the same hunger rate from the greedy trait, per smol", Math.abs(r3 - r20) < want * 0.25, (r3 * 60).toFixed(3) + " and " + (r20 * 60).toFixed(3) + " a minute");
   check("and it is the twenty-smol island's rate (0.02 a visit, a visit every 6.7 s)", Math.abs(r20 - want) < want * 0.25, (want * 60).toFixed(3) + " a minute wanted");
+});
+
+console.log("7. nothing hunts in the grove");
+seeded(4507, () => {
+  const { SB, game, W, w } = island(102, ["wilds"]), Mn = SB.Minds, D = SB.Dark, P = SB.Possess, hm = SB.Society.home(game, 0);
+  const tree = W.addNode(w, game, "shroomtree", hm.x + 6, hm.z + 6, 1); tree.state = "ok";
+  const me = put(SB, game, tree.x + 2, tree.z + 1, {});
+  const said = []; const say0 = P.say; P.say = t => { said.push(String(t)); };
+  P.enter(game, me, { free: true });
+  const keep = () => { me.x = tree.x + 2; me.z = tree.z + 1; me.path = null; me.chem.hunger = 0.2; me.chem.tired = 0.95; };
+  w.night = true; game.time = Math.floor(game.time / SB.DAY_LENGTH) * SB.DAY_LENGTH + SB.DAY_LENGTH * 0.95;
+  check("the body stands among the glowshrooms", !!SB.Wilds.grove(game, me.x, me.z));
+  const p = D.spawnBeast(game, "nightflyer", { x: tree.x + 9, z: tree.z + 1 }, { quiet: true });
+  check("a sleep-eater is out, 7 paces off", !!p);
+  let hp = me.chem.health = 1, bit = 0; SB.bus.on("scoutBite", d => { if (d && d.c === me) bit++; });
+  step(SB, game, 40, () => { keep(); });
+  check("forty seconds in the grove at night, tired: no hearts lost", me.chem.health > 0.98, me.chem.health.toFixed(2));
+  const g = D.grumpOf(game, p.key);
+  check("it did not take the body up", !(P.scout && P.scout() === g), g && g.scout ? "prey " + g.scout.who : "");
+  // forced: a hunt already on the body, and the bite itself, in the grove
+  if (g && g.scout) {
+    g.scout.who = me.id; g.scout.hold = false; g.x = me.x + 1; g.z = me.z; g.px = g.x; g.pz = g.z;
+    Mn._grove(game);
+    check("a hunt on a body in the grove is dropped", g.scout.who !== me.id);
+    check("and the body is told so, once", said.filter(t => /glowshrooms/.test(t)).length === 1, said.filter(t => /glowshrooms/.test(t)).join(" | "));
+  }
+  // a duel already on (the beast took the body up just outside, and the body steps in): thirty seconds, no hearts lost
+  if (g && P.adoptScout) {
+    g.scout.who = me.id; g.scout.hits = 0; g.scout.hold = false; P.adoptScout(g, { keep: true });
+    g.x = me.x + 1.2; g.z = me.z; g.px = g.x; g.pz = g.z;
+    me.chem.health = 1;
+    step(SB, game, 30, () => { keep(); g.x = me.x + 1.2; g.z = me.z; }); // it is held a pace off the body the whole time
+    check("a sleep-eater held a pace off a body in the grove for thirty seconds: no hearts lost", me.chem.health > 0.98, me.chem.health.toFixed(2));
+  }
+  // out of the grove the beast is a beast again
+  me.chem.health = 1; me.x = hm.x - 20; me.z = hm.z - 10;
+  check("a body out of any grove is not on safe ground", !SB.Wilds.grove(game, me.x, me.z));
+  P.leave(); P.say = say0;
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");

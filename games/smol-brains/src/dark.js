@@ -498,7 +498,7 @@
         p.hurt = g.whacked;
         if (p.packs) { p.packs.forEach(function (id) { var o = SB.Game.byId(game, id); if (o && o.alive) { if (o.scout) o.scout.done = true; o.goingHome = true; } }); p.packs = null; }
         if (p.kind === "scout" && (g.tapCount || 0) >= 3) { tell(game, "👋 shooed! the scout scrambles off"); postDone(game, p, null, "shooed"); return; }
-        if (mine && P.scout && !P.scout() && P.adoptScout && mine.tier >= 1 && SB.dist(mine.x, mine.z, p.x, p.z) < D.AGGRO && game.time >= (p.rest || 0) && mine.chem.health >= D.FIT && (!D.beastAggro || D.beastAggro(game, p, mine))) {
+        if (mine && P.scout && !P.scout() && P.adoptScout && mine.tier >= 1 && !(SB.Wilds && SB.Wilds.grove && SB.Wilds.grove(game, mine.x, mine.z)) && SB.dist(mine.x, mine.z, p.x, p.z) < D.AGGRO && game.time >= (p.rest || 0) && mine.chem.health >= D.FIT && (!D.beastAggro || D.beastAggro(game, p, mine))) {
           g.scout.who = mine.id; g.scout.hits = 0;
           if (P.adoptScout(g, { keep: true })) { p.calls = 0; p.duelT = game.time; emit("darkDuel", { post: p, c: mine, g: g }); if (P.say) P.say((def.icon || "👹") + " " + p.name + " comes for you! hit it between pounces" + (p.kind === "named" || p.kind === "beast" ? ". it " + def.twist : "")); }
         }

@@ -552,6 +552,13 @@ if(!Wi||!Wi.grove)return 0;
 game.creatures.forEach(function(g){
 if(!g.alive||g.species!=="grump"||g.heldBy||g.boss)return;
 var t=Wi.grove(game,g.x,g.z);
+if(g.caveGrump==null&&g.scout&&g.scout.who!=null&&!g.scout.done){
+var pr=SB.Game.byId(game,g.scout.who);
+if(pr&&pr.alive&&Wi.grove(game,pr.x,pr.z)){
+g.scout.who=null;g.scout.hold=true;g.scout.wind=0;
+if(pr._pov&&pov()&&SB.Possess.say&&!(game.time-(g._groveSaid||-1e9)<60)){g._groveSaid=game.time;SB.Possess.say("🍄 "+(g.name||"it")+" will not come among the glowshrooms. it hangs back while you stay here");}
+}
+}
 if(!t){
 if(g.caveGrump!=null&&g.scout&&!g.scout.done&&g.scout.who!=null){
 var prey=SB.Game.byId(game,g.scout.who),pt=prey&&prey.alive?Wi.grove(game,prey.x,prey.z):null;
