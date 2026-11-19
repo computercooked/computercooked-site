@@ -711,6 +711,26 @@ Ashton loved the Higgsfield ad's chunky voxel style ("the ad looks better than t
 - **Day 1 is long enough to learn.** After Pip eats there are 160 s of free day (`FN.DAY1`) before the 40 s sunset. The clock holds at late afternoon until then, even sped up.
 - **The first pod opens in two taps.** Items are picked where they're drawn (the voxel lift, `R.vdy`), and the pod's tap zone is its size: taps used to miss it in the voxel look. Each tap is worth 50% (`SB.World.POD_TAP`).
 
+## 0.102 What v4.53.0 changes (in work, not bumped): the proof pass's leftovers
+
+**Why.** The proof pass of rows 191 to 240 met eight things that are not ledger rows (the foot of `smol-brains-handover/PROOF-PASS.md`). cc-lead asked for each to be dealt with and tested. Six were faults; two were not, and have a test that shows it.
+
+**A smol's code carries its sex.** The code a smol is shared or moved by held its genes, brain, words and ideas, and no sex: the island tossed for it on arrival, so a girl could leave one island and arrive on the next a boy. The sex is in the code now, under the code's own seal (a code with the sex changed by hand is refused). A code made before 4.53 has none and is tossed for as before.
+
+**The bag keeps its place.** Every button in the bag redraws it by writing it afresh, which put the page back at its top: after a shell game in the book the next click landed on a different switch. A redraw of the same tab now keeps where each scrolling part stood; another tab, or another page of the book, starts at its top.
+
+**The prize grab's win line.** Winning the grab redraws the slate's page (the grab is once a day), and the fresh page had an empty line: "you grabbed a ball!" was never there to read. How a game ended stays on the page for fifteen seconds, redraw or not.
+
+**A part that is not whole never reads 100%.** Lungs at 99.5% were listed as hurt and shown as "100%". Anything under whole reads 99% at most.
+
+**The title screen's footer** floated at the foot of the window, and on a window the menu does not fit in (a laptop, 1024 by 700) its middle line lay over the settings button. Up to 820 px tall it now comes after the menu, as it has on a phone held sideways since 4.41. Measured in a browser: at 1024 by 700 it follows the menu; at 1280 by 830 and 1440 by 900 it stays at the foot, 74 and 109 px clear of the button.
+
+**Second wind** ("the Lantern catches you: back to half, once a day") asked for a blow that left under 0.2 of the hearts. A hunting grump's bite stops at a quarter, so the gift could only ever be set off by the killing kinds of grump. It is now set off by a blow that leaves a quarter of the hearts or less, and says so.
+
+**Not faults.** *Things in the pack past the ninth slot cannot be held*: they can; a thing's card in the bag has "hold it", which puts it in a free slot or changes places with what is in hand (the test walks it). *The litter round the home hut*: tools left lying weather away from ten minutes on and are nearly all gone in half an hour, and an island with nobody playing has 6 to 20 loose things within ten paces of home. The 80 things by one hut on the proof island were the packs of the three bodies that died there, in a pane where the game's clock barely moves.
+
+**Tests.** `tests/play453.test.js`, eight sections, one for each; the first six fail on the 4.52 code. The footer and the bag's place were also checked in a visible page. All 109 test files pass. The five island traces come out the same as 4.52's to the smol (20, 27, 26, 9 and 17 alive): none of this changes an island with nobody playing.
+
 ## 0.101 What v4.52.0 changes (in work, not bumped): young
 
 **Why.** A smol is a kid for about 150 s of play, too short to see a night at the kids' hut or sit a lesson. cc-lead asked for a longer childhood on the same lifespan, shipped only if the five islands held within about 10%. They did not: the lifespan is fixed, so every second of childhood comes out of the years a smol can lay eggs in. Adult from 700 s cost 23% of the islands' smols, 1300 s 30%, 1700 s 46%, with starvations; even with arrivals keeping the years they have today, 450 s cost 13% and is shorter than a night (`smol-brains-handover/4.52-childhood-numbers.txt`). cc-lead's call (Nov 19): the stages stay, and a new word does the work.
