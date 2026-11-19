@@ -2237,8 +2237,11 @@
   };
 
   /* ---------------- camps, outposts, carrying a building, the plot ---------------- */
+  // 4.50: a camp by an opened crashed pod is "the wreck den" (the pod that has been opened is the wreck, as on the slate
+  // in 4.49); one by a pod still shut is "the pod den". Sites of kind "wreck" are hidden on every island, so the wreck
+  // den could never be had
   T.campName = function (game, x, z) {
-    var nm = null; (game.sites || []).forEach(function (sx) { if (nm || sx.gone || SB.dist(sx.x, sx.z, x, z) > 10) return; nm = sx.kind === "wreck" ? "the wreck den" : sx.kind === "cave" ? "the cave nook" : sx.kind === "pod" ? "the pod den" : sx.kind === "ruin" ? "the ruin camp" : null; });
+    var nm = null; (game.sites || []).forEach(function (sx) { if (nm || sx.gone || SB.dist(sx.x, sx.z, x, z) > 10) return; nm = sx.kind === "wreck" || (sx.kind === "pod" && sx.done) ? "the wreck den" : sx.kind === "cave" ? "the cave nook" : sx.kind === "pod" ? "the pod den" : sx.kind === "ruin" ? "the ruin camp" : null; });
     return nm;
   };
   T.pitch = function (game, c, free, name) {

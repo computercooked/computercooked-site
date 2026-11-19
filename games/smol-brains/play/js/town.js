@@ -2088,7 +2088,7 @@ T.played(game,c,"soak");freshen(game,c,"");
 return ok("♨️ a long soak in the hot spring"+(n?" with "+n+(n===1?" other":" others"):"")+". warm to the bones");
 };
 T.campName=function(game,x,z){
-var nm=null;(game.sites||[]).forEach(function(sx){if(nm||sx.gone||SB.dist(sx.x,sx.z,x,z)>10)return;nm=sx.kind==="wreck"?"the wreck den":sx.kind==="cave"?"the cave nook":sx.kind==="pod"?"the pod den":sx.kind==="ruin"?"the ruin camp":null;});
+var nm=null;(game.sites||[]).forEach(function(sx){if(nm||sx.gone||SB.dist(sx.x,sx.z,x,z)>10)return;nm=sx.kind==="wreck"||(sx.kind==="pod"&&sx.done)?"the wreck den":sx.kind==="cave"?"the cave nook":sx.kind==="pod"?"the pod den":sx.kind==="ruin"?"the ruin camp":null;});
 return nm;
 };
 T.pitch=function(game,c,free,name){

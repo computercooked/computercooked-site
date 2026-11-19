@@ -185,6 +185,16 @@ console.log("6. the village defends itself: the armed and brave fight, kids and 
   run(SB, game, 20);
   const hut = game.world.structures.find(s => s.kind === "hut" && Math.abs(s.x - kid.hideAt.x) < 0.01);
   check("…and gets there", SB.dist(kid.x, kid.z, hut.x, hut.z) < 2, SB.dist(kid.x, kid.z, hut.x, hut.z).toFixed(1));
+  // 4.50: a defender badly hurt out among the raiders stops and makes for home (it used to stop where it stood)
+  const far = cs.find(c => c !== fighter && c.stage >= 2 && c.alive) || fighter;
+  far.genome.genes.bravery = 0.9; if (far.tool == null) { const cl = SB.World.add(game.world, game, "club", far.x, far.z, {}); cl.heldBy = far.id; far.tool = cl.id; }
+  let spot = null; for (let a = 0; a < 6.28 && !spot; a += 0.4) { const x = hm.x + Math.sin(a) * 20, z = hm.z + Math.cos(a) * 20; if (SB.World.walkable(game.world, x, z, false)) spot = { x, z }; }
+  far.x = spot.x; far.z = spot.z; far.defend = true; far.rally = 20; far.action = null; far.chem.hunger = 0.3; far.chem.pain = 0;
+  const g2 = SB.Game.spawnGrump(game, spot.x + 6, spot.z + 6); g2.raider = { x: hm.x, z: hm.z };
+  far.chem.health = 0.3;
+  run(SB, game, 1);
+  check("badly hurt, the defender stops defending", !far.defend && !far.rally, "defend " + far.defend + " rally " + far.rally);
+  check("…and sets off home", !!far.action && far.action.verb === SB.V.wander && SB.dist(far.action.tx, far.action.tz, hm.x, hm.z) < 4, far.action ? SB.VERBS[far.action.verb] : "no action");
 }
 
 console.log("7. raids never wipe out a colony (answered sensibly, or not at all)");

@@ -302,6 +302,7 @@
       }
     });
 
+    function hurtHome(c) { if (SB.dist(c.x, c.z, hm.x, hm.z) > 6) SB.Creature.sendTo(c, hm.x + r.range(-2, 2), hm.z + r.range(-2, 2), game, 90); }
     // defence: when grumps are in the village the armed and brave stand up to them; kids and elders hide
     if (hostile.length) {
       smols(game).forEach(function (c) {
@@ -316,14 +317,20 @@
         if (c.stage >= 2 && c.tier >= 1 && armed(c, game) && brave(c) && c.chem.pain < 0.6 && c.chem.health > 0.35) {
           c.rally = Math.max(c.rally || 0, 20); c.shelterT = 0; c.defend = true;
           if (dd < 14 && !(c.action && c.action.verb === SB.V.hit) && r.chance(0.6)) SB.Creature.provoke(c, near, game);
-        } else if (c.defend && (c.chem.pain > 0.6 || c.chem.health < 0.35)) { c.rally = 0; c.defend = false; }
+        } else if (c.defend && (c.chem.pain > 0.6 || c.chem.health < 0.35)) {
+          // 4.50: badly hurt, it stops defending and makes for home, where the food and the beds are. It used to just stop,
+          // and stay out among the raiders: Lumpoa (island 102) dropped out 111 paces from home, circled 15 paces from the
+          // raiders for 80 seconds while its hunger went 0.53 to 0.90, and died one pace short of an apple. A starving one
+          // eats first (sendTo turns it down), and one that gets starving on the way breaks off to eat (4.49)
+          c.rally = 0; c.defend = false; hurtHome(c);
+        }
       });
       // the brave chase a grump that's carrying someone off
       game.creatures.forEach(function (g) {
         if (!g.alive || g.carry == null) return;
         smols(game).forEach(function (c) { if (c.stage >= 2 && c.tier >= 1 && brave(c) && c.chem.pain < 0.6 && SB.dist(c.x, c.z, g.x, g.z) < 10 && !(c.action && c.action.verb === SB.V.hit) && r.chance(0.5)) SB.Creature.provoke(c, g, game); });
       });
-    } else smols(game).forEach(function (c) { if (c.defend) { c.defend = false; if (!(raid && raid.choice === "fight")) c.rally = 0; } });
+    } else smols(game).forEach(function (c) { if (c.defend) { c.defend = false; if (!(raid && raid.choice === "fight")) c.rally = 0; if (c.chem.pain > 0.6 || c.chem.health < 0.35) { c.rally = 0; hurtHome(c); } } });
 
     // the dead and the lost come back as lessons: lost smols eventually find the way home
     smols(game).forEach(function (c) { if (c.lostT && game.time - c.lostT > 60) { c.lostT = null; SB.Creature.sendTo(c, hm.x, hm.z, game, 120); } });

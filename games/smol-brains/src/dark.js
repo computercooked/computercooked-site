@@ -111,6 +111,16 @@
     if (!Array.isArray(s.pages)) s.pages = [];
     if (!s.n) s.n = {};
     if (!s.gifts) s.gifts = { day: 0 };
+    // 4.50: a beast's notice posted before 4.49 never said what comes first ("see its pack off first"): its words were
+    // written once, when it went up. Once for an island, open notices get the line their beast now gives
+    if (!s.w450 && D.beastFirst && D.BEAST_BY) {
+      s.w450 = 1;
+      s.board.list.forEach(function (e) {
+        if (e.done || e.kind !== "beast" || typeof e.t !== "string") return;
+        var p = s.posts.filter(function (q) { return q.key === e.ref; })[0], f = p && D.beastFirst(D.BEAST_BY[p.bid]);
+        if (f && e.t.indexOf(f) < 0) e.t += f;
+      });
+    }
     return s;
   }
   D.state = st;

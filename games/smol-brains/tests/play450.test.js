@@ -9,6 +9,9 @@
 //   3. a death is named by what took the hearts over the last few minutes. It was "starved" whenever hunger was over 0.9
 //      at the last heart: Lumpoa (island 102 on 4.49) lost 0.72 of its hearts to five raider bites and 0.21 to
 //      starving, and was counted as starved
+//   4. a camp pitched by an opened crashed pod is "the wreck den", by a shut one "the pod den" (proof-pass row 190: the
+//      wreck den could never be had). A badly hurt defender making for home is in threats.test.js section 6
+//   5. a beast's notice posted before 4.49 gets the line its beast now gives ("see its pack off first"), once an island
 // node games/smol-brains/tests/play450.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -155,6 +158,37 @@ seeded(4503, () => {
     step(SB, game, 0.2, keep([e]));
     check("no tally: the old rule (hunger over 0.9 is \"starved\")", !e.alive && causes[e.id] === "starved", causes[e.id]);
   }
+});
+
+console.log("4. the wreck den");
+seeded(4504, () => {
+  const { SB, game, W, w } = island(101, ["town", "sites"]), T = SB.Town;
+  const hm = SB.Society.home(game, 0);
+  game.sites = game.sites || [];
+  const at = (dx, dz) => ({ x: hm.x + dx, z: hm.z + dz });
+  const a = at(30, 0), b = at(-30, 0);
+  game.sites.push({ id: game.sites.length, kind: "pod", x: a.x, z: a.z, done: true, found: true });
+  game.sites.push({ id: game.sites.length, kind: "pod", x: b.x, z: b.z, done: false, found: true });
+  check("a camp by an opened pod: the wreck den", T.campName(game, a.x + 3, a.z) === "the wreck den", T.campName(game, a.x + 3, a.z));
+  check("a camp by a pod still shut: the pod den", T.campName(game, b.x + 3, b.z) === "the pod den", T.campName(game, b.x + 3, b.z));
+  game.sites[game.sites.length - 2].gone = true;
+  check("a pod that is gone names nothing", T.campName(game, a.x + 3, a.z) == null || T.campName(game, a.x + 3, a.z) !== "the wreck den");
+});
+
+console.log("5. an old beast notice gets its words");
+seeded(4505, () => {
+  const { SB, game } = island(101), D = SB.Dark;
+  const s = D.state(game);
+  // as a 4.48 save has it: the notice's words written without the "first" line, and no mark that it was looked at
+  s.posts.push({ key: "beast-packhound-900", kind: "beast", bid: "packhound", name: "a grump hound", x: 0, z: 0 });
+  s.board.list.push({ id: 900, kind: "beast", ref: "beast-packhound-900", t: "drive off a grump hound", pay: 3, done: false });
+  s.board.list.push({ id: 901, kind: "beast", ref: "beast-packhound-900", t: "drive off a grump hound", pay: 3, done: true });
+  delete s.w450;
+  const s2 = D.state(game), open = s2.board.list.find(e => e.id === 900), shut = s2.board.list.find(e => e.id === 901);
+  check("an open notice gains \"(see its pack off first)\"", open.t === "drive off a grump hound (see its pack off first)", open.t);
+  check("a done one is left as it was", shut.t === "drive off a grump hound", shut.t);
+  D.state(game);
+  check("and only once", open.t === "drive off a grump hound (see its pack off first)", open.t);
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");
