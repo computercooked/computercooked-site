@@ -249,7 +249,7 @@
     "@media (max-height:500px){#pov.phone .quest{display:none}#pov.phone .pbtns{bottom:70px;grid-template-rows:repeat(2,50px);grid-template-columns:repeat(3,50px)}#pov.phone .pbtns button{width:50px;height:50px}#pov.phone .pbtns button.act{height:108px}"
     + "#pov.phone .bottom{left:calc((100vw - 176px) / 2)}#pov.phone .vrow,#pov.phone .vrow i{height:12px}#pov.phone .vrow i{width:12px}#pov.phone .vit{column-gap:4px}#pov.phone .toast{top:70px}"
     + "#pov.phone .threat{top:68px;white-space:normal;width:max-content;max-width:calc(100vw - 390px);text-align:center;font-size:12px;padding:4px 9px}#pov.phone:has(.threat.on) .toast{top:118px}"
-    + "#pov.phone .ouch{justify-content:flex-start;padding-top:62px}#pov.phone .ouch b{font-size:38px}#pov.phone .ouch span{font-size:17px}}" // 4.40, a phone held sideways: the meters sat under the nap and turn buttons, and a toast sat on the meters. the meters are centred in the room left of the buttons (176px), smaller; the toast goes under the clock,
+    + "#pov.phone .ouch{justify-content:flex-start;padding-top:62px}#pov.phone .ouch b{font-size:38px}#pov.phone .ouch span{font-size:17px}}", // 4.40, a phone held sideways: the meters sat under the nap and turn buttons, and a toast sat on the meters. the meters are centred in the room left of the buttons (176px), smaller; the toast goes under the clock
     // 4.50 (cc-lead, a 740x360 window, mouse and keys): a short window put the action card under the crosshair onto the
     // hearts and food row ("100%" over "tug off some leaves"), and the mouse hint onto the crosshair and the thing's name.
     // Under 500 px tall the card goes to the left of the crosshair and the rows shrink; under 560 the hint goes to the top left.
