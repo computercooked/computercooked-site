@@ -760,7 +760,7 @@ function updateSmol(c,force){
 sheetT-=1;
 if(!force&&sheetT>0)return;
 sheetT=6;
-var stage=SB.STAGES[c.stage].name,tier=SB.TIERS[c.tier];
+var stage=SB.Creature.stageName?SB.Creature.stageName(c):SB.STAGES[c.stage].name,tier=SB.TIERS[c.tier];
 el.cName.textContent=(c.species==="smol"?(c.sex==="f"?"♀ ":"♂ "):"")+c.name+(c.title?" the "+c.title:"");
 if(el.cPeople&&SB.Social){
 var rel=SB.Social.relations(game,c).slice(0,4),mood=[];
@@ -1555,7 +1555,7 @@ if(!cs.length)list.appendChild(h("p",{class:"note"},"no smols right now. an egg 
 cs.forEach(function(c){
 list.appendChild(h("div",{class:"it",onclick:function(){closeModal();SB.Game.select(game,c.id);R.flyTo(c.x,c.z,7,0.9);SB.Input.follow(c);}},[
 avatar(c.look,c.tier,36),
-h("div",{style:"flex:1;min-width:0"},[h("div",{class:"mono",style:"font-weight:800"},c.name),h("div",{class:"sub2"},SB.TIERS[c.tier].name+" · "+SB.STAGES[c.stage].name+(c.job&&SB.Civ&&SB.Civ.JOBS[c.job]?" · "+SB.Civ.JOBS[c.job].icon+" "+SB.Civ.JOBS[c.job].name:"")+" · gen "+c.gen+" · iq "+c.iq+" · "+SB.Ideas.count(c)+" ideas · "+SB.Creature.knownCount(c)+" words")]),
+h("div",{style:"flex:1;min-width:0"},[h("div",{class:"mono",style:"font-weight:800"},c.name),h("div",{class:"sub2"},SB.TIERS[c.tier].name+" · "+(SB.Creature.stageName?SB.Creature.stageName(c):SB.STAGES[c.stage].name)+(c.job&&SB.Civ&&SB.Civ.JOBS[c.job]?" · "+SB.Civ.JOBS[c.job].icon+" "+SB.Civ.JOBS[c.job].name:"")+" · gen "+c.gen+" · iq "+c.iq+" · "+SB.Ideas.count(c)+" ideas · "+SB.Creature.knownCount(c)+" words")]),
 h("span",{class:"dim"},"›")
 ]));
 });
@@ -2375,7 +2375,7 @@ var on=SB.bus.on;
 wireFirstHour(on);
 on("note",function(d){
 var t=d.text||"",many=SB.Game.smols(game).length>6;
-if(many&&/ is now an? (kid|teen|adult|elder)!$/.test(t))return;
+if(many&&/ is now an? (kid|teen|young smol|adult|elder)!$/.test(t))return;
 if(/^a new species!/.test(t)&&game.clades&&Object.keys(game.clades).length>4)return;
 toast(esc(t));
 });

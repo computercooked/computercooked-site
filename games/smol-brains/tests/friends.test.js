@@ -360,7 +360,7 @@ seeded(4341, () => {
   check("a lifestyle from its habits", F.lifestyle(bo).name === "easy-going" && (bo.habits.walk = 900, F.lifestyle(bo).name === "a rambler"));
   ev = []; bo.inspired = 0; for (let i = 0; i < 5; i++) F.doHobby(game, bo);
   check("a hobby; keep at it and it gets in the zone", F.HOBBIES[F.hobby(game, bo)] && bo.fr.hob === 5 && bo.inspired >= 60 && got("hobby")[4][1].zone);
-  check("seven stages of a life", F.stageName(baby) === "baby" && F.stageName(kid) === "kid" && F.stageName(bo) !== "elder" && (() => { const y = mk("Yo", "m", 20, 20, SB.STAGES[3].from + 20); y.stage = 3; old.stage = 4; old.age = old.lifespan * 0.95; return F.stageName(y) === "youth" && F.stageName(old) === "ancient"; })());
+  check("seven stages of a life", F.stageName(baby) === "baby" && F.stageName(kid) === "kid" && F.stageName(bo) !== "elder" && (() => { const y = mk("Yo", "m", 20, 20, SB.STAGES[3].from + 20); y.stage = 3; old.stage = 4; old.age = old.lifespan * 0.95; return F.stageName(y) === "young" && F.stageName(old) === "ancient"; })()); // 4.52: "young", to 1300 s
   check("each age needs something", /play/.test(F.stageNeed(game, kid).text) && /tell/.test(F.stageNeed(game, old).text));
   const fe = F.fearOf(game, cy);
   check("a fear of its own", fe.icon && fe.text && !fe.faced && F.fearOf(game, cy).id === fe.id);
@@ -444,7 +444,7 @@ seeded(4341, () => {
   const goer = [kid, orph, lone].find(k => (k.fr && k.fr.les) > 0), skipper = [kid, orph, lone].find(k => (k.fr && k.fr.skip) > 0);
   check("kids who go get a grade", !goer || ["A", "B", "C"].indexOf(F.grade(goer)) >= 0);
   check("kids who skip get a worse one", !skipper || (skipper.fr.les = 1, F.grade(skipper) === "D"));
-  check("grown-ups aren't let in", /little ones/.test(F.joinLesson(game, me).msg));
+  check("grown-ups aren't let in", (() => { const a0 = me.age; me.age = SB.Creature.YOUNG_UNTIL + 200; const m = F.joinLesson(game, me).msg; me.age = a0; return /for the young/.test(m); })()); // 4.52: a grown smol under 1300 s is young and is let in (play452)
   ev = []; r = F.tutor(game, old, kid);
   check("a wise one can take a kid on", r.ok && kid.fr.tut.n === 3 && !F.tutor(game, kid, old).ok);
   F._dawn2();

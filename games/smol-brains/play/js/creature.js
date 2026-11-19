@@ -23,6 +23,11 @@ var st=SB.STAGES[c.stage]||SB.STAGES[3];
 return BODY_R*st.scale*((c.look&&c.look.size)||1)*(c.species==="grump"?1.1:1)*(1+(c.species==="smol"?(c.tier||0)*0.045:0));
 };
 C.TALKER_LIFE=1.4;
+C.YOUNG_UNTIL=1300;
+C.young=function(c){return!!c&&c.species==="smol"&&(c.age||0)<C.YOUNG_UNTIL;};
+C.youngGrown=function(c){return!!c&&c.species==="smol"&&c.stage===3&&(c.age||0)<C.YOUNG_UNTIL;};
+C.stageName=function(c){return C.youngGrown(c)?"young":(SB.STAGES[c&&c.stage]||SB.STAGES[3]).name;};
+C.stageLine=function(c){var n=C.stageName(c);return n==="young"?"a young smol":(/^[aeiou]/.test(n)?"an ":"a ")+n;};
 C.HUNGRY_AWAKE=0.7;
 C.STARVING=0.85;
 C.LET_OUT_FED=0.5;
@@ -1628,13 +1633,15 @@ c.wade-=dt;
 if(c.wade<=0){if(c.wadeAt&&SB.dist(c.x,c.z,c.wadeAt.x,c.wadeAt.z)<C.WADE_MOVED){c.noWade=game.time+C.WADE_REST;c.path=null;c.pathTried=false;c.unreach={};}c.wadeAt=null;}
 }
 c.px=c.x;c.pz=c.z;c.py=c.y;
+var age0=c.age;
 c.age+=dt;
 c.moving=false;
 var st=stageFor(c.age,c);
+if(c.species==="smol"&&st===3&&c.stage===3&&age0<C.YOUNG_UNTIL&&c.age>=C.YOUNG_UNTIL)SB.Game.note(game,c.name+" is now an adult!");
 if(st!==c.stage){
 c.stage=st;
 if(c.species==="smol"){
-SB.Game.note(game,c.name+" is now "+(st===3||st===4?"an ":"a ")+SB.STAGES[st].name+"!");
+SB.Game.note(game,c.name+" is now "+C.stageLine(c)+"!");
 emote(c,"idea",2);
 SB.bus.emit("grow",{c:c});
 }

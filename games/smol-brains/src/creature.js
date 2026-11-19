@@ -33,6 +33,17 @@
   };
   // smols who talk (tribe and on) have fewer eggs and live longer: grown-up for longer, and two-fifths more life
   C.TALKER_LIFE = 1.4;
+  // 4.52 (cc-lead): young. A smol is a kid for about 150 s of play, too short to see a night at the kids' hut or a lesson,
+  // and a longer childhood on the same lifespan costs the island its eggs (smol-brains-handover/4.52-childhood-numbers.txt).
+  // So the stages stay, and a grown smol under C.YOUNG_UNTIL seconds is "young": it works, pairs and lays as any grown smol,
+  // and it still counts for the kids' hut, lessons and the growing-up card. A day is 1200 s, so a smol hatched at any hour
+  // is still young at its first dusk. A player reads "young" for it, never "kid" or "child"
+  C.YOUNG_UNTIL = 1300;
+  C.young = function (c) { return !!c && c.species === "smol" && (c.age || 0) < C.YOUNG_UNTIL; };            // hatchling to young
+  C.youngGrown = function (c) { return !!c && c.species === "smol" && c.stage === 3 && (c.age || 0) < C.YOUNG_UNTIL; }; // grown, and young
+  C.stageName = function (c) { return C.youngGrown(c) ? "young" : (SB.STAGES[c && c.stage] || SB.STAGES[3]).name; };
+  // "is now …": a kid, a teen, a young smol, an adult, an elder
+  C.stageLine = function (c) { var n = C.stageName(c); return n === "young" ? "a young smol" : (/^[aeiou]/.test(n) ? "an " : "a ") + n; };
   C.HUNGRY_AWAKE = 0.7; // 4.36: this hungry, a smol wakes, will not lie down, and its nose takes over
   C.STARVING = 0.85;
   C.LET_OUT_FED = 0.5; // 4.50: a smol let out of sheltering or hiding to eat stays out until its hunger is down to this
@@ -1884,13 +1895,15 @@
       if (c.wade <= 0) { if (c.wadeAt && SB.dist(c.x, c.z, c.wadeAt.x, c.wadeAt.z) < C.WADE_MOVED) { c.noWade = game.time + C.WADE_REST; c.path = null; c.pathTried = false; c.unreach = {}; } c.wadeAt = null; }
     }
     c.px = c.x; c.pz = c.z; c.py = c.y;
+    var age0 = c.age;
     c.age += dt;
     c.moving = false;
     var st = stageFor(c.age, c);
+    if (c.species === "smol" && st === 3 && c.stage === 3 && age0 < C.YOUNG_UNTIL && c.age >= C.YOUNG_UNTIL) SB.Game.note(game, c.name + " is now an adult!"); // 4.52: young no longer (a notice only: nothing else changes)
     if (st !== c.stage) {
       c.stage = st;
       if (c.species === "smol") {
-        SB.Game.note(game, c.name + " is now " + (st === 3 || st === 4 ? "an " : "a ") + SB.STAGES[st].name + "!");
+        SB.Game.note(game, c.name + " is now " + C.stageLine(c) + "!");
         emote(c, "idea", 2);
         SB.bus.emit("grow", { c: c });
       }

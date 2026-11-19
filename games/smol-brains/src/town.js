@@ -2451,7 +2451,7 @@
     clock: { noun: "wonder", label: "sun clock", emoji: "🕰", r: 0.8, cost: { stone: 10, metal: 4, crystal: 3 }, work: 30, desc: "a wonder. while it stands nothing of yours wears out." },
     wordpost: { noun: "totem", label: "word post", emoji: "📯", r: 0.35, cost: { stick: 3, stone: 1 }, work: 4, desc: "push it and it says a doing-word. smols who hear it learn the word." },
     feelpost: { noun: "totem", label: "feelings post", emoji: "💭", r: 0.35, cost: { stick: 3, clay: 1 }, work: 4, desc: "push it and it says a feeling: hungry, scared, cold, sick. smols who hear it learn to say so." },
-    dorm: { noun: "shelter", label: "kids' hut", emoji: "🛏", r: 1.0, cost: { stick: 8, fiber: 3, leaves: 4 }, work: 14, desc: "a sleep hut for the little ones. four more beds, and no kid near it is lonely in the morning." },
+    dorm: { noun: "shelter", label: "kids' hut", emoji: "🛏", r: 1.0, cost: { stick: 8, fiber: 3, leaves: 4 }, work: 14, desc: "a sleep hut for the little ones and the young. four more beds, and none of them near it is lonely in the morning." },
     treehouse: { noun: "shelter", label: "treehouse", emoji: "🌳", r: 0.8, cost: { stick: 8, vine: 3 }, work: 12, desc: "a platform up a tree with a roof. kids pile in. you can sleep up there too." },
     playground: { noun: "toy", label: "toy corner", emoji: "🧸", r: 0.6, cost: { stick: 4, stone: 2 }, work: 5, desc: "a sand pit and a box for toys. put toys in it: the more there are, the happier the kids near it." },
     pond: { noun: "water", label: "garden pond", emoji: "🦆", r: 0.9, cost: { stone: 6, clay: 2 }, work: 10, desc: "a dug pond with reeds. have a dip; smols near it keep cool; a fish to take now and then." },
@@ -2682,6 +2682,7 @@
     if (c && parts.length) U.say(c, parts.slice(0, 3).join(" · "));
     emit("townDayEnd", { parts: parts });
   }
+  T.DORM_BEDS = 4; // the kids' hut: four beds
   function dusk2() {
     var game = cur(); if (!game || !game.quests || !game.quests.town) return;
     T.all(game, "bell").forEach(function (b) { if (!b.data.off) T.ring(game, b, "dusk"); });
@@ -2690,7 +2691,15 @@
     if (!game.offline && SB.Creature.sendTo) structs(game, function (b) { return b.done && (b.kind === "dorm" || b.kind === "treehouse") && T.works(b); }).slice(0, 2).forEach(function (b) {
       // 4.51 (proof pass row 193): 90 s to get there (40 was too short for a kid 25 paces off), and the kid is marked as the
       // hut's for the night: called back if it wanders off awake, and it wakes less lonely there even if it grew up overnight
-      game.creatures.forEach(function (o) { if (isSmol(o) && o.stage != null && o.stage >= 1 && o.stage <= 2 && o !== me() && SB.dist(o.x, o.z, b.x, b.z) < 25 && SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 90)) o.dormBed = { id: b.id, until: Math.round(game.time + SB.DAY_LENGTH * 0.5) }; });
+      // 4.52: the young too (grown, under C.YOUNG_UNTIL). Every kid near goes, as before; the young fill what is left of the
+      // hut's four beds, the youngest first
+      var took = 0, yg = [];
+      game.creatures.forEach(function (o) {
+        if (!isSmol(o) || o.stage == null || o === me() || o.dormBed || SB.dist(o.x, o.z, b.x, b.z) >= 25) return;
+        if (o.stage >= 1 && o.stage <= 2) { if (SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 90)) { o.dormBed = { id: b.id, until: Math.round(game.time + SB.DAY_LENGTH * 0.5) }; took++; } }
+        else if (SB.Creature.youngGrown && SB.Creature.youngGrown(o)) yg.push(o);
+      });
+      yg.sort(function (p, q) { return (p.age || 0) - (q.age || 0); }).forEach(function (o) { if (took < T.DORM_BEDS && SB.Creature.sendTo(o, b.x + 0.8, b.z + 0.6, game, 90)) { o.dormBed = { id: b.id, until: Math.round(game.time + SB.DAY_LENGTH * 0.5) }; took++; } });
     });
     void s;
   }

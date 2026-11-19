@@ -36,6 +36,8 @@ function hashKey(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt
 function dice(game,key){return SB.rng((hashKey(key)^(game.seed>>>0))>>>0);}
 function gene(c,k){var v=c&&c.genome&&c.genome.genes?c.genome.genes[k]:null;return v==null?0.5:v;}
 function isSmol(c){return!!c&&c.species==="smol"&&c.alive&&!c.stranger;}
+function young(c){return SB.Creature&&SB.Creature.young?SB.Creature.young(c):!!c&&c.species==="smol"&&c.stage<3;}
+function youngGrown(c){return!!(SB.Creature&&SB.Creature.youngGrown&&SB.Creature.youngGrown(c));}
 function tribe(game){return SB.Game.smols(game).filter(function(c){return isSmol(c);});}
 function of(c){if(!c.fr||typeof c.fr!=="object")c.fr={};return c.fr;}
 function speak(c,text,t){if(c&&c.alive)c.speech={text:text,t:t||2,kind:"say"};}
@@ -775,7 +777,7 @@ var hooked=false;
 F.hook=function(){
 if(hooked||!SB.bus)return;hooked=true;
 var on=SB.bus.on;
-function up(d,k){if(d&&d.c&&d.c.species==="smol"&&d.c.stage<3)bump(d.c,k);}
+function up(d,k){if(d&&d.c&&d.c.species==="smol"&&young(d.c))bump(d.c,k);}
 on("dawn",dawn);
 on("give",function(d){
 var game=cur();if(!game||!d||!d.c||!d.to||!d.item)return;
@@ -794,7 +796,7 @@ if(r.kd!==day(game)){r.kd=day(game);F.add(game,c,F.PTS.tickle);}
 });
 on("tap",function(d){up(d,"tap");});
 on("learnWord",function(d){up(d,"word");});
-on("teach",function(d){if(d&&d.student&&d.student.stage<3)bump(d.student,"taught");});
+on("teach",function(d){if(d&&d.student&&young(d.student))bump(d.student,"taught");});
 on("hit",function(d){
 var game=cur();up(d,"fight");
 if(!game||!d||!d.c||!d.target||d.target.species!=="grump"||!d.target.alive||!F.fights(game,d.c))return;
@@ -946,6 +948,8 @@ F._x={st:st,rec:rec,of:of,dice:dice,gene:gene,isSmol:isSmol,tribe:tribe,speak:sp
 (function(){
 "use strict";
 var SB=window.SB,F=SB&&SB.Friends,X=F&&F._x;
+function young(c){return SB.Creature&&SB.Creature.young?SB.Creature.young(c):!!c&&c.species==="smol"&&c.stage<3;}
+function youngGrown(c){return!!(SB.Creature&&SB.Creature.youngGrown&&SB.Creature.youngGrown(c));}
 if(!X)return;
 var st=X.st,rec=X.rec,of=X.of,dice=X.dice,gene=X.gene,isSmol=X.isSmol,tribe=X.tribe,speak=X.speak,emote=X.emote,tell=X.tell,toast=X.toast,quiet=X.quiet,story=X.story,sound=X.sound,fx=X.fx,sendTo=X.sendTo,opinion=X.opinion,remember=X.remember,diary=X.diary,sparks=X.sparks,addItem=X.addItem,me=X.me,day=X.day,label=X.label,emo=X.emo,awake=X.awake,bump=X.bump,note=X.note,K=X.K,Sv=X.Sv,cur=X.cur,esc=X.esc,gatherSpot=X.gatherSpot,ambient=X.ambient;
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
@@ -1166,7 +1170,7 @@ return h;
 F.stageName=function(c){
 if(!c)return"";
 var S=SB.STAGES,a=c.age||0;
-if(c.stage===3&&a<S[3].from+(S[4].from-S[3].from)*0.15)return"youth";
+if(c.stage===3&&a<(SB.Creature&&SB.Creature.YOUNG_UNTIL?SB.Creature.YOUNG_UNTIL:S[3].from+(S[4].from-S[3].from)*0.15))return"young";
 if(c.stage===4&&c.lifespan&&a>c.lifespan*0.92)return"ancient";
 return(S[c.stage]||S[3]).name;
 };
@@ -1176,7 +1180,7 @@ var ch=c.chem||{},sn=F.stageName(c);
 if(c.stage===0)return{text:"cuddles and a carer near",ok:(ch.lonely||0)<0.5};
 if(c.stage===1)return{text:"play",ok:(ch.bored||0)<0.5};
 if(c.stage===2)return{text:"friends its own age",ok:(ch.lonely||0)<0.45};
-if(sn==="youth")return{text:"something new to try",ok:(ch.bored||0)<0.4};
+if(sn==="young")return{text:"something new to try",ok:(ch.bored||0)<0.4};
 if(c.stage===3)return{text:"useful work and a full belly",ok:(ch.hunger||0)<0.6&&(ch.bored||0)<0.6};
 return{text:sn==="ancient"?"rest, and someone to tell it all to":"company, and someone to tell stories to",ok:(ch.lonely||0)<0.4};
 };
@@ -1340,7 +1344,7 @@ f.les=(f.les||0)+1;bump(k,"taught");F.mood(game,k,"lesson");
 return w;
 }
 F.kidCircle=function(game){
-var s=st(game),t=F.teacher(game),kids=tribe(game).filter(function(c){return(c.stage===1||c.stage===2)&&!c._pov;});
+var s=st(game),t=F.teacher(game),kids=tribe(game).filter(function(c){return(c.stage===1||c.stage===2||youngGrown(c))&&!c._pov&&c!==t;});
 if(!t||!kids.length)return null;
 var sch=null;game.world.structures.forEach(function(b){if(b.done&&b.kind==="school"&&!sch)sch=b;});
 var sp=sch?{x:sch.x+1.5,z:sch.z+1.5}:gatherSpot(game,t.x,t.z),went=0,skipped=0;
@@ -1357,7 +1361,7 @@ return{teacher:t,went:went,skipped:skipped};
 F.joinLesson=function(game,c){
 var s=st(game),kc=s.kc;
 if(!kc||kc.until<game.time)return{ok:false,msg:"no lesson on just now. the circle meets in the morning"};
-if(c.stage>2)return{ok:false,msg:"the circle is for little ones. grown-ups learn at the fire in the evening"};
+if(c.stage>2&&!young(c))return{ok:false,msg:"the circle is for the young. grown-ups learn at the fire in the evening"};
 if(SB.dist(c.x,c.z,kc.x,kc.z)>12)return{ok:false,msg:"the circle is over there, with the teacher"};
 if(of(c).ld2===kc.d)return{ok:false,msg:"you've had today's lesson"};
 of(c).ld2=kc.d;
@@ -1366,7 +1370,7 @@ emit("lessonJoined",{c:c,word:w});
 return{ok:true,word:w,msg:"🏫 you sit in the circle"+(w?" and learn a word: “"+w+"”":" and listen")+". grade so far: "+F.grade(c)};
 };
 F.tutor=function(game,el,kid){
-if(!isSmol(el)||!isSmol(kid)||el.stage<3||kid.stage>2||el===kid)return{ok:false,msg:"a grown-up teaches, a little one learns"};
+if(!isSmol(el)||!isSmol(kid)||el.stage<3||!young(kid)||el===kid)return{ok:false,msg:"a grown-up teaches, a young one learns"};
 if(el.tier<3)return{ok:false,msg:el.name+" has no words to teach with yet"};
 of(kid).tut={by:el.id,n:3};
 remember(game,kid,el,"tutor",8,"teaches me, just me",6000,20);
@@ -2547,9 +2551,9 @@ function btn(attr,val,text,off,go){return btn0(attr,val,text,off,go).replace("da
 function rc(icon,t,small){return"<div class='rc'><span class='big'>"+icon+"</span><div class='t'>"+t+(small?"<small>"+small+"</small>":"")+"</div></div>";}
 F._page2="me";F._mir=false;
 F.plan=function(game,c){
-var s=st(game),w=game.world,e=F.eve(game),kc=s.kc&&s.kc.until>game.time?s.kc:null,kid=c.stage===1||c.stage===2;
-var now=c.asleep?"asleep":F.fest(game)?"at the festival":e?"at the fire for "+F.EVES[e.k][1]:kc&&kid?"at the kid circle":w.night?"heading home for the night":kid?"playing":"out and about, "+F.HOBBIES[F.hobby(game,c)].replace(/^\S+ /,"")+" when it can";
-var next=w.night?"up at dawn":kid&&s.kcAt?"the kid circle this morning":"the fire at dusk";
+var s=st(game),w=game.world,e=F.eve(game),kc=s.kc&&s.kc.until>game.time?s.kc:null,kid=c.stage===1||c.stage===2,yng=youngGrown(c);
+var now=c.asleep?"asleep":F.fest(game)?"at the festival":e?"at the fire for "+F.EVES[e.k][1]:kc&&kid?"at the kid circle":kc&&yng?"at the morning lesson":w.night?"heading home for the night":kid?"playing":"out and about, "+F.HOBBIES[F.hobby(game,c)].replace(/^\S+ /,"")+" when it can";
+var next=w.night?"up at dawn":kid&&s.kcAt?"the kid circle this morning":yng&&s.kcAt?"the lesson this morning":"the fire at dusk";
 return{now:now,next:next};
 };
 function who(game,c,mine){
@@ -2566,14 +2570,14 @@ if(y)wants.push("🪁 "+y.def.t+" ("+y.n+"/"+y.need+")");if(lw)wants.push(lw.def
 out+=rc("💭","wants and fears",esc(wants.join(" · ")||"no wish just now")+" · fears "+fe.icon+" "+esc(fe.text)+(fe.faced?" (faced)":" ("+fe.n+"/3: be in it with a friend near)"));
 var hid=F.hidden(game,c),st2=F.sexTrait(c),bits=[F.TRAITS[F.trait(c)]?F.trait(c):null,hid?F.HIDDEN[hid][1]+" ("+F.HIDDEN[hid][2]+")":null,st2?st2.text:null].concat(F.lateTraits(c)).concat(F.passives(c)).filter(Boolean);
 out+=rc("🧬","what you are made of",esc(bits.join(" · ")||"nothing out of the ordinary")+(F.sweet(c).n?" · 🍯 sweet tooth "+F.sweet(c).n+"/4"+(F.sweet(c).crave?": craving honey":""):"")+(F.shortSleep(game,c)?" · 😪 short of sleep: less pep":"")+(F.full(game,c)?" · 🍖 well fed: hunger comes slowly":"")+(c.chem&&c.chem.hunger>0.85?" · too hungry to run far":"")+(f.from?" · "+Object.keys(f.from).map(function(k){return esc(gname(k))+" from "+esc(f.from[k]);}).join(", "):""));
-if(c.stage<=2)out+=rc("🐣","growing up · grade "+F.grade(c),F.firsts(game,c).map(function(x){return(x[1]?"✓ ":"· ")+x[0];}).join(" ")+(F.kidSkills(c).length?" · "+F.kidSkills(c).map(function(k){return k.name+" "+k.lvl;}).join(", "):""));
+if(young(c))out+=rc("🐣","growing up · grade "+F.grade(c),F.firsts(game,c).map(function(x){return(x[1]?"✓ ":"· ")+x[0];}).join(" ")+(F.kidSkills(c).length?" · "+F.kidSkills(c).map(function(k){return k.name+" "+k.lvl;}).join(", "):""));
 out+="</div><div class='lbl'>do</div>"+row;
 var em=F.emotion(game,c),kn=F.knack(c);
 if(F.FEELS[em.id])out+=btn("do","feel",F.FEELS[em.id][0]+" "+F.FEELS[em.id][1]);
 out+=btn("do","calm","😌 sit quietly",f.cd===d)+btn("do","knack",F.KNACKS[kn][0]+" "+F.KNACKS[kn][1],f.kd===d)+btn("do","horn",Sv().count(c,"callhorn",true)?"📯 blow the horn":"📯 make a calling horn (2 sticks, a vine)",!Sv().count(c,"callhorn",true)&&!F.canHorn(c));
 if(s.inv&&s.inv.until>game.time&&byId(game,s.inv.c))out+=btn("do","accept","💌 yes, "+esc(byId(game,s.inv.c).name)+"!",false,true);
 var ev=F.eve(game);if(ev)out+=btn("do","eve",F.EVES[ev.k][0]+" "+(ev.done?"you've had your turn":F.EVES[ev.k][2]),!!ev.done||!F.atEve(game,c),true);
-if(s.kc&&s.kc.until>game.time&&c.stage<=2)out+=btn("do","lesson","🏫 join the lesson",f.ld2===s.kc.d,true);
+if(s.kc&&s.kc.until>game.time&&young(c))out+=btn("do","lesson","🏫 join the lesson",f.ld2===s.kc.d,true);
 if(F.mourning(game)&&SB.dist(c.x,c.z,F.mourning(game).x,F.mourning(game).z)<8)out+=btn("do","calm","🪦 sit a while with the old ones",f.cd===d);
 out+="</div>";
 if(s.cr.arr){var gd=byId(game,s.cr.arr.by);out+="<div class='lbl'>🫣 "+esc(gd?gd.name:"someone")+" is cross with you</div>"+row+btn("ans","back","🙇 give it back",!s.cr.arr.k)+btn("ans","sorry","😔 say sorry")+btn("ans","timeout","🪑 sit out by the hall")+btn("ans","run","🏃 run")+"</div>";}
@@ -2592,7 +2596,7 @@ var h=F.hearts(game,f),r=rec(game,f),near=dist(f,c)<7,out="<div class='lbl'>"+es
 var it=F.interests(game,f),kn=r["int"]||{},fa=F.fancy(game,f),fe=F.fearOf(game,f),hid=F.hidden(game,f),pl=F.plan(game,f),p=f.partner!=null?byId(game,f.partner):null,y=F.young(game,f);
 out+=rc("💬","what it cares about",Object.keys(kn).length?Object.keys(kn).map(function(t){return(kn[t]>0?"loves ":kn[t]<0?"bored by ":"fine with ")+F.TOPICS[t].replace(/^\S+ /,"");}).join(" · "):"pick something to talk about and find out"+"",(h>=3?"fears "+fe.icon+" "+esc(fe.text)+(fe.faced?" (faced)":""):"its fear: at 3 ♥")+" · "+(h>=4?"fancies "+esc(F.FANCY[fa.on][1])+", not "+esc(F.FANCY[fa.off][1]):"what it fancies: at 4 ♥")+" · "+(hid?esc(F.HIDDEN[hid][1]+": "+F.HIDDEN[hid][2]):"something hidden: at 6 ♥"));
 out+=rc("🗓","now: "+esc(pl.now),"next: "+esc(pl.next)+(f.fr&&f.fr.tone?" · told to "+(f.fr.tone==="hard"?"work hard":"take it easy"):""));
-if(f.stage<=2){var cs=carers(game,f);out+=rc("🐣","grade "+F.grade(f)+(y?" · wants to "+esc(y.def.t)+" ("+y.n+"/"+y.need+")":""),F.firsts(game,f).map(function(x){return(x[1]?"✓ ":"· ")+x[0];}).join(" ")+(cs.length?" · "+cs.map(function(q){return esc(q.name)+": "+F.familyBond(game,f,q);}).join(", "):" · nobody of its own")+(F.kidSkills(f).length?" · "+F.kidSkills(f).map(function(k){return k.name+" "+k.lvl;}).join(", "):""));}
+if(young(f)){var cs=f.stage<=2?carers(game,f):[];out+=rc("🐣","grade "+F.grade(f)+(y?" · wants to "+esc(y.def.t)+" ("+y.n+"/"+y.need+")":""),F.firsts(game,f).map(function(x){return(x[1]?"✓ ":"· ")+x[0];}).join(" ")+(cs.length?" · "+cs.map(function(q){return esc(q.name)+": "+F.familyBond(game,f,q);}).join(", "):f.stage<=2?" · nobody of its own":"")+(F.kidSkills(f).length?" · "+F.kidSkills(f).map(function(k){return k.name+" "+k.lvl;}).join(", "):""));}
 if(f.stage>=3){var pv=p?F.preview(game,f,p):!F.courtWhy(game,c,f)?F.preview(game,c,f):null;out+=rc("🥚",(p?"with "+esc(p.name)+": "+F.coupleMood(game,f,p):"on its own")+" · eggs: "+esc(F.fertile(game,f)),(pv?"a baby "+(p?"of theirs":"of yours")+": "+esc(pv.text):"")+(F.parenting(f)?" · parenting "+F.parenting(f)+"/3":""));}
 out+="</div><div class='lbl'>talk about…"+(r.cd===d?" (had your long talk today)":"")+"</div>"+row;
 for(var t in F.TOPICS)out+=btn("top",t,F.TOPICS[t],r.cd===d||!near);
@@ -2605,7 +2609,7 @@ var cw=F.courtWhy(game,c,f);
 if(!cw)out+="<div class='lbl'>💕 courting</div>"+row+btn("court","date","🌙 go for a walk",h<4||r.dd===d||!near)+btn("court","propose","💍 ask it to be yours (8 ♥, a posy, a home)",h<8)+"</div>";
 var more="";
 if(f.stage<=2&&!carers(game,f).length)more+=btn("fam","adopt","🧺 take "+esc(f.name)+" in",false,true);
-if(f.stage>=3&&f.tier>=3)tribe(game).filter(function(k){return k.stage<=2&&k!==c&&!(k.fr&&k.fr.tut);}).slice(0,2).forEach(function(k){more+=btn("tut",k.id,"🎓 teach "+esc(k.name));});
+if(f.stage>=3&&f.tier>=3)tribe(game).filter(function(k){return young(k)&&k!==c&&k!==f&&!(k.fr&&k.fr.tut);}).slice(0,2).forEach(function(k){more+=btn("tut",k.id,"🎓 teach "+esc(k.name));});
 if(f.stage===4)more+=btn("fam","listen","📖 sit and listen",s.lsd===d||!near);
 if(F.renown(f)>=10&&!(f.fr&&f.fr.hon))for(var hn in F.HONOURS)more+=btn("hon",hn,F.HONOURS[hn][0]+" name it "+F.HONOURS[hn][1]);
 if((c.tier||0)>=5)more+=btn("egg","blend","🥚 blend an egg: you and "+esc(f.name)+" (10 ✨)",s.bd===d)+btn("egg","echo","🥚 an echo egg of "+esc(f.name)+" (15 ✨)",s.bd===d);

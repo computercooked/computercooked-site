@@ -886,7 +886,7 @@ var wkey=c.name+tier.name+c.stage+!!c.asleep+s.lessons+face;
 if(hud.whoKey===wkey)return;
 hud.whoKey=wkey;
 var pic=portrait(c);
-hud.who.innerHTML="<div class='face' title='"+face+"' style='background:"+hud.col+"'>"+(pic?"":face)+"</div><div><div class='nm'>"+esc(c.name)+"</div><div class='tr' style='color:"+tier.color+"'>"+tier.icon+" "+tier.name+"</div><small>"+SB.STAGES[c.stage].name+(c.asleep?" · asleep, move to wake":"")+"</small>"+(s.lessons?"<span class='learn'>🧠 "+s.lessons+" learned from you</span>":"")+"</div>";
+hud.who.innerHTML="<div class='face' title='"+face+"' style='background:"+hud.col+"'>"+(pic?"":face)+"</div><div><div class='nm'>"+esc(c.name)+"</div><div class='tr' style='color:"+tier.color+"'>"+tier.icon+" "+tier.name+"</div><small>"+(SB.Creature.stageName?SB.Creature.stageName(c):SB.STAGES[c.stage].name)+(c.asleep?" · asleep, move to wake":"")+"</small>"+(s.lessons?"<span class='learn'>🧠 "+s.lessons+" learned from you</span>":"")+"</div>";
 var fbox=pic&&hud.who.querySelector(".face");if(fbox)fbox.appendChild(pic);
 }
 function portrait(c){

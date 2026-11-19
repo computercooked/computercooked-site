@@ -1080,7 +1080,7 @@ return out;
 }
 Q.smolHtml=function(game,o,c,icon){
 var out="",B=SB.Body,T=SB.TIERS[o.tier|0]||SB.TIERS[0],own=o===c,S=Sv(),fv=Q.fever(game,o),bd=Q.bonds(game,o),s=st(game);
-out+=lbl(T.icon+" "+esc(o.name)+(o.pron?" ("+esc(o.pron)+")":"")+" · "+esc(T.name)+(SB.STAGES[o.stage]?" · "+SB.STAGES[o.stage].name:"")+" · "+(o.sex==="f"?"girl":"boy")+(o.from?" · from "+esc(o.from):""));
+out+=lbl(T.icon+" "+esc(o.name)+(o.pron?" ("+esc(o.pron)+")":"")+" · "+esc(T.name)+(SB.STAGES[o.stage]?" · "+(SB.Creature.stageName?SB.Creature.stageName(o):SB.STAGES[o.stage].name):"")+" · "+(o.sex==="f"?"girl":"boy")+(o.from?" · from "+esc(o.from):""));
 if(o.letter)out+=line("✉ “"+esc(o.letter)+"”");
 out+="<div class='tally'>"+Q.organs(o).map(function(x){return"<span class='"+(x[3]&&x[2]>0.3?"bad":"")+"'>"+x[0]+" "+x[1]+" "+bar(x[2])+"</span>";}).join("")+"</div>";
 out+=line("💓 "+Q.pulse(o)+" thumps a minute · 🌡 "+fv.word+" · feeling "+Q.moodWord(game,o));
