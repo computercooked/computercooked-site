@@ -23,7 +23,11 @@ function island(seed) {
   const sp = game.world.T.spawn; for (let i = 0; i < 2; i++) SB.Game.spawnSmol(game, { x: sp.x - 1 + i * 2, z: sp.z + 2, age: 560 });
   return { SB, game };
 }
-function run(SB, game, secs) { for (let s = 0; s < secs / SB.TICK; s++) { SB.Game.step(game, SB.TICK); if (SB.Ext) SB.Ext.tick(game, SB.TICK); } }
+// 4.50: true stepping. SB.Game.step already runs SB.Ext.tick (the add-on systems), so calling it again ran them at twice
+// the speed of play. Section 5's islands passed that way by luck of the rolls; after 4.50 scaled the friends upkeep's
+// doses by the time between visits, the doubled run lost a smol on each island, and the game's own stepping loses none
+// (77: 12 alive, 301: 15 alive). As play438 in 4.49.
+function run(SB, game, secs) { for (let s = 0; s < secs / SB.TICK; s++) SB.Game.step(game, SB.TICK); }
 
 console.log("1. a starving smol gets to its food");
 seeded(4370, () => {

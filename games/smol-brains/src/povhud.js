@@ -246,6 +246,10 @@
     + "#pov .bag .grid{grid-template-columns:repeat(9,minmax(0,34px));gap:3px}#pov .bag .slot{width:auto;max-width:34px;aspect-ratio:1;height:auto}#pov .bag .slot .ic{width:24px!important;height:24px!important}"
     + "#pov .bag .tabs{position:sticky;top:-10px;z-index:1;background:rgba(22,18,34,.96);padding:6px 0;margin:-6px 0 6px}#pov .rlist{max-height:none}}",
     "@media (max-width:380px){#pov .compass,#pov.phone .compass{width:40vw}}",
+    "@media (max-height:500px){#pov.phone .quest{display:none}#pov.phone .pbtns{bottom:70px;grid-template-rows:repeat(2,50px);grid-template-columns:repeat(3,50px)}#pov.phone .pbtns button{width:50px;height:50px}#pov.phone .pbtns button.act{height:108px}"
+    + "#pov.phone .bottom{left:calc((100vw - 176px) / 2)}#pov.phone .vrow,#pov.phone .vrow i{height:12px}#pov.phone .vrow i{width:12px}#pov.phone .vit{column-gap:4px}#pov.phone .toast{top:70px}"
+    + "#pov.phone .threat{top:68px;white-space:normal;width:max-content;max-width:calc(100vw - 390px);text-align:center;font-size:12px;padding:4px 9px}#pov.phone:has(.threat.on) .toast{top:118px}"
+    + "#pov.phone .ouch{justify-content:flex-start;padding-top:62px}#pov.phone .ouch b{font-size:38px}#pov.phone .ouch span{font-size:17px}}" // 4.40, a phone held sideways: the meters sat under the nap and turn buttons, and a toast sat on the meters. the meters are centred in the room left of the buttons (176px), smaller; the toast goes under the clock,
     // 4.50 (cc-lead, a 740x360 window, mouse and keys): a short window put the action card under the crosshair onto the
     // hearts and food row ("100%" over "tug off some leaves"), and the mouse hint onto the crosshair and the thing's name.
     // Under 500 px tall the card goes to the left of the crosshair and the rows shrink; under 560 the hint goes to the top left.
@@ -254,11 +258,7 @@
     + "#pov:not(.phone) .vrow b{font-size:14px;min-width:2.6em;margin:0 4px;padding:1px 3px}#pov:not(.phone) .slot{width:38px;height:38px}#pov:not(.phone) .slot .ic{width:26px!important;height:26px!important}#pov:not(.phone) .hot{gap:3px;padding:2px}"
     + "#pov:not(.phone) .toast{max-width:min(420px,calc(100vw - 340px))}#pov:not(.phone) .testnums{bottom:8px;max-width:140px;font-size:9px;white-space:pre-wrap}}",
     "@media (min-width:701px) and (max-width:900px){#pov:not(.phone) .compass{width:min(420px,calc(100vw - 340px))}}", // and the compass stops short of "leave body"
-    "@media (max-height:560px){#pov:not(.phone) .lockhint{left:8px;top:88px;bottom:auto;transform:none;white-space:normal;max-width:150px;font-size:12px;padding:6px 9px;text-align:left}}",
-    "@media (max-height:500px){#pov.phone .quest{display:none}#pov.phone .pbtns{bottom:70px;grid-template-rows:repeat(2,50px);grid-template-columns:repeat(3,50px)}#pov.phone .pbtns button{width:50px;height:50px}#pov.phone .pbtns button.act{height:108px}"
-    + "#pov.phone .bottom{left:calc((100vw - 176px) / 2)}#pov.phone .vrow,#pov.phone .vrow i{height:12px}#pov.phone .vrow i{width:12px}#pov.phone .vit{column-gap:4px}#pov.phone .toast{top:70px}"
-    + "#pov.phone .threat{top:68px;white-space:normal;width:max-content;max-width:calc(100vw - 390px);text-align:center;font-size:12px;padding:4px 9px}#pov.phone:has(.threat.on) .toast{top:118px}"
-    + "#pov.phone .ouch{justify-content:flex-start;padding-top:62px}#pov.phone .ouch b{font-size:38px}#pov.phone .ouch span{font-size:17px}}" // 4.40, a phone held sideways: the meters sat under the nap and turn buttons, and a toast sat on the meters. the meters are centred in the room left of the buttons (176px), smaller; the toast goes under the clock
+    "@media (max-height:560px){#pov:not(.phone) .lockhint{left:8px;top:88px;bottom:auto;transform:none;white-space:normal;max-width:150px;font-size:12px;padding:6px 9px;text-align:left}}"
   ].join("\n");
 
   /* ---------------- building and removing ---------------- */
