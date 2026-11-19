@@ -19,7 +19,7 @@ check("and only once each on the card", ui.split('"👁 possess"').length === 2 
 check("every need bar has a word", /<span class="l">' \+ SB\.DRIVE_WORDS\[d\.i\] \+ '<\/span>/.test(ui) && /<span class="l">health<\/span>/.test(ui) && /\.drive \.l \{/.test(css));
 
 console.log("2. a toast diet");
-check("growing up is quiet on a busy island", /many && \/ is now an\? \(kid\|teen\|adult\|elder\)!\$\/\.test\(t\)\) return;/.test(ui));
+check("growing up is quiet on a busy island", /many && \/ is now an\? \(kid\|teen\|young smol\|adult\|elder\)!\$\/\.test\(t\)\) return;/.test(ui)); // 4.52: and "is now a young smol!"
 check("so is the fifth new species", /\/\^a new species!\/\.test\(t\) && game\.clades && Object\.keys\(game\.clades\)\.length > 4\) return;/.test(ui));
 
 console.log("3. the beacon");

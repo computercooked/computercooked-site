@@ -96,9 +96,14 @@ console.log("5. three islands, three days: nobody starves by the village");
 for (const seed of [77, 301]) seeded(seed, () => {
   const { SB, game } = island(seed);
   let starved = 0; SB.bus.on("death", d => { if (d && d.c && d.c.species === "smol" && d.cause === "starved") starved++; });
+  let hatched = 0; SB.bus.on("hatch", () => hatched++);
   run(SB, game, 3 * SB.DAY_LENGTH);
   const n = SB.Game.smols(game).length;
-  check("island " + seed + ": the tribe grew and nobody starved (4.36: " + (seed === 77 ? "3 starved, 7 alive" : "2 starved") + ")", n >= 8 && starved === 0, n + " alive, " + starved + " starved");
+  // 4.52: "8 or more alive" at exactly three days sat on the hour the founding tribe dies of old age (a smol lives about two
+  // and a quarter days), so the count swung between 6 and 22 with any harmless nudge to the dice (smol-brains-handover/
+  // 4.51-wrecks-evidence.txt) and failed about one run in ten whatever changed. What 4.36 fixed is the starving, and a tribe
+  // that goes on is one that has young: nobody starved, five or more hatched, and five or more are alive
+  check("island " + seed + ": nobody starved and the tribe has young (4.36: " + (seed === 77 ? "3 starved, 7 alive" : "2 starved") + ")", starved === 0 && hatched >= 5 && n >= 5, n + " alive, " + hatched + " hatched, " + starved + " starved");
 });
 
 console.log(failed ? failed + " FAILED" : "all passed");
