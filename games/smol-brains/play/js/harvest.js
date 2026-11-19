@@ -929,7 +929,7 @@ return;
 }
 var m=H.MACH[b.kind];
 if(m){
-if(m.helper)o.use=no(H.machText(b));
+if(m.helper){if(!o.use||o.use.locked)o.use=no(H.machText(b));}
 else if(ready(b)){o.use=op("take the "+label(d.out)+(d.n>1?" ×"+d.n:""),function(){return done(x,H.unload(game,c,b),"craft");},null);o.pick=o.use;}
 else if(b.kind==="crabpot"&&hk==="bait"&&!d.baited)o.use=op("bait the pot",function(){return done(x,H.baitPot(game,c,b),"craft");},null);
 else if(m.make&&hk&&m.make(hk)&&(!(d.n>0)||(d.out===m.make(hk)[0]&&d.n<m.cap*m.make(hk)[1])))o.use=op("put your "+label(hk)+" in",function(){return done(x,H.load(game,c,b,hk),"craft");},null);

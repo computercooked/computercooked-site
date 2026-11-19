@@ -1009,7 +1009,9 @@
       }
       var m = H.MACH[b.kind];
       if (m) {
-        if (m.helper) o.use = no(H.machText(b));
+        // 4.51: a helper station only shows its words when no other system has given the thing a use. The yard banner
+        // (town.js: "change the banner", calms smols near it) shares the kind "banner" with the loom's, and lost its button
+        if (m.helper) { if (!o.use || o.use.locked) o.use = no(H.machText(b)); }
         else if (ready(b)) { o.use = op("take the " + label(d.out) + (d.n > 1 ? " ×" + d.n : ""), function () { return done(x, H.unload(game, c, b), "craft"); }, null); o.pick = o.use; }
         else if (b.kind === "crabpot" && hk === "bait" && !d.baited) o.use = op("bait the pot", function () { return done(x, H.baitPot(game, c, b), "craft"); }, null);
         else if (m.make && hk && m.make(hk) && (!(d.n > 0) || (d.out === m.make(hk)[0] && d.n < m.cap * m.make(hk)[1]))) o.use = op("put your " + label(hk) + " in", function () { return done(x, H.load(game, c, b, hk), "craft"); }, null);
