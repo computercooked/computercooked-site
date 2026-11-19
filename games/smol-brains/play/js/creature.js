@@ -25,6 +25,7 @@ return BODY_R*st.scale*((c.look&&c.look.size)||1)*(c.species==="grump"?1.1:1)*(1
 C.TALKER_LIFE=1.4;
 C.HUNGRY_AWAKE=0.7;
 C.STARVING=0.85;
+C.LET_OUT_FED=0.5;
 C.HARD_HUNGER=0.55;C.HARD_FOOD=2;C.HARD_HUNGER_MAX=0.7;
 C.WADE_DETOUR=25;
 C.ROUTE_STEP_MAX=60;
@@ -351,13 +352,17 @@ var cs0=game.sites&&game.sites[c.captive];
 if(cs0&&SB.dist(c.x,c.z,cs0.x,cs0.z)>1.8){C.sendTo(c,cs0.x+rng.range(-1,1),cs0.z+rng.range(-1,1),game,10,true);return;}
 startAction(c,game,V.idle,null,null,null);c.action.dur=3;if(!c.far&&rng.chance(0.1))say(c,rng.pick(["let me go!","i want to go home","...","help?"]),game);return;
 }
+if(c.species==="smol"&&(c.shelterT>0||c.hideAt)){
+if(ch.hunger>C.STARVING)c.letOut=true;
+else if(c.letOut&&ch.hunger<=C.LET_OUT_FED)c.letOut=false;
+}else if(c.letOut)c.letOut=false;
 if(c.hideAt&&c.species==="smol"){
 if(game.time>c.hideAt.t)c.hideAt=null;
-else if(ch.hunger>C.STARVING){}
+else if(ch.hunger>C.STARVING||c.letOut){}
 else if(SB.dist(c.x,c.z,c.hideAt.x,c.hideAt.z)>0.9){C.sendTo(c,c.hideAt.x,c.hideAt.z,game,10,true);return;}
 else{startAction(c,game,V.idle,null,null,null);c.action.dur=2;return;}
 }
-if(c.shelterT>0&&c.species==="smol"&&!c.quarantine&&ch.hunger<=0.85){
+if(c.shelterT>0&&c.species==="smol"&&!c.quarantine&&ch.hunger<=C.STARVING&&!c.letOut){
 var hm=SB.Society.home(game,c.tribe||0);
 if(SB.dist(c.x,c.z,hm.x,hm.z)>4){C.sendTo(c,hm.x+rng.range(-2,2),hm.z+rng.range(-2,2),game,12,true);return;}
 startAction(c,game,V.idle,null,null,null);c.action.dur=2;return;
@@ -436,7 +441,7 @@ startAction(c,game,V.idle,null,null,null);c.action.dur=3;
 if(!c.far&&rng.chance(0.25))say(c,rng.pick(["food sky?","sky food pls","wait food"]),game);
 return;
 }
-if(c.species==="smol"&&ch.hunger>0.85&&!c.plan&&rng.chance(0.7)){
+if(c.species==="smol"&&(ch.hunger>0.85||(c.letOut&&ch.hunger>C.LET_OUT_FED))&&!c.plan&&rng.chance(0.7)){
 var sf=sniffFood(c,game);
 if(sf){
 var st=sf.kind&&K[sf.kind]&&K[sf.kind].noun==="food"&&sf.heldBy!==undefined?{type:"item",id:sf.id}:{type:"node",id:sf.id};

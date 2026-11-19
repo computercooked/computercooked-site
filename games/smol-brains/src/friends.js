@@ -823,7 +823,10 @@
     if ((slowT -= step) <= 0) {
       slowT = 2;
       var list = SB.Game.smols(game);
-      for (var i = 0; i < 6 && list.length; i++) { cursor = (cursor + 1) % list.length; F.visit(game, list[cursor]); }
+      // 4.50: six visits a round, but never the same smol twice in one. On an island of under six smols the round came back
+      // to the same smol: a greedy one alone got its +0.02 hunger six times every 2 s (about 18 times the normal rate),
+      // and every trait and wish worked that many times faster on a small island
+      for (var i = 0; i < Math.min(6, list.length); i++) { cursor = (cursor + 1) % list.length; F.visit(game, list[cursor]); }
     }
     if (story(game)) return;
     if ((playT -= step) <= 0) {

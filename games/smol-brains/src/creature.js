@@ -35,6 +35,7 @@
   C.TALKER_LIFE = 1.4;
   C.HUNGRY_AWAKE = 0.7; // 4.36: this hungry, a smol wakes, will not lie down, and its nose takes over
   C.STARVING = 0.85;
+  C.LET_OUT_FED = 0.5; // 4.50: a smol let out of sheltering or hiding to eat stays out until its hunger is down to this
   C.HARD_HUNGER = 0.55; C.HARD_FOOD = 2; C.HARD_HUNGER_MAX = 0.7; // 4.40: hard times (no eggs): mean hunger over the first with under HARD_FOOD bites each on the ground, or over the last
   C.WADE_DETOUR = 25; // 4.40: a starving smol wades when the walk round the water is over this many steps and over twice the straight line
   C.ROUTE_STEP_MAX = 60; // 4.48: seconds on one step of a route, progress or not, before the route is planned again
@@ -395,16 +396,23 @@
       if (cs0 && SB.dist(c.x, c.z, cs0.x, cs0.z) > 1.8) { C.sendTo(c, cs0.x + rng.range(-1, 1), cs0.z + rng.range(-1, 1), game, 10, true); return; }
       startAction(c, game, V.idle, null, null, null); c.action.dur = 3; if (!c.far && rng.chance(0.1)) say(c, rng.pick(["let me go!", "i want to go home", "...", "help?"]), game); return;
     }
+    // 4.50: let out to eat, a smol stays out until it is fed (hunger down to C.LET_OUT_FED), not just under the starving
+    // line. 4.37's let-out held it again the moment one bite took it under 0.85: Loa (island 101, a hide spell on, food
+    // across water) was sent home through the water six times in six minutes and died five paces short of a berry
+    if (c.species === "smol" && (c.shelterT > 0 || c.hideAt)) {
+      if (ch.hunger > C.STARVING) c.letOut = true;
+      else if (c.letOut && ch.hunger <= C.LET_OUT_FED) c.letOut = false;
+    } else if (c.letOut) c.letOut = false;
     if (c.hideAt && c.species === "smol") { // grumps or a disaster: kids and elders hide in a hut
       if (game.time > c.hideAt.t) c.hideAt = null;
       // 4.47: starving beats hiding, as it beats sheltering (4.37). While a grump stands near home the hiding is set
       // again every tick (threats.js), so an elder sat in the hut with food two steps off until it died: 7 of the 10
       // that starved on island 102. Now its nose takes over below; fed again, it goes back in if the grump is still close
-      else if (ch.hunger > C.STARVING) { /* out to eat */ }
+      else if (ch.hunger > C.STARVING || c.letOut) { /* out to eat (4.50: until fed) */ }
       else if (SB.dist(c.x, c.z, c.hideAt.x, c.hideAt.z) > 0.9) { C.sendTo(c, c.hideAt.x, c.hideAt.z, game, 10, true); return; }
       else { startAction(c, game, V.idle, null, null, null); c.action.dur = 2; return; }
     }
-    if (c.shelterT > 0 && c.species === "smol" && !c.quarantine && ch.hunger <= 0.85) { // 4.37: starving beats sheltering: they sat the storm out beside food and died
+    if (c.shelterT > 0 && c.species === "smol" && !c.quarantine && ch.hunger <= C.STARVING && !c.letOut) { // 4.37: starving beats sheltering: they sat the storm out beside food and died
       var hm = SB.Society.home(game, c.tribe || 0);
       if (SB.dist(c.x, c.z, hm.x, hm.z) > 4) { C.sendTo(c, hm.x + rng.range(-2, 2), hm.z + rng.range(-2, 2), game, 12, true); return; }
       startAction(c, game, V.idle, null, null, null); c.action.dur = 2; return;
@@ -491,8 +499,10 @@
       if (!c.far && rng.chance(0.25)) say(c, rng.pick(["food sky?", "sky food pls", "wait food"]), game);
       return;
     }
-    // starving: instinct takes over from the net. go straight for the nearest food you can smell
-    if (c.species === "smol" && ch.hunger > 0.85 && !c.plan && rng.chance(0.7)) {
+    // starving: instinct takes over from the net. go straight for the nearest food you can smell. 4.50: and a smol let
+    // out of sheltering to eat goes on eating the same way until it is fed (otherwise, one bite under the line, it
+    // played about outside with the shelter call still on and never got down to C.LET_OUT_FED)
+    if (c.species === "smol" && (ch.hunger > 0.85 || (c.letOut && ch.hunger > C.LET_OUT_FED)) && !c.plan && rng.chance(0.7)) {
       var sf = sniffFood(c, game);
       if (sf) {
         var st = sf.kind && K[sf.kind] && K[sf.kind].noun === "food" && sf.heldBy !== undefined ? { type: "item", id: sf.id } : { type: "node", id: sf.id };

@@ -748,7 +748,7 @@ errandTick(game);followTick(game);matchTick(game);wedTick(game);festTick(game);s
 if((slowT-=step)<=0){
 slowT=2;
 var list=SB.Game.smols(game);
-for(var i=0;i<6&&list.length;i++){cursor=(cursor+1)%list.length;F.visit(game,list[cursor]);}
+for(var i=0;i<Math.min(6,list.length);i++){cursor=(cursor+1)%list.length;F.visit(game,list[cursor]);}
 }
 if(story(game))return;
 if((playT-=step)<=0){
