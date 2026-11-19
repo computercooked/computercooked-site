@@ -36,6 +36,7 @@ var out=["glucose burns for energy","low glucose pulls from fat","spare glucose 
 (g&&g.rx||[]).forEach(function(x){out.push(SB.Genome.rxName(x)+" (its own gene)");});
 return out;
 };
+Chem.parts={starve:0,sick:0,pain:0,temp:0,tired:0};
 Chem.tick=function(c,dt,env,genome){
 var grump=env.species==="grump";
 var stage=env.stage||0;
@@ -102,12 +103,13 @@ if(env.loveK!=null&&stage===3&&!grump){if(env.loveK>0)c.love+=dt*Chem.LOVE_RATE*
 else if(stage>=3&&stage<4&&!grump&&c.hunger<k.love&&c.health>0.5&&c.sick<0.35)c.love+=dt*0.009*k.loveG*(0.5+gene(genome,"fertility",0.5));
 else if(stage!==3||grump)c.love-=dt*0.01;
 else c.love-=dt*0.0015;
-var dmg=0;
-if(c.hunger>k.starve)dmg+=0.004;
-dmg+=c.toxin*0.006+c.antigen*0.004;
-if(c.pain>k.painT)dmg+=0.003;
-if(c.cold>k.temp||c.hot>k.temp)dmg+=0.002;
-if(c.tired>0.95)dmg+=0.001;
+var dmg=0,P=Chem.parts;
+P.starve=c.hunger>k.starve?0.004:0;
+P.sick=c.toxin*0.006+c.antigen*0.004;
+P.pain=c.pain>k.painT?0.003:0;
+P.temp=c.cold>k.temp||c.hot>k.temp?0.002:0;
+P.tired=c.tired>0.95?0.001:0;
+dmg=P.starve+P.sick+P.pain+P.temp+P.tired;
 var heal=c.hunger<0.65&&c.sick<0.3&&c.pain<0.4?0.004*(stage>=4?0.5:1)*(env.asleep?2:1):0;
 c.health+=(heal-dmg)*dt;
 for(var i=0;i<DRIVES.length;i++){var dk=DRIVES[i];c[dk]=clamp01(c[dk]);}

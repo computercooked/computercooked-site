@@ -47,6 +47,9 @@
     return out;
   };
 
+  // 4.50: what the last tick's health loss was made of, a second's worth of each (creature.js keeps the tally that names
+  // a death)
+  Chem.parts = { starve: 0, sick: 0, pain: 0, temp: 0, tired: 0 };
   // env = {temp 0..1, dark, asleep, inBed, moving, nearFriends, stage, species}
   Chem.tick = function (c, dt, env, genome) {
     var grump = env.species === "grump";
@@ -135,12 +138,13 @@
     else c.love -= dt * 0.0015; // a rough patch slows romance, it doesn't end it
 
     // health: starve, poison, germs, pain and extremes hurt; a calm, fed body heals
-    var dmg = 0;
-    if (c.hunger > k.starve) dmg += 0.004;
-    dmg += c.toxin * 0.006 + c.antigen * 0.004;
-    if (c.pain > k.painT) dmg += 0.003;
-    if (c.cold > k.temp || c.hot > k.temp) dmg += 0.002;
-    if (c.tired > 0.95) dmg += 0.001;
+    var dmg = 0, P = Chem.parts;
+    P.starve = c.hunger > k.starve ? 0.004 : 0;
+    P.sick = c.toxin * 0.006 + c.antigen * 0.004;
+    P.pain = c.pain > k.painT ? 0.003 : 0;
+    P.temp = c.cold > k.temp || c.hot > k.temp ? 0.002 : 0;
+    P.tired = c.tired > 0.95 ? 0.001 : 0;
+    dmg = P.starve + P.sick + P.pain + P.temp + P.tired;
     var heal = c.hunger < 0.65 && c.sick < 0.3 && c.pain < 0.4 ? 0.004 * (stage >= 4 ? 0.5 : 1) * (env.asleep ? 2 : 1) : 0;
     c.health += (heal - dmg) * dt;
 

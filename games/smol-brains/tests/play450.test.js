@@ -6,6 +6,9 @@
 //      (smol-brains-handover/4.49-the-two-that-starved.txt). Now it stays out until its hunger is down to 0.5
 //   2. the friends upkeep (traits, wishes, moods) visits six smols every 2 s, but never one smol twice in a round. On an
 //      island of under six it came back to the same smol: a greedy one alone got its +0.02 hunger six times every 2 s
+//   3. a death is named by what took the hearts over the last few minutes. It was "starved" whenever hunger was over 0.9
+//      at the last heart: Lumpoa (island 102 on 4.49) lost 0.72 of its hearts to five raider bites and 0.21 to
+//      starving, and was counted as starved
 // node games/smol-brains/tests/play450.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -113,6 +116,45 @@ seeded(4502, () => {
   F.grantTrait(game, me, false); me.fr.trait = "greedy";
   const h0 = me.chem.hunger; step(SB, game, 20, () => { if (me.action && me.action.verb === SB.V.eat) me.action = null; });
   check("a greedy smol alone gains under 0.4 hunger in 20 s (0.8 on 4.49)", me.chem.hunger - h0 < 0.4, (me.chem.hunger - h0).toFixed(2));
+});
+
+console.log("3. a death is named by what took the hearts");
+seeded(4503, () => {
+  const { SB, game, W, w } = island(101), C = SB.Creature;
+  const hm = SB.Society.home(game, 0);
+  const causes = {}; SB.bus.on("death", d => { if (d && d.c) causes[d.c.id] = d.cause; });
+  if (SB.Powers) SB.Powers.catchFall = () => false; // nothing saves them: the check is the name
+  // keep a smol starving and away from food: it cannot eat (its diet refuses every food), and it is not old
+  const starver = (h, x) => { const c = put(SB, game, hm.x + x, hm.z + 8, { hunger: 1 }); c.chem.health = h; c.diet = {}; Object.keys(SB.KINDS).forEach(k => { if (SB.KINDS[k].noun === "food") c.diet[k] = 1; }); return c; };
+  const keep = cs => () => { cs.forEach(c => { if (c.alive) { c.chem.hunger = 1; c.chem.sick = 0; c.chem.antigen = 0; c.chem.toxin = 0; c.chem.cold = 0; c.chem.pain = 0; } }); };
+  {
+    // Loa's kind: only starving took its hearts
+    const a = starver(0.12, 0);
+    step(SB, game, 60, keep([a]));
+    check("only starving took the hearts: \"starved\"", !a.alive && causes[a.id] === "starved", causes[a.id] || "alive, hearts " + a.chem.health.toFixed(2));
+  }
+  {
+    // Lumpoa's kind: five bites took most of the hearts, then starving took the rest
+    const b = starver(1, 3), cs = [b];
+    let bites = 0;
+    step(SB, game, 140, s => { keep(cs)(); if (bites < 5 && s % Math.round(3 / SB.TICK) === 0 && s > 0) { b.chem.health = Math.max(0, b.chem.health - 0.14); bites++; } return b.alive; });
+    const hk = C.harmOf(b);
+    check("five bites, then starving: \"hurt\"", !b.alive && causes[b.id] === "hurt", (causes[b.id] || "alive") + " · blows " + (hk.blows || 0).toFixed(2) + ", starving " + (hk.starve || 0).toFixed(2));
+  }
+  {
+    // the tally fades: bites long ago, then a long starving, is a starvation
+    const d = starver(0.75, 6);
+    d.harm = { blows: 0.25 }; d._hLast = d.chem.health;
+    step(SB, game, 600, () => { keep([d])(); return d.alive; });
+    check("an old wound and a long starving: \"starved\"", !d.alive && causes[d.id] === "starved", (causes[d.id] || "alive") + " · " + JSON.stringify(C.harmOf(d)));
+  }
+  {
+    // with no tally (an old save, or hearts set by hand) the old rule still names it
+    const e = starver(0.5, 9); e.harm = null; e._hLast = null;
+    e.chem.health = 0;
+    step(SB, game, 0.2, keep([e]));
+    check("no tally: the old rule (hunger over 0.9 is \"starved\")", !e.alive && causes[e.id] === "starved", causes[e.id]);
+  }
 });
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");

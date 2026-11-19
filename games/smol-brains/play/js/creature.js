@@ -1581,7 +1581,27 @@ if(SB.Funeral)SB.Funeral.add(game,c,cause);
 SB.bus.emit("death",{c:c,cause:cause});
 }
 C.die=die;
-function causeOfDeath(ch){
+C.HARM_KEEP=300;
+var HARM_NAME={starve:"starved",sick:"sick",pain:"hurt",blows:"hurt",tired:"tired"};
+function harm(c,k,v){if(v>0){var h=c.harm||(c.harm={});h[k]=(h[k]||0)+v;}}
+C.harmOf=function(c){return c.harm||{};};
+function harmTick(c,dt,after){
+var ch=c.chem;
+if(!after){
+var h=c.harm,fd=Math.exp(-dt/C.HARM_KEEP),k;
+if(h)for(k in h){h[k]*=fd;if(h[k]<1e-4)delete h[k];}
+if(c._hLast!=null&&ch.health<c._hLast-1e-9)harm(c,"blows",c._hLast-ch.health);
+return;
+}
+var P=SB.Chem.parts;
+harm(c,"starve",P.starve*dt);harm(c,"sick",P.sick*dt);harm(c,"pain",P.pain*dt);harm(c,"tired",P.tired*dt);
+if(P.temp)harm(c,ch.hot>ch.cold?"hot":"cold",P.temp*dt);
+c._hLast=ch.health;
+}
+function causeOfDeath(ch,c){
+var h=c&&c.harm,best=null,bv=0.05,k;
+if(h)for(k in h)if(h[k]>bv){bv=h[k];best=k;}
+if(best)return HARM_NAME[best]||best;
 if(ch.hunger>0.9)return"starved";
 if(ch.sick>0.4||ch.toxin>0.2)return"sick";
 if(ch.cold>0.8)return"cold";
@@ -1638,13 +1658,14 @@ if(temp<0.3)habit(c,"cold",dt);
 if(w.night&&c.tier>=1&&!c.asleep&&!SB.World.nearestFire(w,c.x,c.z,6)&&!SB.World.shelterAt(w,c.x,c.z))ch.fear=Math.min(1,ch.fear+dt*0.0035*(1-gene(c.genome,"bravery",0.5)));
 if(c.tier>=5){var cry=SB.World.nearestNode(w,c.x,c.z,4,function(n){return n.kind==="crystals";});if(cry)habit(c,"glow",dt*0.2);}
 }
+if(c.species==="smol")harmTick(c,dt,false);
 SB.Chem.tick(ch,dt,{
 temp:temp,dark:w.night,asleep:c.asleep,inBed:c.inBed,
 moving:!!(c.action&&c.action.phase==="go")||!!c.plan||(c.action&&(c.action.verb===V.wander||c.action.verb===V.flee||c.action.verb===V.play))||!!c._povMove,
 nearFriends:friends,stage:c.stage,species:c.species,loveK:c.species==="smol"?C.loveK(c,game):null
 },c.genome);
-if(c.species==="smol")dutyTick(c,dt,game);
-if(ch.health<=0){die(c,game,causeOfDeath(ch));return;}
+if(c.species==="smol"){harmTick(c,dt,true);dutyTick(c,dt,game);}
+if(ch.health<=0){die(c,game,causeOfDeath(ch,c));return;}
 if(c.badMeal){
 if(game.time-c.badMeal.t>45)c.badMeal=null;
 else if(ch.sick>0.2||ch.pain>0.35){
