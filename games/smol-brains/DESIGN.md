@@ -730,7 +730,15 @@ Ashton loved the Higgsfield ad's chunky voxel style ("the ad looks better than t
 | 102 | 4.48 | 0 | 0 | 43 | 14 | (not counted that way; 5 by the older count, longest 299 s) | |
 | 102 | 4.49 | 1 | 0 | 51 | 21 | (not counted that way; 7 by the older count, longest 118 s) | |
 | 101 | 4.49 | 1 | 1 | 32 | 20 | 0 | 36 s |
-PENDING_ISLANDS
+| 101 | 4.48 | 1 | 1 | 40 | 12 | 0 | 32 s |
+| 23 | 4.48 | 0 | 0 | 42 | 20 | 0 | 47 s |
+| 23 | 4.49 | 0 | 0 | 41 | 29 | 0 | 35 s |
+| 77 (4 days) | 4.48 | 0 | 0 | 13 | 25 | 0 | 17 s |
+| 77 (4 days) | 4.49 | 0 | 0 | 16 | 21 | 0 | 44 s |
+| 301 (4 days) | 4.48 | 1 | 0 | 14 | 28 | 0 | 39 s |
+| 301 (4 days) | 4.49 | 0 | 0 | 12 | 18 | 0 | 28 s |
+
+Over the five islands 4.49 lost two smols to "starved" and 4.48 two (island 301 on 4.48 also lost one to sickness). No smol on either build spent over a minute on one step of a route while trying to walk. The island 101 (4.48), 23, 77 and 301 runs were made on the new PC on Nov 18 (`smol-brains-handover/4.49-runs-so-far.txt`).
 
 The two smols that "starved" on 4.49 were traced second by second (`smol-brains-handover/4.49-the-two-that-starved.txt`); neither is a walking fault, and neither is in code 4.49 changes. On island 102 a defender was bitten five times in a raid, the wound went bad, and it died one pace from an apple (the game names a death "starved" whenever hunger is over 0.9 at the end). On island 101 a sheltering smol was let out to eat and sent home again each time its hunger dipped under the line, six times over. That rule is from 4.37 and is the first thing for 4.50. Island 102 ending on 21 smols against 14 is births (44 eggs against 30), not survival, and an earlier 4.48 run of the same island ended on 18: it is this run's history, not the walking change.
 
@@ -760,7 +768,7 @@ The two smols that "starved" on 4.49 were traced second by second (`smol-brains-
 
 **How it was measured, and a fault in the measuring.** `SB.Game.step` runs the add-on systems itself. The test files' step helper called `SB.Ext.tick` again after it, and the island tools copied that: for every island run up to 4.48 the storyteller's dark side, animals, crops, friends and town ran at twice the speed of real play. The tools now step as the game does, `tests/play449.test.js` does too, and the numbers above are from true stepping. Island 102 with true stepping, eight days: 16 starved on 4.46, none on 4.48 (`smol-brains-handover/4.48-island-102-true-stepping.txt`).
 
-**Tests.** `tests/play449.test.js`, fourteen sections, one for each part above. The ten older test files whose step helper ran the add-ons twice were each run once with true stepping as well: PENDING_OLDTESTS
+**Tests.** `tests/play449.test.js`, fourteen sections, one for each part above. The ten older test files whose step helper ran the add-ons twice were each run once with true stepping as well: all ten pass (compact, hungry436, minds3, play437, play438, play439, play440, play446, play447, play448). Three older files were changed: `play438` now steps as the game does (with the add-ons run twice, island 23 lost one smol on 4.49; it loses none with true stepping, and none in the eight-day run on either build); in `motion3` the smol put at the top of the slide stands there (an idle) instead of having no action, so the dice cannot walk it off before the slide's half-second check; `economy2` gives its shoppers 80 seconds, not 40 (on 4.49 the first shoppers were jostled to 2.8 paces from the counter, where the reach is 2.6, and the window closed with no sale). All three fail on 4.49 for the dice, not for a change in the rules they test: the same checks pass on 4.48, motion3 and play438 first fail on the commit that changed how smols pick food (it changes every later roll), economy2 on a later 4.49 commit, and in each the smol was traced doing something the rules allow (running off, being jostled at the counter).
 
 ## 0.97 What v4.48.0 changed: a wading route crosses water, not cliffs
 

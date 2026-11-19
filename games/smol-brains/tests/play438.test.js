@@ -20,7 +20,10 @@ function island(seed) {
   const sp = game.world.T.spawn; for (let i = 0; i < 2; i++) SB.Game.spawnSmol(game, { x: sp.x - 1 + i * 2, z: sp.z + 2, age: 560 });
   return { SB, game };
 }
-function run(SB, game, secs) { for (let s = 0; s < secs / SB.TICK; s++) { SB.Game.step(game, SB.TICK); if (SB.Ext) SB.Ext.tick(game, SB.TICK); } }
+// 4.49: true stepping, as the game runs. Game.step already runs the add-on systems (main.js); the second SB.Ext.tick
+// this file had ran them at twice the speed of real play. With it, island 23 lost one smol on the 4.49 build; with true
+// stepping it loses none, and the eight-day island 23 run in real play lost none on 4.48 or 4.49
+function run(SB, game, secs) { for (let s = 0; s < secs / SB.TICK; s++) SB.Game.step(game, SB.TICK); }
 
 console.log("1. a starving smol on a winding path keeps walking");
 check("no closer for seven seconds ends a walk; twenty for a starving smol that has a path", /a\.t ?- ?a\.bestT ?> ?\(c\.path ?&& ?starvingFor\(c, ?a\) ?\? ?20 ?: ?7\)/.test(js("creature.js")));

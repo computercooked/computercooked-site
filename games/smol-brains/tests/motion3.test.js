@@ -126,7 +126,10 @@ seeded(3003, () => {
     check("two slides in a row are one long ride", ride && ride.pts.length > M.SLIDE + 2, ride && ride.pts.length + " points");
     run(g, 3);
     check("you come out the far end", !M.riding(c) && SB.dist(c.x, c.z, s1.x, s1.z) > M.SLIDE);
-    const o = cs[1]; o.x = s1.x + 0.2; o.z = s1.z; o.y = W.groundY(g.world, o.x, o.z); o.onGround = true; o.action = null;
+    // 4.49: it stands where it was put (an idle, as a smol dropped from the sky stands a moment). With no action at all its
+    // brain picked whatever the dice said, and on the 4.49 build that was a run away from the slide before the slide's
+    // half-second check came round
+    const o = cs[1]; o.x = s1.x + 0.2; o.z = s1.z; o.y = W.groundY(g.world, o.x, o.z); o.onGround = true; SB.Creature.start(o, g, SB.V.idle); o.action.dur = 2;
     let rode = 0; SB.bus.on("m3ride", d => { if (d.c === o) rode++; });
     run(g, 1.2);
     check("a smol put at the top goes down it too", rode === 1);

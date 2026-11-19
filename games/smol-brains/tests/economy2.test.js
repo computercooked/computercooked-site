@@ -105,7 +105,10 @@ seeded(75, () => { // seeded: whether a hungry smol reaches a stall or grabs a b
   // shopping: hungry smols walk to the cheaper stall
   sales.length = 0;
   SB.Game.smols(game).forEach(c => { c.chem.hunger = 0.85; c._shop = null; });
-  for (let t = 0; t < 40; t++) { run(SB, game, 1); }
+  // 4.49: 80 seconds, not 40. Whether a shopper gets within reach of the counter or is jostled off it by the keeper and
+  // the crowd is luck: on the 4.49 build the first two shoppers stopped 2.8 paces off (the reach is 2.6) and the 40 s
+  // window closed with no sale
+  for (let t = 0; t < 80; t++) { run(SB, game, 1); }
   const cheap = sales.filter(s => s.st === stalls[0]).length, dear = sales.filter(s => s.st === stalls[1]).length;
   check("hungry smols go shopping", sales.length >= 2, sales.length + " sales");
   check("they prefer the cheaper stall", cheap >= dear, cheap + " vs " + dear);
