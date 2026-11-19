@@ -1872,7 +1872,7 @@ for(k in d.cost)Sv().take(c,k,d.cost[k]);
 var b=struct(game,"clayhelper",c.x+Math.sin(c.facing||0)*1.2,c.z+Math.cos(c.facing||0)*1.2,{pw2:"helper",kind:kind});
 s2(game).helpers.push({id:b.id,kind:kind,by:c.name,t:0});
 emit("helperMade",{c:c,kind:kind,st:b});
-return ok(d.icon+" a "+d.name+" stands up. it "+d.desc);
+return ok(d.icon+" "+SB.a(d.name)+" stands up. it "+d.desc);
 };
 function helperStruct(game,h){var L=game.world.structures;for(var i=0;i<L.length;i++)if(L[i].id===h.id)return L[i];return null;}
 PW.callHelper=function(game,c,i){var h=PW.helpers(game)[i],b=h?helperStruct(game,h):null;if(!b)return fail("no such helper");b.x=U.r1(c.x+1);b.z=U.r1(c.z);if(W().markNode)W().markNode(game.world,b);return ok(PW.HELPERS[h.kind].icon+" the "+PW.HELPERS[h.kind].name+" shuffles over and stands by you");};

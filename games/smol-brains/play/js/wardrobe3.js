@@ -122,7 +122,7 @@ if(!def||(arg!=="mannequin"&&arg!=="glowlichen"))return no("");
 for(k in def.cost)if(Sv().count(c,k,true)<def.cost[k])return no("it takes "+Object.keys(def.cost).map(function(x){return def.cost[x]+" "+(K[x]?K[x].label:x);}).join(", "));
 for(k in def.cost)Sv().take(c,k,def.cost[k]);
 SB.World.addStructure(game.world,game,arg,c.x+Math.sin(c.facing||0)*0.9,c.z+Math.cos(c.facing||0)*0.9,{done:true,rot:(c.facing||0)+Math.PI});
-return ok(def.emoji+" a "+def.label+", set down");
+return ok(def.emoji+" "+SB.a(def.label)+", set down");
 }
 var nr=near(game,c),b=nr.b;
 if(verb==="pet"){

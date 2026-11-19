@@ -1679,10 +1679,10 @@ return{ok:true,msg:"★ "+Bd.BY_ID[id].label+" starts again, with a star: +3% fo
 F.call=function(game,c,id){
 var R=F.CALLINGS[id],b=bod(c);
 if(!R)return{ok:false,msg:"that's not a calling"};
-if(b.role)return{ok:false,msg:c.name+" is a "+b.role+" already"};
+if(b.role)return{ok:false,msg:c.name+" is "+SB.a(b.role)+" already"};
 b.role=id;
 emit("calling",{c:c,id:id});
-return{ok:true,msg:R.icon+" "+c.name+" is a "+id+" now: quicker at "+R.skills.map(function(s){return Bd?Bd.BY_ID[s].label:s;}).join(" and ")+", and done with "+(Bd?Bd.BY_ID[R.ban].label:R.ban)};
+return{ok:true,msg:R.icon+" "+c.name+" is "+SB.a(id)+" now: quicker at "+R.skills.map(function(s){return Bd?Bd.BY_ID[s].label:s;}).join(" and ")+", and done with "+(Bd?Bd.BY_ID[R.ban].label:R.ban)};
 };
 F.hasRead=function(c,key){return!!(c&&c.body&&c.body.rd&&c.body.rd[key]);};
 F.study=function(game,c,key){

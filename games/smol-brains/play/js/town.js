@@ -190,7 +190,7 @@ ch.bored=lower(ch.bored,0.1*s);ch.lonely=lower(ch.lonely,0.05*s);ch.fear=lower(c
 c.snug=s;c.snugT=game.time+SB.DAY_LENGTH*0.75;
 if(c.body&&typeof c.body.cosy==="number")c.body.cosy=Math.max(c.body.cosy,game.time+SB.DAY_LENGTH*(0.6+0.08*s));
 SB.bus.emit("townCosy",{c:c,step:s,name:cf.name,me:!!d.me});
-if(d.me)say(c,"🏡 a "+cf.name+" home (comfort "+cf.n+"): you wake in a good mood, and the day tires you less");
+if(d.me)say(c,"🏡 "+SB.a(cf.name)+" home (comfort "+cf.n+"): you wake in a good mood, and the day tires you less");
 }
 T.upgradeTo=function(game){var h=home(game);return h?T.NEXT[h.kind]||null:null;};
 T.upgradeWhy=function(game,c){
@@ -213,7 +213,7 @@ if(SB.World.markNode)SB.World.markNode(game.world,h);
 if(SB.Render&&SB.Render.markDirty)SB.Render.markDirty(h.x|0,h.z|0);
 T.sync(game);
 SB.bus.emit("homeUpgraded",{st:h,c:c,from:was,to:nx});
-return{ok:true,msg:SK[nx].emoji+" your "+SK[was].label+" is a "+SK[nx].label+" now. everything inside stayed put: room for "+T.ROOMS[nx]+" things, "+H().CHEST+" chest slots"};
+return{ok:true,msg:SK[nx].emoji+" your "+SK[was].label+" is "+SB.a(SK[nx].label)+" now. everything inside stayed put: room for "+T.ROOMS[nx]+" things, "+H().CHEST+" chest slots"};
 };
 var HOME_NAMES=["the burrow","berry end","snug corner","lantern rest","mossy nook","pebble house","the acorn","sunny side","driftwood den","honeypot","cloud nine","the teapot"];
 var INN_NAMES=["the sleepy mole","the yawning toad","the full moon","the warm stone","the nodding owl","the last crumb"];
@@ -807,7 +807,7 @@ icon=icon||function(){return"";};
 var s=st(game),cf=T.comfort(game),at=H().at(game,c),top="",out="",nx=T.upgradeTo(game);
 T.sync(game);
 top+="<div class='lbl'>🏡 "+esc(T.homeName(game))+" · comfort <b>"+cf.n+"</b> · <b>"+cf.name+"</b>"+(cf.next?" · "+cf.next[1]+" at "+cf.next[0]:"")+"</div>";
-top+="<div class='help'>"+(cf.step?"wake in your own bed in a "+cf.name+" home: a better mood, a longer cosy day, less tired.":"a bare home is only a roof. make things at the door and the mornings get better.")+(T.worn(h)?" <b>the roof leaks: mend it (comfort −3).</b>":"")+"</div>";
+top+="<div class='help'>"+(cf.step?"wake in your own bed in "+SB.a(cf.name)+" home: a better mood, a longer cosy day, less tired.":"a bare home is only a roof. make things at the door and the mornings get better.")+(T.worn(h)?" <b>the roof leaks: mend it (comfort −3).</b>":"")+"</div>";
 top+="<div class='row' style='display:flex;flex-wrap:wrap;gap:4px;margin:4px 0'>";
 if(nx)top+=btn("data-townup","1",SK[nx].emoji+" make it a "+esc(SK[nx].label)+" · "+esc(costText(SK[nx].cost)),!!T.upgradeWhy(game,c),"go");
 top+=btn("data-townname","home","🪧 name it",!at);
@@ -1688,7 +1688,7 @@ c.rank[job]=r;T.earn(c,2*r);
 if(r>=4)st(game).master=1;
 if(SB.Social&&SB.Social.log)SB.Social.log(game,c,"🎖","became a "+T.RANKS[r][1]+" "+job);
 emit("townPromoted",{c:c,job:job,rank:r});
-return ok("🎖 "+c.name+" is a "+T.RANKS[r][1]+" "+job+" now "+T.RANKS[r][2]+" (+"+2*r+" "+mi(game)+")");
+return ok("🎖 "+c.name+" is "+SB.a(T.RANKS[r][1])+" "+job+" now "+T.RANKS[r][2]+" (+"+2*r+" "+mi(game)+")");
 };
 T.specialise=function(game,c,id){
 var sp=T.SPEC_BY[id];if(!sp)return no("no such path");

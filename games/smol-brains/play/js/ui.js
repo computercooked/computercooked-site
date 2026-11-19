@@ -2566,7 +2566,7 @@ if(SB.FX)SB.FX.burst("gold",d.c.x,d.c.y+0.6,d.c.z,30);
 autoFly(d.c.x,d.c.z,6,1.2);
 var need=SB.Genome.nextNeeds(d.c.genome).map(function(n){return n.label;}).slice(0,2).join(" + ");
 setTimeout(function(){
-storyCard("tier"+d.tier,t.icon,"evolution: "+esc(d.c.name)+" is a "+t.name+"!",[
+storyCard("tier"+d.tier,t.icon,"evolution: "+esc(d.c.name)+" is "+SB.a(t.name)+"!",[
 "<b>"+esc(d.c.name)+"</b> hatched different from its parents: "+t.desc,
 "<b>why?</b> babies get a mix of their parents' genes plus small mutations. and what parents <i>do</i> echoes into their kids: smols that walk a lot have kids with longer legs, smols that fiddle with things have kids with hands.",
 TIER_NEW[d.tier]||"",

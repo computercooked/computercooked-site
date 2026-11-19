@@ -1822,10 +1822,10 @@
   F.call = function (game, c, id) {
     var R = F.CALLINGS[id], b = bod(c);
     if (!R) return { ok: false, msg: "that's not a calling" };
-    if (b.role) return { ok: false, msg: c.name + " is a " + b.role + " already" };
+    if (b.role) return { ok: false, msg: c.name + " is " + SB.a(b.role) + " already" };
     b.role = id;
     emit("calling", { c: c, id: id });
-    return { ok: true, msg: R.icon + " " + c.name + " is a " + id + " now: quicker at " + R.skills.map(function (s) { return Bd ? Bd.BY_ID[s].label : s; }).join(" and ") + ", and done with " + (Bd ? Bd.BY_ID[R.ban].label : R.ban) };
+    return { ok: true, msg: R.icon + " " + c.name + " is " + SB.a(id) + " now: quicker at " + R.skills.map(function (s) { return Bd ? Bd.BY_ID[s].label : s; }).join(" and ") + ", and done with " + (Bd ? Bd.BY_ID[R.ban].label : R.ban) };
   };
   // carvings (a story pole, a ruin, a town book): each teaches one thing, once
   F.hasRead = function (c, key) { return !!(c && c.body && c.body.rd && c.body.rd[key]); };

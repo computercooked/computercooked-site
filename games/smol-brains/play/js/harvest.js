@@ -666,7 +666,7 @@ return"an empty "+m.label+": hold "+m.takes;
 };
 H.load=function(game,c,b,k){
 var m=H.MACH[b.kind],d=b.data,mk2=m&&m.make?m.make(k):null;
-if(!mk2)return{ok:false,msg:m?"that doesn't go in a "+m.label+". it takes "+m.takes:""};
+if(!mk2)return{ok:false,msg:m?"that doesn't go in "+SB.a(m.label)+". it takes "+m.takes:""};
 if(ready(b))return{ok:false,msg:"take out what's ready first"};
 if(d.n>0&&d.out!==mk2[0])return{ok:false,msg:"it's busy making "+label(d.out)};
 if((d.n||0)>=m.cap*mk2[1])return{ok:false,msg:"the "+m.label+" is full"};
@@ -822,7 +822,7 @@ for(var k in x.cost)takeOf(c,k,x.cost[k]);
 var b=put(game,c,x.build,p.x,p.z,m.gen?{n:0,t:m.time}:{});
 if(m.born)m.born(game,c,b);
 emit("harvestBuilt",{c:c,st:b});
-return{ok:true,st:b,msg:m.emoji+" a "+m.label+", just ahead of you. "+m.desc};
+return{ok:true,st:b,msg:m.emoji+" "+SB.a(m.label)+", just ahead of you. "+m.desc};
 }
 if(x.bed){
 if(H.beds(game).length>=H.MAX_BEDS)return{ok:false,msg:"that's as many beds as one island's smols can keep ("+H.MAX_BEDS+")"};
@@ -1383,7 +1383,7 @@ if(!it)return{ok:false,msg:"it needs 1 "+label(g.k)};
 Sv().take(c,it,1);
 t.gem=id;setBits(sl,t);xp(c,"craft",3);
 emit("gemSet",{c:c,kind:sl.k,gem:id});
-return{ok:true,msg:"💎 a "+g.name+" "+label(sl.k)+": "+g.tip};
+return{ok:true,msg:"💎 "+SB.a(g.name)+" "+label(sl.k)+": "+g.tip};
 };
 var HEIR_NAMES=["Old Biter","Mister Thunk","Second Breakfast","The Polite One","Wobble","Auntie","Clonk","Sunday Best","Thumbfinder","Good Enough"];
 H.HEIR_SAYS=["that was a tree, not a grump. just so you know.","i was made for better than this. carry on.","mind the edge. it is my best feature.","your grandparent swung me straighter.","more of that, please.","i shall be telling the whetstone about this."];
@@ -1907,7 +1907,7 @@ function craftAdd(x){H.CRAFTS.push(x);CRAFT[x.id]=x;return x;}
 H.CRAFTS.forEach(function(x){if(!x.g)x.g="hand";});
 H.GROUPS_MAKE=[["hand","🌾 farm and water"],["tools","🛠 tools"],["stuff","🧱 materials"],["wear","🧥 wear"],["stations","🏗 stations"]];
 H.whyNotHere=function(game,c,x){
-if(x.tier&&c.tier<x.tier)return"that is a "+(SB.TIERS&&SB.TIERS[x.tier]?SB.TIERS[x.tier].name:"bigger brain")+"'s idea";
+if(x.tier&&c.tier<x.tier)return"that is "+SB.a(SB.TIERS&&SB.TIERS[x.tier]?SB.TIERS[x.tier].name:"bigger brain")+"'s idea";
 if(x.at==="bench"&&!H.atBench(game,c))return"make it at a workbench";
 if(x.at==="kiln"&&!H.atKiln(game,c))return"make it at a lit kiln";
 if(x.at==="water"&&!waterNear(game,c.x,c.z,4))return"make it at the water";

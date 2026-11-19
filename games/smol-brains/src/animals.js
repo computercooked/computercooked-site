@@ -1838,7 +1838,7 @@
     if (plainCoats(rec.k).indexOf(coat) < 0) return { ok: false, msg: "" };
     rec.coat = coat; rec.made = 1; swapKind(body(game, rec), recKind(rec));
     SB.bus.emit("petLook", { rec: rec });
-    return { ok: true, msg: rec.name + " is a " + recLabel(rec) + " now" };
+    return { ok: true, msg: rec.name + " is " + SB.a(recLabel(rec)) + " now" };
   };
   A.dye = function (game, c, rec, col) {
     var S = Sv(), it = body(game, rec), has = false;
@@ -1850,7 +1850,7 @@
     if (!rec.made) rec.coat0 = rec.coat || "";
     rec.coat = col; rec.made = 1; swapKind(it, recKind(rec)); S.take(c, "dye_" + col, 1);
     SB.bus.emit("petDyed", { c: c, rec: rec, col: col });
-    return { ok: true, msg: "🎨 " + rec.name + " is a " + recLabel(rec) + " now" };
+    return { ok: true, msg: "🎨 " + rec.name + " is " + SB.a(recLabel(rec)) + " now" };
   };
   A.everbud = function (game, c, rec) {
     var S = Sv();

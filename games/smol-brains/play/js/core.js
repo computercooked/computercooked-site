@@ -313,6 +313,7 @@ SB.BAD=[
 function idx(arr){var o={};for(var i=0;i<arr.length;i++)o[arr[i]]=i;return o;}
 SB.idx=idx;
 SB.clamp=function(v,a,b){return v<a?a:v>b?b:v;};
+SB.a=function(w){w=String(w==null?"":w);return(/^[aeiou]/i.test(w)&&!/^(uni|use|usu|one|once)/i.test(w)?"an ":"a ")+w;};
 SB.clamp01=function(v){return v<0?0:v>1?1:v;};
 SB.lerp=function(a,b,t){return a+(b-a)*t;};
 SB.smooth=function(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);};

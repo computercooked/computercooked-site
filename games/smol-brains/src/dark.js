@@ -359,7 +359,7 @@
     for (var k in f.cost) Sv().take(c, k, f.cost[k]);
     give(game, c, id, 1);
     emit("darkForged", { c: c, id: id });
-    return { ok: true, msg: K[id].emoji + " a " + label(id) + "! " + f.perk };
+    return { ok: true, msg: K[id].emoji + " " + SB.a(label(id)) + "! " + f.perk };
   };
   // a cinder in the hand: every plain grump nearby runs, and a cold fire beside you catches
   D.ward = function (game, c) {
@@ -2734,7 +2734,7 @@
     if (c && (c.purse || 0) >= cost) { c.purse = r2(c.purse - cost); bump(game, "duesPaid"); tell(game, "🐚 upkeep: " + cost + " shells from " + c.name + "'s purse. everything is mended."); return; }
     var b = game.world.structures.filter(function (o) { return o.done && (o.kind === "hut" || o.kind === "leanto" || o.kind === "stall" || o.kind === "wall"); })[0];
     if (b && SB.Threats && SB.Threats.wreck) SB.Threats.wreck(game, b, "crumbled");
-    bump(game, "duesMissed"); tell(game, "🐚 the upkeep went unpaid (" + cost + " shells)." + (b ? " a " + ((SK[b.kind] || {}).label || "building") + " has crumbled." : ""));
+    bump(game, "duesMissed"); tell(game, "🐚 the upkeep went unpaid (" + cost + " shells)." + (b ? " " + SB.a((SK[b.kind] || {}).label || "building") + " has crumbled." : ""));
   }
   D._duesDawn = duesDawn;
   D.ringBell = function (game) { var x = X2(game); if (!x.did.bell) return { ok: false, msg: "the village has no bell yet (it's an order on the board)" }; tribe(game).forEach(function (c) { if (!c._pov) { c.asleep = false; c.shelterT = Math.max(c.shelterT || 0, 60); } }); bump(game, "bells"); emit("darkBell", {}); return { ok: true, msg: "🔔 the bell! every smol in the village runs for the huts" }; };
@@ -2781,7 +2781,7 @@
     takeAll(c, m.cost);
     if (m.place) { placeAdd(game, m.place, { x: c.x + 1, z: c.z + 1 }, {}); return { ok: true, msg: m.emoji + " " + m.label + ", built right here" }; }
     give(game, c, id, 1); bump(game, "made");
-    return { ok: true, msg: K[id].emoji + " a " + label(id) + ". " + K[id].desc };
+    return { ok: true, msg: K[id].emoji + " " + SB.a(label(id)) + ". " + K[id].desc };
   };
 
   /* ---------------- circles, clubs, the night watch, the pen ---------------- */
