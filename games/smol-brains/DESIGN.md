@@ -711,6 +711,38 @@ Ashton loved the Higgsfield ad's chunky voxel style ("the ad looks better than t
 - **Day 1 is long enough to learn.** After Pip eats there are 160 s of free day (`FN.DAY1`) before the 40 s sunset. The clock holds at late afternoon until then, even sped up.
 - **The first pod opens in two taps.** Items are picked where they're drawn (the voxel lift, `R.vdy`), and the pod's tap zone is its size: taps used to miss it in the voxel look. Each tap is worth 50% (`SB.World.POD_TAP`).
 
+## 0.99 What v4.50.0 changed: let out until fed, deaths named by what took the hearts, and the small island's upkeep
+
+**Why.** The two smols that "starved" in 4.49's island runs were traced second by second (`smol-brains-handover/4.49-the-two-that-starved.txt`). One was a sheltering smol let out to eat and sent home again after one bite; the other was a defender bitten five times in a raid and counted as a starvation. Both are fixed here, with what the proof pass and the 4.50 tests turned up on the way.
+
+**Let out until fed.** Sheltering (a "hide" answer, the bell, a curfew) and hiding in a hut let a starving smol out to eat (4.37, 4.47), but held it again as soon as its hunger dipped under the starving line (0.85): one berry and it was sent home. Loa (island 101) went home through the water six times in six minutes and died five paces short of a berry. Now a smol let out stays out until its hunger is down to 0.5 (`C.LET_OUT_FED`, `c.letOut`), and its nose stays on food the whole time, as a starving smol's does (one bite under the line used to leave it playing about outside with the shelter call still on). The flag goes when the shelter and the hiding do.
+
+**The upkeep visits a smol once a round.** friends.js looks after six smols every 2 s (their trait, wish and mood). On an island of under six it came back to the same smol in one round: a greedy smol alone got its +0.02 hunger six times every 2 s, about eighteen times the normal rate, and every trait and wish worked that many times faster on a small island. Now never twice in a round. (Found while writing the let-out test: a lone test smol's hunger rose 0.12 every 2 s.) Trait doses are still per visit, so on an island of under six each smol is looked after once every 2 s against once every 2N/6 s on a big one: put to cc-lead.
+
+**A death is named by what took the hearts.** It was "starved" whenever hunger was over 0.9 at the last heart, whatever took them. Lumpoa (island 102) lost 0.72 of its hearts to five raider bites and 0.21 to starving, and the island counted a starvation. Each smol now keeps a tally of hearts lost (`c.harm`: starving, sickness, pain, cold or heat, tiredness, and "blows", whatever took hearts between its own ticks: bites, falls, knocks), fading to about a third in five minutes (`C.HARM_KEEP`), and its death is named by the largest share. With no tally (an old save, hearts set by hand) the old rule names it. The chemistry's own losses are passed out as `SB.Chem.parts`.
+
+**A badly hurt defender makes for home.** A defender whose pain goes over 0.6 or hearts under 0.35 stops defending, as before, and now walks home (unforced: a starving one eats first, and one that gets starving on the way breaks off to eat, 4.49). It used to stop where it stood: Lumpoa dropped out 111 paces from home and circled 15 paces from the raiders for 80 seconds while its hunger went 0.53 to 0.90.
+
+**The wreck den.** A camp pitched by an opened crashed pod is "the wreck den" (the opened pod is the wreck, as on the slate since 4.49); by a pod still shut, "the pod den". Sites of kind "wreck" are hidden on every island, so the wreck den could never be had (proof-pass row 190).
+
+**Old notices get their words.** A beast's notice posted before 4.49 never said what comes first ("see its pack off first"): its words are written when it goes up. Once for an island, open notices get the line their beast now gives.
+
+**Not in this release.** The word "undefined" on the home page between the mend button and the furniture list (seen at a hut and a lodge on the old test island) could not be made to show: not in node on a fresh or damaged hut or a lodge, and not by script in the page. It needs a look with the bag open in a lived-in home.
+
+**Measured.** Islands with nobody playing, true stepping, one run each, 4.49 against 4.50 (a run is one history: any change to what smols do changes every later roll). Deaths are now named by what took the hearts, so "starved" on 4.50 is the stricter count.
+
+| island | days | 4.49 starved | 4.50 starved | 4.49 smols at the end | 4.50 smols at the end | 4.50 route steps over 60 s while trying to walk |
+|---|---|---|---|---|---|---|
+| 102 | 8 | 1 | 0 | 21 | 13 | 0 |
+| 101 | 8 | 1 | 0 | 20 | 16 | 0 |
+| 23 | 8 | 0 | 1 | 29 | 22 | 0 |
+| 77 | 4 | 0 | 0 | 21 | 23 | 0 |
+| 301 | 4 | 0 | 0 | 18 | 24 | 0 |
+
+One smol starved over the five islands on 4.50 (Groly, island 23, day 9.1, 88 paces from home), against two on 4.49. No smol died hurt or sick on any of the five. Raw output: `smol-brains-handover/4.50-raw-cmp-*.txt`.
+
+**Tests.** `tests/play450.test.js`, five sections: the let-out (it fails on the 4.49 code: sent home eight times with hunger 0.55 to 0.81), the upkeep visits (60 visits in 20 s to a lone smol on 4.49, 10 now), the death names (Loa's kind "starved", Lumpoa's kind "hurt", an old wound and a long starving "starved", no tally the old rule), the wreck den, and the old notice. `threats.test.js` section 6 gains the hurt defender heading home. All 106 test files pass. Two older files were changed: `play437`'s source check reads the starving line as `C.STARVING` (it looked for the number 0.85 in the code), and `dark.test.js` section 26 checks that the gathering it started (the potluck) ended: on 4.50 the island started an autumn fair of its own 430 s before the end, and "no gathering at all" failed on that.
+
 ## 0.98 What v4.49.0 changed: the long way round, and a dozen things the proof pass turned up
 
 **Why.** 4.48 stopped smols wading at cliffs. One smol on island 102 still starved, turned back by a different rule: a route was dropped when the smol had not got nearer its goal *in a straight line* for 8 seconds, and a route round a band of steep ground leads away first. Fixing that alone cost a smol on another island, so it waited for the rest of the walking rules. The proof pass (rows 81 to 170, `smol-brains-handover/PROOF-PASS.md`) turned up the other things here.

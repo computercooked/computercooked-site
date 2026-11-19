@@ -1253,7 +1253,10 @@ seeded(777, () => {
   const off = Object.keys(SB.Ext._handlers).map(k => SB.Ext._handlers[k].filter(f => f._off).length).reduce((a, b) => a + b, 0);
   check("a day and more of the whole game, with beasts out, a wave, a sky, a gathering and somebody in a body: nothing throws", !threw, threw.slice(0, 500));
   check("and no plug-in handler was switched off for throwing", off === 0, off + " off");
-  check("the wave and the gathering ran their course by themselves", !D.x2(game).wave && !D.x2(game).feast && steps > 5000, steps + " steps");
+  // 4.50: the gathering the check started (the potluck). The island may start one of its own later (on the 4.50 build an
+  // autumn fair began 430 s before the end and was still on), which is the game working, not a stuck feast
+  const fe = D.x2(game).feast;
+  check("the wave and the gathering ran their course by themselves", !D.x2(game).wave && !(fe && (fe.id === "potluck" || game.time > fe.until)) && steps > 5000, steps + " steps" + (fe ? ", now " + fe.id : ""));
   check("the tribe came through it", SB.Game.smols(game).filter(c => !c.stranger).length >= 3, "" + SB.Game.smols(game).length);
 });
 

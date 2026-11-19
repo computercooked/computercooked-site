@@ -40,7 +40,7 @@ seeded(4370, () => {
   check("the walk allows a starving smol ninety seconds, not twenty-five", (function () { const src = js("creature.js").replace(/\s+/g, ""); return /a\.t>goLimit\(c,a\)/.test(src) && /varlim=starvingFor\(c,a\)\?90:25;/.test(src); })()); // 4.49: the clock is goLimit, which starts from these two numbers and follows a route
   check("a marooned, starving smol wades (c.wade lets it swim for a minute)", C.canSwim(me) === false && ((me.wade = 5), C.canSwim(me)) === true);
   me.wade = 0;
-  check("storm shelter gives way to starving", /c\.shelterT ?> ?0 ?&& ?c\.species ?=== ?"smol" ?&& ?!c\.quarantine ?&& ?ch\.hunger ?<= ?0\.85/.test(js("creature.js")));
+  check("storm shelter gives way to starving", /c\.shelterT ?> ?0 ?&& ?c\.species ?=== ?"smol" ?&& ?!c\.quarantine ?&& ?ch\.hunger ?<= ?(0\.85|C\.STARVING)/.test(js("creature.js")) && SB.Creature.STARVING === 0.85); // 4.50: the line is C.STARVING, and a smol let out stays out until fed (play450)
   const dj = js("director.js"), kj = js("dark.js");
   check("the pod party, the moon pack and sleepwalking use the polite call", (dj.match(/sendSoft/g) || []).length >= 4 && (kj.match(/sendSoft/g) || []).length >= 4, (dj.match(/sendSoft/g) || []).length + " / " + (kj.match(/sendSoft/g) || []).length);
 });
