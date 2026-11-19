@@ -16,6 +16,8 @@
 //      at the same rate on a 3-smol island and a 20-smol island (each visit's dose was the same however often it came)
 //   7. "safe ground" means safe from every hunter (cc-lead): a sleep-eater does not take up a body standing in a
 //      glowshroom grove, loses it if the body steps in, and no bite lands there (one took a quarter of a body's hearts)
+//   8. a short window with a mouse (cc-lead, 740 by 360): the action card left of the crosshair and clear of the hearts
+//      and food row, the mouse hint top left and off the crosshair and the thing's name, the compass short of "leave body"
 // node games/smol-brains/tests/play450.test.js
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -246,6 +248,24 @@ seeded(4507, () => {
   check("a body out of any grove is not on safe ground", !SB.Wilds.grove(game, me.x, me.z));
   P.leave(); P.say = say0;
 });
+
+console.log("8. a short window with a mouse: nothing sits on anything else");
+{
+  const pj = js("povhud.js");
+  const short = (pj.match(/"@media \(max-height:500px\)\{#pov:not\(\.phone\)[\s\S]*?\}\}",/) || [""])[0];
+  check("there is a short-window block for mouse and keys", short.length > 100);
+  check("the action card goes left of the crosshair, a little under its middle", /#pov:not\(\.phone\) \.prompt\{left:auto;right:calc\(50% \+ 50px\);top:calc\(50% - 4px\);transform:none/.test(short));
+  check("the hearts and food rows shrink, and the hotbar with them", /#pov:not\(\.phone\) \.vrow i\{width:17px\}/.test(short) && /#pov:not\(\.phone\) \.slot\{width:38px;height:38px\}/.test(short));
+  check("the mouse hint goes to the top left under the name card", /@media \(max-height:560px\)\{#pov:not\(\.phone\) \.lockhint\{left:8px;top:88px;bottom:auto;transform:none;white-space:normal;max-width:150px/.test(pj));
+  check("the compass stops short of leave body on a window 701 to 900 wide", /@media \(min-width:701px\) and \(max-width:900px\)\{#pov:not\(\.phone\) \.compass\{width:min\(420px,calc\(100vw - 340px\)\)\}\}/.test(pj));
+  // the sum at 740 by 360 (the heights are what a visible browser drew on Nov 18: the rows block 98 px with the shrink, a
+  // two-line card 52 px and a three-line one 75; the hint 48 px): nothing meets
+  const H = 360, W = 740, cardTop = H / 2 - 4, card3 = cardTop + 75, rowsTop = H - 10 - 98, hintBottom = 88 + 48;
+  check("a three-line card ends at " + card3 + ", the rows begin at " + rowsTop, card3 < rowsTop);
+  check("the hint ends at " + hintBottom + " down, above the card at " + cardTop + ", and 158 across, left of the name and the crosshair (" + (W / 2 - 40) + ")", hintBottom < cardTop && 8 + 150 < W / 2 - 40);
+  check("the card ends " + (W / 2 - 50) + " px across, short of the crosshair at " + (W / 2 - 17), W / 2 - 50 < W / 2 - 17);
+  check("the compass ends at " + (W / 2 + (W - 340) / 2) + ", leave body begins at " + (W - 8 - 155), W / 2 + (W - 340) / 2 < W - 8 - 155);
+}
 
 console.log(failed ? "\n" + failed + " FAILED" : "\nall passed");
 process.exit(failed ? 1 : 0);
