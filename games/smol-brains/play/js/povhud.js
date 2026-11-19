@@ -595,9 +595,13 @@ return out;
 var xt=SB.Ext?SB.Ext.tabById(bag.tab):null;
 html+=xt?xt.html(s.game,c,icon):bag.tab==="build"?buildHtml():bag.tab==="trade"&&SB.Loot?SB.Loot.html(s.game,c,icon):bag.tab==="home"&&SB.Home?SB.Home.html(s.game,c,icon):bag.tab==="you"&&SB.Body?youHtml():makeHtml();
 html+="<div style='display:flex;justify-content:flex-end;margin-top:10px'><button class='btn' data-close>close "+(hud.phone?"":"(Tab)")+"</button></div></div></div>";
+var keepScroll=bag.drawn===bag.tab&&!bag.toTop?[".win",".side",".rlist"].map(function(q){var e=bag.el.querySelector(q);return e?e.scrollTop:0;}):null;
+bag.drawn=bag.tab;bag.toTop=false;
 bag.el.innerHTML=html;
 wireBag();
+if(keepScroll)[".win",".side",".rlist"].forEach(function(q,i){var e=bag.el.querySelector(q);if(e&&keepScroll[i])e.scrollTop=keepScroll[i];});
 }
+HUD.bagToTop=function(){if(bag)bag.toTop=true;};
 function detailHtml(sl,i){
 var def=K[sl.k]||{},s=S(),btns=[];
 if(i>=Sv().hotN(s.c)&&Sv().hotN(s.c))btns.push("<button class='btn' data-d='hold'>hold it</button>");

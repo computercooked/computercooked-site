@@ -32,7 +32,7 @@
     { id: "mend", branch: "life", kind: "cast", icon: "🩹", name: "mend", cost: 1, pep: 0.2, sparks: 4, cd: 40, desc: "close cuts, bruises and sprains, with no scar" },
     { id: "calm", branch: "life", kind: "cast", icon: "🌙", name: "calm", cost: 2, pep: 0.25, sparks: 5, cd: 45, desc: "frightened smols settle. grumps close by doze off for a moment" },
     { id: "grow", branch: "life", kind: "cast", icon: "🌱", name: "grow", cost: 2, pep: 0.35, sparks: 8, cd: 90, desc: "picked bushes, stumps and burnt trees close by grow back" },
-    { id: "wind", branch: "life", kind: "gift", icon: "🪽", name: "second wind", cost: 3, desc: "once a day, a blow that would leave you under one heart puts you back to half instead" },
+    { id: "wind", branch: "life", kind: "gift", icon: "🪽", name: "second wind", cost: 3, desc: "once a day, a blow that leaves you with a quarter of your hearts or less puts you back to half instead" },
     { id: "study", branch: "mind", kind: "gift", icon: "📖", name: "quick study", cost: 1, fx: { xpAll: 0.5 }, desc: "the smol you are in learns every skill half again as fast" },
     { id: "share", branch: "mind", kind: "cast", icon: "💭", name: "share a memory", cost: 2, pep: 0.3, sparks: 6, cd: 120, desc: "one smol hands an idea or a skill to the smol beside it" },
     { id: "memory", branch: "mind", kind: "gift", icon: "🧠", name: "long memory", cost: 2, fx: { cd: 0.25 }, desc: "every power and word is ready a quarter sooner" },
@@ -869,6 +869,7 @@
     return tr;
   }
   // a blow just landed (was -> now). what it really costs, after the island's bite, your guard, a lantern skin
+  PW.WIND_AT = 0.255; // second wind: a quarter of the hearts, and a hair for the rounding
   function blow(game, c, S, p, f, was, now, lesson) {
     var d = was - now, grump = false, mul = 1;
     near(game, c.x, c.z, 5, function (o) { if (o.species === "grump" && o.alive) grump = true; });
@@ -888,7 +889,9 @@
       p.hits = (p.hits || 0) + 1;
       if (S.running && p.hits % 4 === 0 && PW.sprain(game, c)) tell(game, c, "🦶 you turned your paw running. a splint sets it; until then running costs more");
     }
-    if (nh < 0.2 && mul > 0 && !lesson && PW.owns(game, "wind") && st(game).windDay !== day(game)) {
+    // 4.53: at a quarter of the hearts or under (it was under 0.2). A hunting grump's bite stops at a quarter (creature.js),
+    // so the gift could only ever be set off by the killing kinds; now the bite that takes you down to that line sets it off
+    if (nh <= PW.WIND_AT && mul > 0 && !lesson && PW.owns(game, "wind") && st(game).windDay !== day(game)) {
       st(game).windDay = day(game); nh = 0.5;
       tell(game, c, "🪽 second wind! the Lantern catches you: back to half (once a day)");
       emit("secondWind", { c: c });
@@ -3094,7 +3097,9 @@
 
   /* ---------------- the pages ---------------- */
   var quizA = [];
-  function pct(v) { return Math.round(Math.min(1.25, v) * 100) + "%"; }
+  // 4.53: a part that is not whole never reads 100% (lungs at 99.5% were listed as hurt and shown as "100%")
+  function pct(v) { return (v < 1 ? Math.min(99, Math.round(v * 100)) : Math.round(Math.min(1.25, v) * 100)) + "%"; }
+  PW.pct = pct;
   PW.light2 = function (game, c, sky) {
     var s = s2(game), S = inBody(c), out = "", a = PW.align(game), simple = set(game).simple;
     out += lbl("the Lantern's glow: level <b>" + PW.link(game) + "</b> of 6 (" + Math.round(s.glow) + ") · " + (a.id === "kind" ? "a kind light: mending is stronger" : a.id === "harsh" ? "a harsh light: bursts are stronger, mending weaker" : "an even light") + ((s.wishes || 0) > 0 ? " · 🪔 " + s.wishes + " wishes" : "")) + "<div class='rlist'>";

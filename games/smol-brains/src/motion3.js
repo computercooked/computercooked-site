@@ -805,14 +805,17 @@
     requestAnimationFrame(loop);
     return run;
   };
+  // 4.53: how a game ended stays on the page for a while. Winning the prize grab redraws the page (the grab is once a day),
+  // and the fresh page had an empty line: "you grabbed a ball!" was never there to read
+  M.LINE_KEEP = 15000; M.lastLine = null;
   M.slateHtml = function (game, c) {
     var s = q(game);
     return "<div class='row' style='display:flex;flex-wrap:wrap;gap:4px'>" + M.slateFor(game, c).map(function (g) { return "<button class='btn' data-m3play='" + g[0] + "'>" + esc(g[1]) + (s.best[g[0]] ? " · " + s.best[g[0]] : "") + "</button>"; }).join("") +
-      "</div><canvas data-m3cv width='220' height='220' style='width:220px;height:220px;display:none;border-radius:8px;margin-top:4px'></canvas><div class='help' data-m3msg></div>";
+      "</div><canvas data-m3cv width='220' height='220' style='width:220px;height:220px;display:none;border-radius:8px;margin-top:4px'></canvas><div class='help' data-m3msg>" + (M.lastLine && Date.now() - M.lastLine.at < M.LINE_KEEP ? esc(M.lastLine.text) : "") + "</div>";
   };
   M.slateWire = function (root, game, c, redraw, start) {
     var cv = root.querySelector("[data-m3cv]"), msg = root.querySelector("[data-m3msg]");
-    function go(id) { if (!cv) return; cv.style.display = "block"; if (msg) msg.textContent = id === "ride" || id === "grab" ? "tap to " + (id === "ride" ? "hop" : "drop the claw") : "drag to move"; M.play(game, c, id, cv, function (m) { if (msg) msg.textContent = m; if (redraw && id === "grab") redraw(); }); }
+    function go(id) { if (!cv) return; cv.style.display = "block"; if (msg) msg.textContent = id === "ride" || id === "grab" ? "tap to " + (id === "ride" ? "hop" : "drop the claw") : "drag to move"; M.play(game, c, id, cv, function (m) { if (msg) msg.textContent = m; M.lastLine = { text: String(m || ""), at: Date.now() }; if (redraw && id === "grab") redraw(); }); } // 4.53: the line is kept for the page the redraw writes (below)
     root.querySelectorAll("[data-m3play]").forEach(function (b) { b.addEventListener("click", function () { go(b.getAttribute("data-m3play")); }); });
     if (start) go(start);
   };

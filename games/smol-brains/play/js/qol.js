@@ -591,7 +591,7 @@ var d,x=Q.readSmol(code);
 try{d=SB.Save.importSmol(code);}catch(e){return{ok:false,msg:e&&e.tampered?"that smol code has been changed or mistyped 🔒":"that's not a smol code 🤔"};}
 if(SB.Collect&&d.key&&SB.Collect.seenImport(game,d.key,d.oid))return{ok:false,msg:"🌌 "+d.name+" is already on this island. each smol can only come in once"};
 var sp=SB.Society&&SB.Society.home?SB.Society.home(game,0):nestOf(game);
-var c=SB.Game.spawnSmol(game,{genome:d.genome,name:d.name,gen:d.gen,vocab:d.vocab,ideas:d.ideas,age:d.age,x:sp.x+1,z:sp.z+1,brain:d.brain&&SB.Brain&&SB.Brain.deserialize?SB.Brain.deserialize(d.brain,d.genome,dice(game,"bring"+d.name)):null,how:"import"});
+var c=SB.Game.spawnSmol(game,{genome:d.genome,name:d.name,gen:d.gen,vocab:d.vocab,ideas:d.ideas,age:d.age,sex:d.sex||undefined,x:sp.x+1,z:sp.z+1,brain:d.brain&&SB.Brain&&SB.Brain.deserialize?SB.Brain.deserialize(d.brain,d.genome,dice(game,"bring"+d.name)):null,how:"import"});
 if(SB.Collect&&d.key){if(d.oid)c.oid=d.oid;SB.Collect.markImport(game,d.key);}
 if(game.stats)game.stats.imported=(game.stats.imported||0)+1;
 if(SB.Game.unlock)SB.Game.unlock(game,"import");
@@ -1295,7 +1295,7 @@ Q.wire=function(root,game,c,redraw,say){
 if(!root||!root.querySelectorAll)return;
 if(!styled)Q.apply(game);
 function done(r){try{if(r&&r.msg&&say)say(r.msg);if(r&&r.ok&&r.msg&&SB.Audio&&SB.Audio.play)SB.Audio.play("pop",0.4);if(root.isConnected!==false)redraw();}catch(e){}}
-root.querySelectorAll("[data-qolpage]").forEach(function(b){b.addEventListener("click",function(){ui.page=b.getAttribute("data-qolpage");ui.info=-1;ui.ask=null;redraw();});});
+root.querySelectorAll("[data-qolpage]").forEach(function(b){b.addEventListener("click",function(){ui.page=b.getAttribute("data-qolpage");ui.info=-1;ui.ask=null;if(SB.PovHud&&SB.PovHud.bagToTop)SB.PovHud.bagToTop();redraw();});});
 root.querySelectorAll("[data-qol]").forEach(function(b){
 b.addEventListener("click",function(){
 var act=b.getAttribute("data-qol"),arg=b.getAttribute("data-arg"),r=Q.act(game,c,act,arg);
