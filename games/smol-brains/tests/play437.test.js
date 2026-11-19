@@ -104,6 +104,11 @@ for (const seed of [77, 301]) seeded(seed, () => {
   // 4.51-wrecks-evidence.txt) and failed about one run in ten whatever changed. What 4.36 fixed is the starving, and a tribe
   // that goes on is one that has young: nobody starved, five or more hatched, and five or more are alive
   check("island " + seed + ": nobody starved and the tribe has young (4.36: " + (seed === 77 ? "3 starved, 7 alive" : "2 starved") + ")", starved === 0 && hatched >= 5 && n >= 5, n + " alive, " + hatched + " hatched, " + starved + " starved");
+  // and a head count away from the founders' death hour (cc-lead): half a day on, the island is its young. A tribe that
+  // collapses must not pass. In twelve nudged runs of these two islands the fewest alive at 3.5 days was 9 (4.52) and 11 (4.51)
+  run(SB, game, 0.5 * SB.DAY_LENGTH);
+  const n35 = SB.Game.smols(game).length;
+  check("island " + seed + ": six or more alive at three and a half days", n35 >= 6, n35 + " alive");
 });
 
 console.log(failed ? failed + " FAILED" : "all passed");
