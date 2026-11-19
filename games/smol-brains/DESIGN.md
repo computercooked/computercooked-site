@@ -711,6 +711,24 @@ Ashton loved the Higgsfield ad's chunky voxel style ("the ad looks better than t
 - **Day 1 is long enough to learn.** After Pip eats there are 160 s of free day (`FN.DAY1`) before the 40 s sunset. The clock holds at late afternoon until then, even sped up.
 - **The first pod opens in two taps.** Items are picked where they're drawn (the voxel lift, `R.vdy`), and the pod's tap zone is its size: taps used to miss it in the voxel look. Each tap is worth 50% (`SB.World.POD_TAP`).
 
+## 0.100 What v4.51.0 changes (in work, not bumped): what the proof pass of rows 191 to 240 turned up
+
+**Why.** Rows 191 to 210 of the proof pass (`smol-brains-handover/PROOF-PASS.md`) sent one row back (the kids' hut) and met several faults that are not ledger rows. The fitness row sent back earlier (row 84) is fixed here too.
+
+**"A" or "an".** "Stazle is a apprentice teacher now", and "evolution: NAME is a ascended!". `SB.a(word)` picks the article, and the seventeen messages that put "a " before a name they looked up use it (ranks, callings, tiers, homes, machines, gems, furniture, buildings).
+
+**The yard banner keeps its button.** `harvest.js`'s loom banner shares the kind "banner" with the yard banner (`town.js`: a pattern you change, smols near it fear less). The loom's helper-station words took over the yard banner's button, so "change the banner" could not be had from the banner itself. A helper station now shows its words only when no other system has given the thing a use. Only the banner changes: the other seven helper stations read as before, and dyeing and taking down are as they were.
+
+**A night at the kids' hut (row 193).** At dusk kids within 25 paces were sent to the hut with 40 s to get there and nothing to keep them; of four, one arrived. And a kid is a kid for about 150 s of play, so by morning none was a kid and none "woke less lonely". Now they get 90 s, are marked as the hut's for the night (`c.dormBed`), and are called back when they wander off awake, at most every 20 s (a kid over 0.6 hunger is left to eat first). The morning counts every smol the hut took in, grown up or not. On the test island the four kids spent 0.78 of the night within 12 paces (0.38 on 4.50), a sleepover was counted, and every one by it at dawn woke less lonely.
+
+**Rounder as well as leaner (row 84).** No smol ever got rounder: the gain needed a smol under 0.3 hunger and standing still, the loss came whenever it moved, and smols move over half the time. On island 77 every grown smol sat at the lean end on every day. Now a fed smol (hunger under 0.45, `X.FIT_FED`) gains, more when idle; a hungry one (over 0.7) loses; a busy one in between loses a little; and the step follows the time since that smol's last turn (30 s the measure), so the rate is the same on any island. Island 77, four days: 7, 5, 2 and 4 smols rounder and 0, 4, 3 and 2 leaner; island 102 on a hungry day (mean hunger 0.71): none rounder, 5 leaner.
+
+**The trip-plate.** It looked every 4 s at where each grump stood, and a grump walks over its 3.5 paces in less: a passing grump seldom set it off. It now hears the stretch each grump walked since the last look.
+
+**Not changed, and why.** Smols live two or three island days and are kids for about 150 s: that is the game's pacing, put to cc-lead as a question. Second wind can only be set off by the killing kind of grump (a hunting grump's bite never takes a body under a quarter of its hearts): as designed, the row passed. Things in pack slots past the ninth cannot be held until moved to the hotbar: that is what the hotbar is.
+
+**Tests.** `tests/play451.test.js`, five sections, each failing on the 4.50 code where it can: the article; the banner's button with the whole game loaded (`town.test.js` never loaded `harvest.js`, so it never saw the clash); the night at the hut; the fitness steps and the island's spread; the plate. All 107 test files pass.
+
 ## 0.99 What v4.50.0 changed: let out until fed, deaths named by what took the hearts, the upkeep's rate, nothing hunts in the grove, and a short window kept apart
 
 **Why.** The two smols that "starved" in 4.49's island runs were traced second by second (`smol-brains-handover/4.49-the-two-that-starved.txt`). One was a sheltering smol let out to eat and sent home again after one bite; the other was a defender bitten five times in a raid and counted as a starvation. Both are fixed here, with what the proof pass and the 4.50 tests turned up on the way.
