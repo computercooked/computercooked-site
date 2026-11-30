@@ -208,5 +208,25 @@ f.wishT=r.range(50,90);
 var c=cands[r.int(cands.length)],kinds=kindsFor(game,c,smols);
 if(kinds.length)FH.makeWish(game,c,kinds[r.int(kinds.length)]);
 };
+FH.CAP={
+4:{boss:"gloom",meet:"🌑 a smol is ready to think bigger, and can't. Gloom, the first grump captain, sits on a piece of the ark's lamp. until that light comes home, no smol here can become a thinker."},
+5:{boss:"murk",meet:"🌘 the brightest smols are reaching for more than the island's light can give. Murk holds the next piece of the lamp. win it back, and they can rise."}
+};
+FH.FELL={
+gloom:"🌑 Gloom is beaten, and the piece of the lamp it stole comes home. with that light back, your smols can grow into thinkers.",
+murk:"🌘 Murk is beaten. the second piece of the lamp is home, and the brightest smols can rise further than ever."
+};
+function paced(game){var p=game&&game.quests&&game.quests.pace;return!!(p&&p.on);}
+function capSay(game,key,text){
+var f=fh(game),said=f.capSaid||(f.capSaid={});
+if(said[key]||!text)return false;
+said[key]=1;
+if(SB.Game.note&&!game.headless)SB.Game.note(game,text);
+return true;
+}
+FH.capLine=function(game,tier){var d=FH.CAP[tier];return d&&paced(game)?capSay(game,"meet"+tier,d.meet):false;};
+FH.fellLine=function(game,bossId){return paced(game)&&FH.FELL[bossId]?capSay(game,"fell-"+bossId,FH.FELL[bossId]):false;};
+SB.bus.on("tierCapped",function(d){var g=SB.Game.current;if(g&&d)FH.capLine(g,d.tier);});
+SB.bus.on("bossBeaten",function(d){var g=SB.Game.current;if(g&&d&&d.boss)FH.fellLine(g,d.boss.id);});
 FH.wishOf=function(game,c){var f=game.fh;if(!f)return null;for(var i=0;i<f.wishes.length;i++)if(f.wishes[i].id===c.id)return f.wishes[i];return null;};
 })();
