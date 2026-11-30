@@ -952,6 +952,7 @@
   C.BITE_HOLD = 3; C.BITE_KNOCK = 3.6; C.BITE_REEL = 1.2; // K-0051: bigger, and the grump visibly reels // after a bite: how long it stands there, how far you're thrown (K-0048: "a beat of knockback so the player can still run")
   C.NEST_GLOW = 12; // Lantern stage 3: grumps won't come within this of the nest
   C.LOCK_BITE = 1.05; // how close a captain's committed pounce must land to bite (it lands 0.8 short of where you stood)
+  C.NIGHT_CLOSE = 8; C.NIGHT_GAIN = 1.35; // 4.56: the first night's grump closes to about 8 paces at 1.35x your run, then keeps pace
   C.LUNGE_AT = 2.4; C.LUNGE_WIND = 1.5; C.LUNGE_REACH = 2.6; C.LUNGE_DMG = 0.25; // a scout grump's pounce (K-0041: "25 damage per lunge with a 1.5s windup tell")
   var swim = function (c) { return (c.look && (c.look.fins || c.tier >= 6)) || c.wade > 0; }; // 4.37: c.wade: a starving smol cut off by water wades for it
 
@@ -2102,7 +2103,11 @@
           }
           positionHeld(c, game); finishTick(c, game, gy); return;
         }
-        walkToward(c, prey.x, prey.z, dt, sc.speedK ? C.runSpeed(prey) * sc.speedK : Math.max(1.7, speedOf(prey, null) * 1.2), game, 0.9);
+        // 4.56: the first night's grump (sc.night) starts 17+ paces off and ran at 0.9 of your speed, so a player running for
+        // the fire never saw it close in (QA rounds 1 and 3). Past C.NIGHT_CLOSE paces it gains on you; inside, it keeps pace
+        var nk = sc.speedK;
+        if (sc.night && nk && SB.dist(c.x, c.z, prey.x, prey.z) > C.NIGHT_CLOSE) nk = C.NIGHT_GAIN;
+        walkToward(c, prey.x, prey.z, dt, nk ? C.runSpeed(prey) * nk : Math.max(1.7, speedOf(prey, null) * 1.2), game, 0.9);
         sc.growlT = (sc.growlT || 0) - dt;
         if (sc.growlT <= 0) { sc.growlT = 3 + Math.random() * 2; emote(c, "angry", 1); SB.bus.emit("scoutGrowl", { c: prey, g: c }); }
         if (SB.dist(c.x, c.z, prey.x, prey.z) < C.LUNGE_AT && !sc.hitT) { sc.wind = C.LUNGE_WIND; emote(c, "angry", 1.6); SB.bus.emit("scoutWindup", { c: prey, g: c }); }
