@@ -964,6 +964,9 @@
   function stageShare(box) {
     var bar = document.querySelector(".player-bar");
     if (!bar) return;
+    // a restart ends the last run and starts the next at once; that run's cc:end lands after the new cc:start (cc-sdk
+    // waits for the flush), so check a run is not already going before lighting the button (catalog review, Thin Ice)
+    if (window.cc && cc._active && cc._active()) return;
     var b = bar.querySelector(".cc-stage-share");
     if (!b) {
       b = el('<button type="button" class="tool cc-stage-share" aria-label="share this run"><span aria-hidden="true">📤</span> <span class="tool-text">share run</span></button>');
