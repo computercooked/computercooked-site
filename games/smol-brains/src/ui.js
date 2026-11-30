@@ -2211,7 +2211,7 @@
     var dr = smols.filter(function (c) { return (c.drownT || 0) > 0; })[0];
     if (dr) out.push({ key: "drown" + dr.id, icon: "🌊", t: dr.name + " is drowning!", s: "pick ✋ grab and drag " + dr.name + " back onto land.", go: function () { fly(dr, 6); setTool("grab", true); } });
     var pod = (g.sites || []).filter(function (x) { return x.kind === "pod" && !x.done && !x.gone; })[0], act = g.dir && g.dir.active;
-    if (pod && !(act && act.id === "pod")) out.push({ key: "pod" + pod.id, icon: "🛸", t: "a pod is down, with survivors inside", s: "send a rescue party before they give up and wander off. it's the flashing 🛸 on your map.", btn: "send rescue", go: function () { if (!(g.dir && g.dir.active)) { pod.asked = false; pod.againT = 0; SB.Director.fire(g, "pod"); } else UI.podMap(pod); } });
+    if (pod && !(act && act.id === "pod") && (!SB.Director.canRescue || SB.Director.canRescue(g, pod)) && (!pod.asked || g.time > (pod.againT || 0))) out.push({ /* 4.56 (QA round 7): no "send rescue" loop when nobody can go */ key: "pod" + pod.id, icon: "🛸", t: "a pod is down, with survivors inside", s: "send a rescue party before they give up and wander off. it's the flashing 🛸 on your map.", btn: "send rescue", go: function () { if (!(g.dir && g.dir.active)) SB.Director.fire(g, "pod"); else UI.podMap(pod); } });
     var fu = (g.funerals || []).filter(function (f) { return f.phase === "gather" || f.phase === "rite" || f.phase === "mourn"; })[0];
     if (fu) { var fn = fu.names || "a friend"; out.push({ key: "fun" + fu.id, icon: "🕯", t: "a funeral for " + fn, s: { river: "the tribe is carrying them to the water " + fu.where + ".", pyre: "the tribe is gathering " + fu.where + " for a pyre.", burial: "the tribe is digging a grave " + fu.where + ".", cairn: "the tribe is piling stones " + fu.where + "." }[fu.rite] + " come and watch, or tickle a mourner to comfort them.", btn: "go there", go: function () { R.flyTo(fu.x, fu.z, 8, 1.0); } }); }
     var str = SB.Strangers && SB.Strangers.pending(g);
@@ -2240,7 +2240,7 @@
     var site = (g.sites || []).filter(function (x) { return !x.gone && !x.found && SB.World.isSeen(g.world, x.x, x.z); })[0];
     if (site) out.push({ key: "site" + site.id, icon: "❓", t: "something's out in the fog", s: "that ? marker is a place nobody's visited. smols explore on their own; ✋ carry one over there to look sooner.", go: function () { fly(site, 9); setTool("grab", true); } });
     var maxT = smols.reduce(function (m, c) { return Math.max(m, c.tier); }, 0);
-    if ((g.sparks || 0) >= 20 && !(g.stats.blessed) && maxT < 6) out.push({ key: "bless", icon: "🧬", t: "you've saved up " + Math.floor(g.sparks) + " sparks", s: "spend them: ✨ magic → 🧬 bless makes the next 3 eggs lean toward what you pick. it's the fastest way to evolve.", go: function () { setTool("magic", true); } });
+    if ((g.sparks || 0) >= 20 && !(g.stats.blessed) && maxT < 6 && (g.stats.blessTipT == null || g.time - g.stats.blessTipT > SB.DAY_LENGTH || guideKey === "bless")) out.push({ /* 4.56 (QA round 7: the card came 4 times): once a game day, kept across reloads */ key: "bless", icon: "🧬", t: "you've saved up " + Math.floor(g.sparks) + " sparks", s: "spend them: ✨ magic → 🧬 bless makes the next 3 eggs lean toward what you pick. it's the fastest way to evolve.", go: function () { setTool("magic", true); } });
     if (SB.Orders && SB.Orders.unlocked(g) && !SB.Orders.ensure(g).placed) out.push({ key: "orders1", icon: "🚩", t: "your smols can follow orders now", s: maxT >= 2 ? "pick 🚩 orders and put down a 📐 blueprint, a 🪓 work mark or a 🚩 rally flag. they follow if they trust you." : "pick 🚩 orders and put down a 🚩 rally flag: \"go there\". or a 🏠 home zone they drift back to. they follow if they trust you.", btn: "try it", go: function () { setTool("orders", true); } });
     if (maxT >= 2 && (g.stats.wordsTaught || 0) < 6) out.push({ key: "words", icon: "💬", t: "teach more words", s: "every word the whole tribe knows makes everyone learn faster. 💬 talk, pick a word, show it.", go: function () { setTool("talk", true); } });
     if (g.speed === 1 && g.playTime > 600 && !g._spedUp) out.push({ key: "speed", icon: "⏩", t: "waiting for something?", s: "tap ▶ 1× (top right) to speed time up. evolution takes generations.", go: function () { g._spedUp = true; cycleSpeed(1); } });
@@ -2256,6 +2256,7 @@
     if (!tip) { if (el.guide) { el.guide.remove(); el.guide = null; guideKey = ""; } return; }
     if (tip.key === guideKey && el.guide) return;
     guideKey = tip.key;
+    if (tip.key === "bless" && SB.Game.current && SB.Game.current.stats) SB.Game.current.stats.blessTipT = SB.Game.current.time;
     if (el.guide) el.guide.remove();
     el.guide = h("div", { class: "guide glass" }, [
       h("div", { class: "gi" }, tip.icon),
