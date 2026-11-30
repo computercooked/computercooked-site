@@ -68,7 +68,7 @@
   // which parts are rigid together (no faces between them): the body and head never move apart
   // how boxy each shape is (2 = a ball, higher = a block with rounded corners): blocky reads as voxels, and
   // flat sides light evenly instead of in terraces
-  VX.SHAPE = { torso: 4, head: 5, blob: 3.6 };
+  VX.SHAPE = { torso: 3.2, head: 3.4, blob: 2.8 }; // art-1130: rounder (was 4, 5, 3.6: "cubes with slab ears" up close); the voxel look keeps its blocks
   function rigid(a, b) { return a === b || (a <= P_HEAD && b <= P_HEAD); }
 
   VX.build = function (c) {
@@ -159,7 +159,7 @@
       box(-1, hTop, z0, 1, 6, 2, earC, P_EAR); box(0, hTop + 1, z0, 1, 4, 2, function (x, y, z) { return (s > 0 ? z === z0 : z === z0 + 1) ? PINK : earC; }, P_EAR);
     });
     else if (lk.ears === 3) [-1, 1].forEach(function (s) { blob(-0.5, hTop + 1, s * (ex + 0.5), 0.6, 1.8, 1.8, 2, earC, P_EAR); }); // round
-    else if (lk.ears === 4) [-1, 1].forEach(function (s) { box(-1, Math.round(headCY) - 3, s > 0 ? Math.ceil(hz) : -Math.ceil(hz) - 1, 2, 4, 1, earC, P_EAR); }); // floppy
+    else if (lk.ears === 4) [-1, 1].forEach(function (s) { blob(-0.5, Math.round(headCY) - 1.2, s * (Math.ceil(hz) + 0.3), 1.3, 2.4, 0.8, 2, earC, P_EAR); }); // floppy (art-1130: a soft rounded flap, not a slab)
     piv(P_EAR, 0, hTop + 0.5, 0);
     if (lk.antenna || grump) { box(1, hTop + 1, 0, 1, 4, 1, dark, P_EAR); box(1, hTop + 5, 0, 2, 2, 2, grump ? [210, 80, 255] : LIME, P_EAR, true); }
     if (lk.horns) [-1, 1].forEach(function (s) { var z0 = s > 0 ? ex : -ex - 2; box(0, hTop, z0, 2, 2, 2, CREAM, P_HEAD); box(s > 0 ? 1 : 0, hTop + 2, s > 0 ? z0 + 1 : z0, 1, 1, 1, CREAM, P_HEAD); });

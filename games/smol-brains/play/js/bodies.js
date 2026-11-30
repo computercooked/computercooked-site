@@ -336,9 +336,16 @@ else if(!q[11]||SB.Render.env.night>0.3)part(q[0],q[1],q[2],q[3],q[4],q[5],0,q[6
 if((s.kind==="campfire"||s.kind==="kiln")&&s.data.lit){
 var f=0.55+s.data.fuel*0.6,fl=1+Math.sin(t*13+s.id)*0.12+Math.sin(t*7.3)*0.08;
 setBase(s.x,gy+(s.kind==="kiln"?0.15:0.05),s.z,t*2,1);
-if(s.kind==="campfire"){part("s:flame",0,0,0,0,0,0,f,f*fl,f,null,[0,0.15,0]);part("s:flame",0.12,0,-0.08,1.3,0,0.15,f*0.6,f*0.8*(2-fl),f*0.6,null,[0,0.15,0]);}
+if(s.kind==="campfire"&&cam.pov){
+part("p:ball",0,0.02,0,0,0,0,0.36*f,0.07,0.36*f,[1,0.32+0.08*Math.sin(t*5+s.id),0.08],[0,0.9,0]);
+for(var ft=0;ft<5;ft++){
+var fa=ft*1.257+s.id,fr=ft?0.13*f:0,fk=0.75+0.25*Math.sin(t*(9+ft*2.3)+ft*1.7)+0.12*Math.sin(t*17.1+ft);
+part("s:flame",Math.cos(fa)*fr,0,Math.sin(fa)*fr,fa+t*0.5,Math.sin(t*3.1+ft)*0.12,Math.sin(t*2.3+ft*2)*0.14,f*(ft?0.42:0.6),f*(ft?0.75:1.05)*fk,f*(ft?0.42:0.6),null,[0,0.15,0]);
+}
+}else if(s.kind==="campfire"){part("s:flame",0,0,0,0,0,0,f,f*fl,f,null,[0,0.15,0]);part("s:flame",0.12,0,-0.08,1.3,0,0.15,f*0.6,f*0.8*(2-fl),f*0.6,null,[0,0.15,0]);}
 else part("s:flame",0,0.05,0.72,0,0,0,0.5,0.45*fl,0.4,null,[0,0.15,0]);
-R.light(s.x,gy+0.9,s.z,s.kind==="kiln"?4:5+s.data.fuel*2.5,0.6,0.33,0.13);
+if(cam.pov&&s.kind==="campfire")R.light(s.x,gy+0.7,s.z,(6+s.data.fuel*2.5)*(0.94+0.06*fl),0.85,0.42,0.15);
+else R.light(s.x,gy+0.9,s.z,s.kind==="kiln"?4:5+s.data.fuel*2.5,0.6,0.33,0.13);
 }
 if(s.kind==="hut")hutLife(game,s,gy);
 if(s.kind==="windmill"){setBase(s.x,gy,s.z,s.rot||0,1);part("s:blades",0,2.6,0.75,0,0,t*(0.8+w.weather.wind*2),1,1,1,null,EXT);}
@@ -384,7 +391,7 @@ part("p:ring",0,0,0,0,0,0,0.35,0.2,0.35,h.tool==="tap"?[1,0.4,0.4]:h.tool==="tic
 }
 var P=SB.Possess,pc=P&&P.active&&P.c;
 if(pc&&pc.alive){
-if(R.env&&R.env.night>0.25)R.light(pc.x,GY(game.world,pc.x,pc.z)+1.4,pc.z,6.5,0.78,0.72,0.6);
+if(R.env&&R.env.night>0.25)R.light(pc.x,GY(game.world,pc.x,pc.z)+1.4,pc.z,4.5,0.36,0.33,0.3);
 var goal=P.safeGoal&&P.safeGoal();
 if(goal){
 var gy=GY(game.world,goal.x,goal.z),pu=0.85+0.15*Math.sin(t*4),bt=goal.fire?[1,0.35,0.08]:[1,0.62,0.05];
