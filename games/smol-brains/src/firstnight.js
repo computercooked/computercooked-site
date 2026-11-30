@@ -102,6 +102,7 @@
     if (!s || s.done || game.offline) return;
     migrate(game, s);
     s.t += dt;
+    if (s.lit) { var fire = byId(game, s.lit); if (fire && fire.data) { fire.data.lit = true; if (!(fire.data.fuel >= 0.5)) fire.data.fuel = 0.5; } } // 4.56 (QA t966): the first night's fire stays lit until dawn
     FN.frame(game);
     var pip = FN.pip(game), w = game.world, P = SB.Possess, me = inBody(game);
     if (!pip || !pip.alive) { finish(game); return; } // (never in the script; a sandbox might do it)

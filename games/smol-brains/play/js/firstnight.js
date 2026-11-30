@@ -77,6 +77,7 @@ var s=n(game);
 if(!s||s.done||game.offline)return;
 migrate(game,s);
 s.t+=dt;
+if(s.lit){var fire=byId(game,s.lit);if(fire&&fire.data){fire.data.lit=true;if(!(fire.data.fuel>=0.5))fire.data.fuel=0.5;}}
 FN.frame(game);
 var pip=FN.pip(game),w=game.world,P=SB.Possess,me=inBody(game);
 if(!pip||!pip.alive){finish(game);return;}
