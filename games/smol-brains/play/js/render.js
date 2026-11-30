@@ -202,12 +202,17 @@ var FS_OBJ=[
 PREC,
 LIGHT_GLSL,
 "uniform vec4 uView; uniform vec3 uEyeO; uniform float uTime; uniform vec4 uHull; uniform vec3 uInkO; uniform vec4 uGhost;",
+"uniform vec4 uSee;",
 "varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vEm; varying float vFog; varying vec3 vIdHi;",
 HD_GLSL,
 "#ifdef HD",
 "varying float vMat; varying vec3 vLP; varying vec3 vLN;",
 "#endif",
+"float sbB2(vec2 p) { return mod(2.0 * p.x + 3.0 * p.y, 4.0); }",
+"float sbBayer(vec2 f) { vec2 p = mod(floor(f), 4.0); return (4.0 * sbB2(mod(p, 2.0)) + sbB2(floor(p / 2.0)) + 0.5) / 16.0; }",
 "void main() {",
+"  if (uView.w > 0.5) { float dn = distance(vW, uEyeO); if (dn < 1.3 && smoothstep(0.3, 1.3, dn) <= sbBayer(gl_FragCoord.xy)) discard; }",
+"  else if (uSee.w > 0.0 && vW.y > uSee.y + 0.8) { vec3 q = vW - uSee.xyz; float tq = dot(q, uView.xyz); if (tq > 0.4 && length(q - uView.xyz * tq) < uSee.w && sbBayer(gl_FragCoord.xy) < 0.6) discard; }",
 "  if (uHull.x > 0.5) { if (vIdHi.y < 0.5) discard; gl_FragColor = vec4(mix(uInkO, uFogCol, vFog), 1.0); return; }",
 "  vec3 n = normalize(vN);",
 "  vec3 V = uView.w > 0.5 ? normalize(uEyeO - vW) : uView.xyz;",
@@ -1074,7 +1079,7 @@ var povTo=cam&&cam.pov?1:0;
 if(povTo===1)povAdj=1;
 povAdj=snap||!(dt>0)?povTo:povAdj+(povTo-povAdj)*(1-Math.exp(-dt/1.5));
 if(povAdj>0.002){
-var dk=(Math.max(env.night,oc*0.6)*1.3+0.3)*povAdj,add=SB.mixC([0.12,0.115,0.09],[0.1,0.11,0.17],SB.clamp01(env.night*1.4));
+var dk=(Math.max(env.night,oc*0.6)*1.3+0.3)*povAdj,add=SB.mixC([0.12,0.115,0.09],[0.05,0.065,0.12],SB.clamp01(env.night*1.4));
 env.sky=env.sky.map(function(v,i){return v+dk*add[i];});
 env.gnd=env.gnd.map(function(v,i){return v+dk*add[i]*0.5;});
 }
@@ -1485,7 +1490,9 @@ function setViewUniforms(p){
 if(!p.u.uView)return;
 if(cam.pov)gl.uniform4f(p.u.uView,0,0,0,1);else gl.uniform4f(p.u.uView,-cam.fwd[0],-cam.fwd[1],-cam.fwd[2],0);
 if(p.u.uEyeO)gl.uniform3f(p.u.uEyeO,cam.eye[0],cam.eye[1],cam.eye[2]);
+if(p.u.uSee){var f=null;if(!cam.pov){f=R.focus;if(!f&&typeof cam.follow==="function")try{f=cam.follow();}catch(e){f=null;}}if(f&&T)gl.uniform4f(p.u.uSee,f.x,GH(f.x,f.z)+(f.h||0.4),f.z,f.r||1.3);else gl.uniform4f(p.u.uSee,0,0,0,0);}
 }
+R.focus=null;
 function drawWater(vis){
 var p=progs.water;
 GL.resetAttribs(ctx);

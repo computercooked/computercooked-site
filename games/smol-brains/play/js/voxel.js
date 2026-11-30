@@ -43,7 +43,7 @@ for(x=x0;x<=x1;x++)if(PU[x-x0]+vw<=1)put(x,y,z,fn?colour(x,y,z,(x+0.5-cx)/rx,(y+
 }
 function box(x0,y0,z0,w,h,d,c,prt,em){for(var y=y0;y<y0+h;y++)for(var z=z0;z<z0+d;z++)for(var x=x0;x<x0+w;x++)put(x,y,z,typeof c==="function"?c(x,y,z):c,prt,em);}
 function topOf(prt,x,z){for(var y=GY-OY-3;y>=0;y--)if(get(x,y,z)&&part[idx(x,y,z)]===prt)return y;return-1;}
-VX.SHAPE={torso:4,head:5,blob:3.6};
+VX.SHAPE={torso:3.2,head:3.4,blob:2.8};
 function rigid(a,b){return a===b||(a<=P_HEAD&&b<=P_HEAD);}
 VX.build=function(c){
 var PX=SB.Pixel,S=PX.spec(c),lk=S.lk,grump=S.grump,tier=S.tier,up=S.upright;
@@ -126,7 +126,7 @@ var z0=s>0?Math.max(1,ex-1):-Math.max(1,ex-1)-2;
 box(-1,hTop,z0,1,6,2,earC,P_EAR);box(0,hTop+1,z0,1,4,2,function(x,y,z){return(s>0?z===z0:z===z0+1)?PINK:earC;},P_EAR);
 });
 else if(lk.ears===3)[-1,1].forEach(function(s){blob(-0.5,hTop+1,s*(ex+0.5),0.6,1.8,1.8,2,earC,P_EAR);});
-else if(lk.ears===4)[-1,1].forEach(function(s){box(-1,Math.round(headCY)-3,s>0?Math.ceil(hz):-Math.ceil(hz)-1,2,4,1,earC,P_EAR);});
+else if(lk.ears===4)[-1,1].forEach(function(s){blob(-0.5,Math.round(headCY)-1.2,s*(Math.ceil(hz)+0.3),1.3,2.4,0.8,2,earC,P_EAR);});
 piv(P_EAR,0,hTop+0.5,0);
 if(lk.antenna||grump){box(1,hTop+1,0,1,4,1,dark,P_EAR);box(1,hTop+5,0,2,2,2,grump?[210,80,255]:LIME,P_EAR,true);}
 if(lk.horns)[-1,1].forEach(function(s){var z0=s>0?ex:-ex-2;box(0,hTop,z0,2,2,2,CREAM,P_HEAD);box(s>0?1:0,hTop+2,s>0?z0+1:z0,1,1,1,CREAM,P_HEAD);});
