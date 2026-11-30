@@ -32,7 +32,7 @@ console.log("1. a fresh save gets the film, a repeat can skip it");
 console.log("2. control within 90 s");
 {
   const L = load(false);
-  const m = ui.match(/R\.cinematic\(\{ dur: SB\.Game\.quickStart \? ([\d.]+) : ([\d.]+)/);
+  const m = ui.match(/R\.cinematic\(\{ dur: [^?]*\? ([\d.]+) : ([\d.]+)/);
   const drop = m ? Math.max(+m[1], +m[2]) : 99;
   const ark = +(fs.readFileSync(path.join(__dirname, "..", "play", "js", "intro.js"), "utf8").match(/var DUR = ([\d.]+);/) || [0, 99])[1];
   check("the ark film + the Lantern film + the camera drop <= 90 s", ark + L.DUR + drop <= 90, ark + " + " + L.DUR + " + " + drop + " s");
