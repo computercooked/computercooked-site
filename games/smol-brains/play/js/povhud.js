@@ -84,7 +84,7 @@ var CSS=[
 "#pov .compass{position:absolute;left:50%;top:12px;width:min(420px,60vw);height:30px;transform:translateX(-50%);overflow:hidden}",
 "#pov .compass .ticks{position:absolute;left:0;right:0;bottom:3px;height:6px;background:repeating-linear-gradient(90deg,rgba(245,243,237,.45) 0 2px,transparent 2px 15px)}",
 "#pov .compass span{position:absolute;top:4px;transform:translateX(-50%);font:700 12px var(--mono,monospace);opacity:.75}",
-"#pov .compass span.c{color:var(--lime);opacity:1;font-size:15px;top:2px}#pov .compass span.q{opacity:1;top:1px}",
+"#pov .compass span{font-family:system-ui,-apple-system,\"Segoe UI\",Arial,sans-serif;font-weight:800;letter-spacing:.5px}"+"#pov .compass span.c{color:var(--lime);opacity:1;font-size:15px;top:2px}#pov .compass span.q{opacity:1;top:1px}",
 "#pov .compass .mark{position:absolute;left:50%;top:-1px;width:0;height:0;margin-left:-6px;border:6px solid transparent;border-top-color:var(--lime)}",
 "#pov .clock{position:absolute;left:50%;top:48px;transform:translateX(-50%);padding:3px 10px;font:700 12px var(--mono,monospace);white-space:nowrap}",
 "#pov .who{position:absolute;left:14px;top:14px;padding:8px 12px 8px 10px;display:flex;gap:10px;align-items:center;max-width:40vw}",
