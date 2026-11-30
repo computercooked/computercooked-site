@@ -220,7 +220,8 @@
     if (SB.FX) SB.FX.burst("sparkle", st.x, W().groundY(w, st.x, st.z) + 0.8, st.z, 30);
     if (quiet) return; // the founders lit it: Pip was caught
     if (SB.Audio && SB.Audio.play && !game.headless) SB.Audio.play("achievement", { vol: 0.8 });
-    if (s.s === "chase" && SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("🔥 light!", "grumps hate light: lead it here", true); // (by day the list's own banner says it)
+    if (s.s === "chase" && SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("🔥 light!", "grumps hate light: lead it here", true);
+    else if (SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("🔥 you lit the fire!", "grumps hate a warm light. stay close: the sun is going down", true); // 4.56 (QA: "the fire lit itself on arrival")
     SB.bus.emit("firstNightFire", { st: st });
   }
   function dawn(game) {
@@ -353,7 +354,7 @@
     var film = !!(SB.Lantern && SB.Lantern.running) || !!(SB.Intro && SB.Intro.covering);
     var h = !me && !film ? HINTS[step] : null;
     ui.hint.textContent = h || ""; ui.hint.classList.toggle("on", !!h);
-    ui.timer.classList.toggle("on", !me && (step === "sticks" || step === "dusk"));
+    ui.timer.classList.toggle("on", !me && (step === "sticks" || step === "dusk") && !(n(game) && n(game).lit)); // 4.56 (QA: the countdown "jumped from 1:36 to 0:29" when the fire was lit early): after the fire, no countdown
     ui.lend.classList.toggle("on", !me && !film && !!HINTS[step]);
   }
   FN.ui = function () { return ui; };
@@ -371,5 +372,19 @@
     }
   };
   // seconds until dark
+  // 4.56 (QA round 3: "the quest line differs between views"): the first day's one goal, as the first-person list
+  // words it (possess.js OPEN_QUEST), so the sky view's top-left line can show the same thing
+  var GOAL_OF = { wake: "eat", pod: "pod", sticks: "sticks", dusk: "fire", lurk: "night", chase: "night", won: "night", dawn: "night" };
+  FN.goal = function (game) {
+    var s = n(game); if (!s || s.done) return null;
+    var id = GOAL_OF[s.s] || "eat";
+    if (id === "sticks" && s.sticks >= FN.STICKS) id = "fire";
+    if (id === "fire" && s.lit) id = "night";
+    var Q = SB.Possess && SB.Possess.OPEN_QUEST, row = null;
+    if (Q) for (var i = 0; i < Q.length; i++) if (Q[i].id === id) row = Q[i];
+    var text = row ? row.text : id;
+    if (id === "sticks") text = "gather " + FN.STICKS + " sticks (" + Math.min(s.sticks, FN.STICKS) + "/" + FN.STICKS + ")";
+    return { id: id, text: text, tip: row ? row.tip : "" };
+  };
   FN.left = function (game) { var s = n(game); return !s || s.done ? 0 : s.s === "sticks" ? FN.STICK_TIME - s.t + FN.SUNSET : s.s === "dusk" ? FN.SUNSET - s.t : 0; };
 })();

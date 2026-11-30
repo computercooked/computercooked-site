@@ -194,6 +194,7 @@ if(SB.FX)SB.FX.burst("sparkle",st.x,W().groundY(w,st.x,st.z)+0.8,st.z,30);
 if(quiet)return;
 if(SB.Audio&&SB.Audio.play&&!game.headless)SB.Audio.play("achievement",{vol:0.8});
 if(s.s==="chase"&&SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🔥 light!","grumps hate light: lead it here",true);
+else if(SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🔥 you lit the fire!","grumps hate a warm light. stay close: the sun is going down",true);
 SB.bus.emit("firstNightFire",{st:st});
 }
 function dawn(game){
@@ -318,7 +319,7 @@ var s=n(game),step=s&&!s.done?s.s:"done",me=inBody(game);
 var film=!!(SB.Lantern&&SB.Lantern.running)||!!(SB.Intro&&SB.Intro.covering);
 var h=!me&&!film?HINTS[step]:null;
 ui.hint.textContent=h||"";ui.hint.classList.toggle("on",!!h);
-ui.timer.classList.toggle("on",!me&&(step==="sticks"||step==="dusk"));
+ui.timer.classList.toggle("on",!me&&(step==="sticks"||step==="dusk")&&!(n(game)&&n(game).lit));
 ui.lend.classList.toggle("on",!me&&!film&&!!HINTS[step]);
 }
 FN.ui=function(){return ui;};
@@ -333,6 +334,18 @@ if(s.s==="sticks"||s.s==="dusk"){
 var left=Math.max(0,Math.ceil(FN.left(game)/Math.max(0.1,(game.speed||1)*(SB.Game.pace?SB.Game.pace(game):1)))),mm=Math.floor(left/60),ss=left%60,txt="🌙 night falls in "+mm+":"+(ss<10?"0":"")+ss;
 if(ui.timer.textContent!==txt)ui.timer.textContent=txt;
 }
+};
+var GOAL_OF={wake:"eat",pod:"pod",sticks:"sticks",dusk:"fire",lurk:"night",chase:"night",won:"night",dawn:"night"};
+FN.goal=function(game){
+var s=n(game);if(!s||s.done)return null;
+var id=GOAL_OF[s.s]||"eat";
+if(id==="sticks"&&s.sticks>=FN.STICKS)id="fire";
+if(id==="fire"&&s.lit)id="night";
+var Q=SB.Possess&&SB.Possess.OPEN_QUEST,row=null;
+if(Q)for(var i=0;i<Q.length;i++)if(Q[i].id===id)row=Q[i];
+var text=row?row.text:id;
+if(id==="sticks")text="gather "+FN.STICKS+" sticks ("+Math.min(s.sticks,FN.STICKS)+"/"+FN.STICKS+")";
+return{id:id,text:text,tip:row?row.tip:""};
 };
 FN.left=function(game){var s=n(game);return!s||s.done?0:s.s==="sticks"?FN.STICK_TIME-s.t+FN.SUNSET:s.s==="dusk"?FN.SUNSET-s.t:0;};
 })();
