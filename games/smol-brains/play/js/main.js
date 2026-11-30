@@ -275,7 +275,7 @@ Game.addSparks(game,10*c.tier,c);
 if(window.cc&&cc.event)try{cc.event("tier",{tier:c.tier,gen:c.gen});}catch(e){}
 }
 SB.Species.onHatch(game,c);
-Game.unlock(game,"hatch");
+if(!d.starter)Game.unlock(game,"hatch");
 if(c.gen>=2)Game.unlock(game,"gen2");
 if(c.gen>=5)Game.unlock(game,"gen5");
 if(c.gen>=10)Game.unlock(game,"gen10");
