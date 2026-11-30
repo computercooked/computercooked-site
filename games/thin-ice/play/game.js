@@ -463,8 +463,10 @@
       play(lvl >= 2 ? "crack" : "creak");
       shake = 0.4 + lvl * 0.2;
       toast(["", "the ice creaks under the bucket.", "the ice groans. cracks are spreading.", "cracks race outward. haul it now?"][lvl], lvl >= 2 ? "bad" : "warm");
-      if (lvl === 1 && !S.tut.ice && (!TEST || T_RESET)) coach("ice");
+      if (lvl === 1 && !S.tut.ice && (!TEST || T_RESET)) N.iceDue = true;
     }
+    // 1.7: the ice card waits for a calm moment (no fight on, no catch card up) instead of freezing a fight
+    if (N.iceDue && !N.fight && $("catch").hidden) { N.iceDue = false; coach("ice"); }
     if (N.c >= 1) dunk();
   }
   const warnLvl = (c) => (c >= 0.85 ? 3 : c >= 0.6 ? 2 : c >= 0.35 ? 1 : 0);

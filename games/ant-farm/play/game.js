@@ -1530,8 +1530,9 @@
   let paneKey = "";
   function renderPaneSoft() {
     // re-render only when affordability changes (keeps buttons clickable)
-    const key = tab + "|" + UPS.map((u) => (G.food >= upCost(u) ? 1 : 0) + (G.up[u.id] || 0)).join("") + "|" + ants.length + "|" + Object.keys(G.curios).length;
+    const key = tab + "|" + UPS.map((u) => (G.food >= upCost(u) ? 1 : 0) + (G.up[u.id] || 0)).join("") + "|" + (tab === "up" ? "" : ants.length) + "|" + Object.keys(G.curios).length; // 1.6: the upgrades tab doesn't redraw (and swap its buttons) every time an ant hatches
     if (key !== paneKey) { paneKey = key; renderPane(); }
+    else if (tab === "up") { const b = pane.querySelector(".muted b"); if (b) b.textContent = fmt(G.food); } // the food count stays live without a redraw
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) goneOut(); else last = performance.now(); });
   addEventListener("pagehide", goneOut);
