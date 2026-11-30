@@ -258,7 +258,34 @@
     + "#pov:not(.phone) .vrow b{font-size:14px;min-width:2.6em;margin:0 4px;padding:1px 3px}#pov:not(.phone) .slot{width:38px;height:38px}#pov:not(.phone) .slot .ic{width:26px!important;height:26px!important}#pov:not(.phone) .hot{gap:3px;padding:2px}"
     + "#pov:not(.phone) .toast{max-width:min(420px,calc(100vw - 340px))}#pov:not(.phone) .testnums{bottom:8px;max-width:140px;font-size:9px;white-space:pre-wrap}}",
     "@media (min-width:701px) and (max-width:900px){#pov:not(.phone) .compass{width:min(420px,calc(100vw - 340px))}}", // and the compass stops short of "leave body"
-    "@media (max-height:560px){#pov:not(.phone) .lockhint{left:8px;top:88px;bottom:auto;transform:none;white-space:normal;max-width:150px;font-size:12px;padding:6px 9px;text-align:left}}"
+    "@media (max-height:560px){#pov:not(.phone) .lockhint{left:8px;top:88px;bottom:auto;transform:none;white-space:normal;max-width:150px;font-size:12px;padding:6px 9px;text-align:left}}",
+    // 4.56 the cozy skin (Ashton, Nov 30: "a stardew valley vibe"; palette from the art lane): parchment panels in a
+    // wood frame, dark ink, leaf-green keys, honey for good things, the brand lime kept only for the one next-thing marker.
+    // Written with "body" in front so it wins over the 4.35 skin in style.css too; the layout is unchanged.
+    "body #pov{--pp:rgba(243,230,200,.92);--pp2:#e6d3a8;--wood:#8a5a34;--wood2:#5c3a22;--tx:#3b2a1e;--tx2:#7a6248;--leaf:#6fae3c;--honey:#f2b544;--bad:#d9534a;--px:var(--wood2);--rim:var(--wood)}",
+    "body #pov .panel,body #pov .leave,body #pov .bag .win.panel{background:var(--pp);color:var(--tx);box-shadow:0 0 0 2px var(--wood2),inset 0 0 0 2px var(--wood),inset 0 -3px 0 2px var(--pp2),3px 3px 0 2px rgba(60,40,20,.28);text-shadow:none}",
+    "body #pov kbd{color:#fff;background:var(--leaf);box-shadow:0 0 0 2px var(--wood2),0 2px 0 2px var(--wood2)}body #pov kbd.g{background:var(--leaf)}body #pov kbd.m{background:var(--honey);color:var(--tx)}",
+    "body #pov .prompt .lk kbd{background:var(--tx2)}body #pov .needs h4,body #pov .quest h4,body #pov .bag h3{color:var(--wood)}body #pov .needs .ok{color:#3f7d1e}",
+    "body #pov .leave{color:var(--wood2)}body #pov .leave:hover{background:var(--honey);color:var(--tx)}",
+    "body #pov .quest h4 button{color:var(--tx2);opacity:1}body #pov .quest .st.now{color:var(--tx)}body #pov .quest .tip{background:rgba(111,174,60,.14);box-shadow:inset 3px 0 0 var(--leaf);color:var(--tx)}",
+    "body #pov .compass .ticks{background:repeating-linear-gradient(90deg,rgba(92,58,34,.45) 0 2px,transparent 2px 15px)}body #pov .compass span{color:var(--tx);opacity:.8}body #pov .compass span.c{color:var(--wood)}body #pov .compass .mark{border-top-color:var(--wood)}",
+    "body #pov .clock{color:var(--tx)}",
+    "body #pov .tname{color:#fff;text-shadow:0 0 0 #000,1px 1px 0 var(--wood2),-1px -1px 0 var(--wood2),1px -1px 0 var(--wood2),-1px 1px 0 var(--wood2),2px 3px 0 rgba(60,40,20,.5)}body #pov .tname small{color:#f3e6c8}",
+    // vitals: the numbers become a small chip; the three small rows fade out while they're full, so a calm day shows hearts and food only
+    "body #pov .vrow b{font:700 12px/1 var(--mono,monospace);color:var(--tx);background:var(--pp);box-shadow:0 0 0 2px var(--wood2);text-shadow:none;min-width:2.6em;padding:3px 4px;margin:0 6px}body #pov .vrow.low b{background:var(--bad);color:#fff}",
+    "body #pov .vrow i{filter:drop-shadow(1px 1px 0 rgba(60,40,20,.55))}body #pov .vrow.small{transition:opacity .6s}body #pov .vrow.small.full{opacity:0}",
+    "body #pov .vstat span{background:var(--pp)!important;color:var(--tx)!important;box-shadow:0 0 0 1px var(--wood2)}",
+    "body #pov .slot{background:rgba(243,230,200,.78);box-shadow:0 0 0 2px var(--wood2),inset 0 0 0 2px var(--pp2)}body #pov .slot.on{box-shadow:0 0 0 2px var(--wood2),inset 0 0 0 3px var(--honey),0 0 0 4px var(--wood2)}",
+    "body #pov .slot small{color:var(--tx2);opacity:1}body #pov .slot em{color:#fff;text-shadow:1px 1px 0 var(--wood2),-1px 0 0 var(--wood2)}body #pov .slot.pick{box-shadow:0 0 0 2px var(--wood2),inset 0 0 0 3px var(--leaf)}",
+    "body #pov .iname{color:#fff;text-shadow:1px 1px 0 var(--wood2),-1px -1px 0 var(--wood2),2px 2px 0 rgba(60,40,20,.5)}",
+    "body #pov .toast,body #pov .gain{color:var(--tx)}body #pov .qdone{color:var(--leaf)}",
+    // the 'look with the mouse' hint: smaller, lower, and it pulses once
+    "body #pov .lockhint{font:700 13px var(--mono,monospace);padding:5px 10px;bottom:168px;border:0;animation:povhint 1.6s ease-in-out 1}",
+    "body #pov .bag{background:rgba(40,28,18,.45)}body #pov .bag .tabs button,body #pov .bag .btn{background:var(--pp2);color:var(--tx);box-shadow:0 0 0 2px var(--wood2)}body #pov .bag .tabs button.on,body #pov .bag .btn.go{background:var(--leaf);color:#fff}",
+    "body #pov .rc{background:rgba(92,58,34,.07)}body #pov .rc .need .ok{color:#3f7d1e}body #pov .rc .need .no{color:var(--bad)}body #pov .detail{background:rgba(92,58,34,.08)}body #pov .bag h3 small,body #pov .help{color:var(--tx2)}",
+    "body #pov .pbtns button{background:var(--pp);color:var(--tx)}body #pov .pbtns button.act{background:var(--leaf);color:#fff}body #pov .pbtns button.on{color:var(--wood)}",
+    // night: the same frame on a dusk-plum panel, so the parchment doesn't glare in the dark
+    "body #pov.night{--pp:rgba(42,34,51,.88);--pp2:#3a2f46;--tx:#f3e6c8;--tx2:#cbb894}"
   ].join("\n");
 
   /* ---------------- building and removing ---------------- */
@@ -890,12 +917,14 @@
       ch[i].className = mode === 1 ? "h" : "";
     }
     r.el.classList.toggle("low", !!low);
+    r.el.classList.toggle("full", halves >= 20); // 4.56: small rows fade out while full
     if (ch[10]) ch[10].textContent = Math.round(SB.clamp(v, 0, 1) * 100) + "%";
     if (prev != null && halves > prev + 1) { r.el.classList.remove("pulse"); void r.el.offsetWidth; r.el.classList.add("pulse"); }
     if (prev != null && halves < prev && (name === "food" || name === "heart")) { r.el.classList.add("drop"); clearTimeout(r.dropT); r.dropT = setTimeout(function () { r.el.classList.remove("drop"); }, 260); } // you see it go down
   }
   function update(force) {
     var s = S(), c = s.c, game = s.game, w = game.world, ch = c.chem;
+    if (hud.root && hud.nightOn !== !!w.night) { hud.nightOn = !!w.night; hud.root.classList.toggle("night", hud.nightOn); } // 4.56: the cozy skin's dusk panels
     // vitals: hearts and drumsticks like every survival game, flames that turn to snowflakes in the cold, pep
     vrow("heart", ch.health, "heart", ch.health < 0.25);
     vrow("food", 1 - ch.hunger, "food", ch.hunger > 0.78);
