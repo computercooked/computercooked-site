@@ -139,6 +139,23 @@ async function waitBody(p, ms) { const t = Date.now(); while (Date.now() - t < m
     check("signed in on a new device: play now does not replace the account island", last && last.wid === "wACCOUNT", { accountNow: last && last.wname, puts: api.puts.slice(0, 3), dialogs });
     await ctx.close();
 
+    // 5b. new device: tapping the title's account-island button loads that island
+    if (nt.buttons.some(s => /account island/.test(s))) {
+      console.log("5b. new device: continue the account island from the title");
+      ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+      api = await mockApi(ctx, { account: { data: acct, t: Date.now() - 3600e3 } });
+      p = await ctx.newPage(); dialogs = []; p.on("dialog", d => { dialogs.push(d.message()); d.accept(); });
+      await p.goto(PLAY); await p.waitForTimeout(5000);
+      await p.getByText("account island").first().click();
+      await p.waitForEvent("load", { timeout: 20000 }).catch(() => {});
+      await p.waitForTimeout(8000);
+      const c5 = p.getByText("▶ continue").first(); if (await c5.count()) { await c5.click(); await p.waitForTimeout(8000); }
+      const s5 = await state(p), d5 = await p.evaluate(() => SB.Game.current ? Math.floor(SB.Game.current.time / SB.DAY_LENGTH) + 1 : 0);
+      await shot(p, "s2-account-island");
+      check("new device: the title button loads the account island, unchanged", s5.wid === "wACCOUNT" && d5 >= 10 && api.account.data.wid === "wACCOUNT", { wid: s5.wid, day: d5, dialogs, puts: api.puts.length });
+      await ctx.close();
+    }
+
     // 6. signed in, this device has an older copy, account newer -> asks
     console.log("6. signed in, account newer than this device");
     ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
