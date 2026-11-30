@@ -323,7 +323,7 @@ btn("🎒<br>bag","",function(){HUD.openBag();});
 hud.bJump=btn("hop","",function(){P().input.jump=true;});
 if(isPhone){
 btn("💤<br>nap","",function(){P().sleep();});
-hud.bTurn=btn("↻<br>turn","off",function(){var st=P().state();if(st&&st.ghost)P().rotateGhost();});
+hud.bTurn=btn("↻<br>turn","off",function(){var st=P().state();if(st&&st.ghost)P().rotateGhost();else P().faceGoal();});
 }
 hud.bAct2=null;
 var intro=isPhone?"left thumb walks · drag the right side to look · the big button does what it says · tap a hotbar slot to hold it"
@@ -999,7 +999,7 @@ var ctx=o.ctx,pl=o.place&&!o.place.locked?short(o.place.label):null,said=!!(pl&&
 if(!(hud.actLock&&performance.now()<hud.actLock.until))setBtn(hud.bAct,ctx?ctx.label:"…",!ctx);
 setBtn(hud.bUse,o.use&&!o.use.locked?short(o.use.label):"use",!o.use||o.use.locked);
 setBtn(hud.bPlace,o.place&&!o.place.locked&&!said?short(o.place.label):"place",!o.place||o.place.locked||said);
-if(hud.bTurn)hud.bTurn.classList.toggle("off",!(P().state()&&P().state().ghost));
+if(hud.bTurn){var gh=!!(P().state()&&P().state().ghost),gp=!gh&&P().goalPoint();hud.bTurn.classList.toggle("off",!gh&&!gp);var bt=gh||!gp?"↻<br>turn":"🧭<br>face goal";if(hud.bTurn._h!==bt){hud.bTurn._h=bt;hud.bTurn.innerHTML=bt;}}
 }
 }
 function short(l){
@@ -1042,7 +1042,7 @@ else if(k==="q")P().drop(e.shiftKey||e.ctrlKey);
 else if(k==="r"){if(s.ghost)P().rotateGhost();}
 else if(k==="z")P().sleep();
 else if(k==="g")P().sniff();
-else if(k==="v"){P().recenter();HUD.say("view levelled (V)");}
+else if(k==="v"){if(!P().faceGoal())P().recenter();}
 if(k.indexOf("arrow")===0)e.preventDefault();
 },
 keyup:function(e){keys[e.key.toLowerCase()]=false;var su=S();if(su&&!su.dead&&SB.Ext)SB.Ext.key(su.game,su.c,e.key.toLowerCase(),false,e);},

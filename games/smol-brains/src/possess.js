@@ -448,6 +448,11 @@
     game = game || (S && S.game); c = c || (S && S.c);
     var Surv = Sv(), C = SB.Creature, Id = I();
     var r = t ? C.resolve(game, t) : null, nm = label(r), tier = c.tier;
+    // 4.56 (QA round 4: at the pod the aim found the nest under it, and no "knock" was offered): standing at the pod and facing it, the button is for the pod
+    if (!(r && r.type === "item" && r.ref && r.ref.data && r.ref.data.pod) && SB.FirstNight && SB.FirstNight.pod) {
+      var pd = SB.FirstNight.pod(game);
+      if (pd && SB.dist(pd.x, pd.z, c.x, c.z) < 2.8 && (!S || Math.abs(SB.angDiff(S.yaw, Math.atan2(-(pd.x - c.x), -(pd.z - c.z)))) < 1.0)) { var pr = C.resolve(game, { type: "item", id: pd.id }); if (pr) { r = pr; nm = label(r); } }
+    }
     var held = Surv.held(c), hk = held ? held.k : null, P0 = Surv.power(hk && K[hk] && K[hk].tool ? hk : "paws");
     var toolName = hk && K[hk] && K[hk].tool ? K[hk].label : null;
     var o = { use: null, place: null, pick: null, ctx: null, r: r, name: nm };
@@ -1524,9 +1529,12 @@
     if (P.headless || S.lookT < (phone ? 1.8 : 3) || S.m3lock != null) return;
     if (S.pitch > 0.35 || S.pitch < -0.6) {
       S.pitch += (-0.12 - S.pitch) * Math.min(1, dt * 1.5);
-      if (!P.levelHinted && H()) { P.levelHinted = true; H().say(phone ? "👆👆 tip: double-tap the right side of the screen to level your view" : "tip: press V to level your view"); }
+      if (!P.levelHinted && H()) { P.levelHinted = true; H().say(phone ? "👆👆 tip: double-tap the right side of the screen to level your view" : "tip: press V to face your goal with a level view"); }
     }
   }
+  // 4.56 (QA rounds 1-4: finding the goal was the top time sink): turn to face whatever the marker points at
+  P.goalPoint = function () { if (!S) return null; return S.goal || S.sniff || S.night || (S.quest && S.quest.target) || null; };
+  P.faceGoal = function () { var t = P.goalPoint(); if (!t) return false; P.faceTo(t.x, t.z, -0.12); S.lookT = 0; return true; };
   P.recenter = function () { if (S) { S.pitch = -0.12; S.lookT = 0; } };
 
   /* ---------------- the body dies ---------------- */

@@ -367,7 +367,7 @@
     hud.bJump = btn("hop", "", function () { P().input.jump = true; });
     if (isPhone) { // a phone has no Z or R: sleep and turn-the-building get buttons of their own
       btn("💤<br>nap", "", function () { P().sleep(); });
-      hud.bTurn = btn("↻<br>turn", "off", function () { var st = P().state(); if (st && st.ghost) P().rotateGhost(); });
+      hud.bTurn = btn("↻<br>turn", "off", function () { var st = P().state(); if (st && st.ghost) P().rotateGhost(); else P().faceGoal(); }); // 4.56: with nothing to turn, it faces the goal
     }
     hud.bAct2 = null;
     var intro = isPhone ? "left thumb walks · drag the right side to look · the big button does what it says · tap a hotbar slot to hold it"
@@ -1081,7 +1081,7 @@
       if (!(hud.actLock && performance.now() < hud.actLock.until)) setBtn(hud.bAct, ctx ? ctx.label : "…", !ctx); // held for a moment after a tap
       setBtn(hud.bUse, o.use && !o.use.locked ? short(o.use.label) : "use", !o.use || o.use.locked);
       setBtn(hud.bPlace, o.place && !o.place.locked && !said ? short(o.place.label) : "place", !o.place || o.place.locked || said);
-      if (hud.bTurn) hud.bTurn.classList.toggle("off", !(P().state() && P().state().ghost));
+      if (hud.bTurn) { var gh = !!(P().state() && P().state().ghost), gp = !gh && P().goalPoint(); hud.bTurn.classList.toggle("off", !gh && !gp); var bt = gh || !gp ? "↻<br>turn" : "🧭<br>face goal"; if (hud.bTurn._h !== bt) { hud.bTurn._h = bt; hud.bTurn.innerHTML = bt; } }
     }
   }
   // a label for a 58 px button: drop "the", "a" and "some" first, then keep the verb and the thing (4.13: it used to
@@ -1128,7 +1128,7 @@
         else if (k === "r") { if (s.ghost) P().rotateGhost(); }
         else if (k === "z") P().sleep();
         else if (k === "g") P().sniff();
-        else if (k === "v") { P().recenter(); HUD.say("view levelled (V)"); } // 4.56: a level-the-view key, like the phone's double tap
+        else if (k === "v") { if (!P().faceGoal()) P().recenter(); } // 4.56: a level-the-view key, like the phone's double tap
         if (k.indexOf("arrow") === 0) e.preventDefault();
       },
       keyup: function (e) { keys[e.key.toLowerCase()] = false; var su = S(); if (su && !su.dead && SB.Ext) SB.Ext.key(su.game, su.c, e.key.toLowerCase(), false, e); },
