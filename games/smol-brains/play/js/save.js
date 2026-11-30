@@ -103,6 +103,25 @@ function tooBig(){
 if(!bigWarned){bigWarned=true;try{if(SB.UI&&SB.UI.toast)SB.UI.toast("💾 this island is too big to copy to your account now. it's still saved on this device","",6000);}catch(e){}}
 return null;
 }
+var peeked=null;
+Save.peekCloud=function(){
+var cc=sdk();
+if(!cc||typeof cc.load!=="function")return Promise.resolve(null);
+return Promise.resolve().then(function(){return cc.load(CLOUD_SLOT);}).then(Save.unpackCloud).then(function(d){
+if(!d||typeof d!=="object"||d.v!==2||typeof d.seed!=="number"||typeof d.savedAt!=="number"||!Array.isArray(d.creatures))return null;
+var local=Save.load();
+if(local&&(!d.wid||!local.wid||d.wid===local.wid)&&d.savedAt<=(local.savedAt||0)+2000)return null;
+peeked=d;
+var m=Save.meta(d);m.same=!!(local&&local.wid&&d.wid===local.wid);return m;
+}).catch(function(){return null;});
+};
+Save.adoptCloud=function(){
+if(!peeked)return false;
+try{window.localStorage.setItem(KEY,JSON.stringify(peeked));Save.note(peeked);}catch(e){return false;}
+Save._cloudAsked=true;reloading=true;
+window.location.reload();
+return true;
+};
 var cloudReady=false,reloading=false;
 Save.cloudReady=function(){return cloudReady;};
 Save.cloud=function(){

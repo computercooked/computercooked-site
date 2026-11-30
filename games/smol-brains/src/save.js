@@ -123,6 +123,28 @@
     if (!bigWarned) { bigWarned = true; try { if (SB.UI && SB.UI.toast) SB.UI.toast("💾 this island is too big to copy to your account now. it's still saved on this device", "", 6000); } catch (e) {} }
     return null;
   }
+  // 4.56: the title screen can offer the account's island before play starts (title.js shows it).
+  // Save.peekCloud() resolves to Save.meta() of the account island when it is worth offering (none here, a
+  // different island, or a newer copy of this one), else null. Save.adoptCloud() makes it this device's island and reloads.
+  var peeked = null;
+  Save.peekCloud = function () {
+    var cc = sdk();
+    if (!cc || typeof cc.load !== "function") return Promise.resolve(null);
+    return Promise.resolve().then(function () { return cc.load(CLOUD_SLOT); }).then(Save.unpackCloud).then(function (d) {
+      if (!d || typeof d !== "object" || d.v !== 2 || typeof d.seed !== "number" || typeof d.savedAt !== "number" || !Array.isArray(d.creatures)) return null;
+      var local = Save.load();
+      if (local && (!d.wid || !local.wid || d.wid === local.wid) && d.savedAt <= (local.savedAt || 0) + 2000) return null;
+      peeked = d;
+      var m = Save.meta(d); m.same = !!(local && local.wid && d.wid === local.wid); return m;
+    }).catch(function () { return null; });
+  };
+  Save.adoptCloud = function () {
+    if (!peeked) return false;
+    try { window.localStorage.setItem(KEY, JSON.stringify(peeked)); Save.note(peeked); } catch (e) { return false; }
+    Save._cloudAsked = true; reloading = true;
+    window.location.reload();
+    return true;
+  };
   // After boot: if the account has a newer save (another device), offer it and restart into it.
   // A v1 save on the account (from before the island) goes into the v1 slot, so boot migrates it as usual.
   var cloudReady = false, reloading = false; // reloading: the pagehide autosave must not overwrite the save we just adopted

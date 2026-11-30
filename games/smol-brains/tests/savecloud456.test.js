@@ -24,6 +24,15 @@ function check(name, ok, info) { console.log((ok ? "  ok   " : "  FAIL ") + name
   check("a plain account save passes through unpack", (await SB.Save.unpackCloud(ss)) === ss);
   let g2 = null; try { g2 = SB.Save.revive(back); } catch (e) {}
   check("and loads", g2 && g2.wid === snap.wid);
+  // the title's offer: an account island this device doesn't have
+  ctx.localStorage._d = {};
+  let acct = JSON.parse(pj); ctx.window.cc = { save() { return Promise.resolve(); }, load() { return Promise.resolve(acct); } };
+  const m = await SB.Save.peekCloud();
+  check("the title can see the account island on a new device", m && m.id === snap.wid && m.pop === snap.creatures.length, m && (m.name + ", day " + m.day + ", " + m.pop + " smols"));
+  ctx.localStorage.setItem("smolbrains-save-v2", json);
+  check("nothing to offer when this device has the same island, as new", (await SB.Save.peekCloud()) === null);
+  ctx.window.cc = undefined;
+  check("nothing to offer without an account", (await SB.Save.peekCloud()) === null);
   console.log(failed ? failed + " failed" : "all passed");
   process.exit(failed ? 1 : 0);
 })();
