@@ -1223,7 +1223,7 @@ case"o:sticks":ok=!fs||!!fs.lit||fs.sticks>=SB.FirstNight.STICKS||fst==="won"||f
 case"o:fire":ok=!fs||!!fs.lit||fst==="done";break;
 case"o:night":ok=fst==="won"||fst==="dawn"||fst==="done";break;
 case"b:eat":ok=!!q.flags.eat;break;
-case"b:sniff":ok=!!q.flags.sniff||!!q.flags.eat;break;
+case"b:sniff":ok=!!q.flags.sniff||!!q.flags.eat||c.chem.hunger<0.25;break;
 case"b:tug":ok=!!q.flags.tug||Surv.count(c,"leaves",true)>0;break;
 case"b:nest":ok=(q.flags.lined||0)>=3||Surv.nest(game).cosy>=Surv.NEST_MAX;break;
 case"b:share":ok=!!q.flags.share;break;

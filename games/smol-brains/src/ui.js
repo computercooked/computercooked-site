@@ -407,6 +407,7 @@
   }
   var goalKey = "";
   function updateGoals() {
+    if (!state.introRunning && SB.FirstNight && SB.FirstNight.active(game) && SB.FirstNight.goal) { var fg = SB.FirstNight.goal(game), fk = fg ? "fn:" + fg.id + ":" + fg.text : ""; if (fk !== goalKey) { goalKey = fk; el.goals.classList.toggle("hide", !fg); el.goals.innerHTML = fg ? '<div class="g big"><span class="e">▸</span><span class="t">' + esc(fg.text) + "</span></div>" : ""; goalsH(); } return; } /* 4.56 (QA round 3): on the first day the sky shows the same one goal as first person */
     if (state.introRunning || (game.tutorial && !game.tutorial.done && !(SB.Quests && SB.Quests.open(game)))) { el.goals.classList.add("hide"); goalKey = ""; goalsH(); return; } // 4.22: the goals show from the free first day on
     if (coaching() && !tutIs("guide")) { el.goals.classList.add("hide"); goalKey = ""; goalsH(); return; } // 4.32: the coach's lessons ARE the first goals: no second list beside it
     var qb = SB.Quests && !game.showcase ? SB.Quests.board(game) : null;

@@ -1018,7 +1018,7 @@
     var wx = w.weather.rain > 0.3 ? (w.weather.snow || SB.World.tempAt(w, c.x, c.z) < 0.25 ? " · snowing ❄️" : " · raining 🌧") : w.weather.wind > 0.7 ? " · windy 💨" : "";
     var pf = SB.Render && SB.Render.perf, ct = ("0" + hh).slice(-2) + ":" + ("0" + mm).slice(-2) + " · " + part + wx + (pf && pf.show && pf.ft ? " · " + Math.round(1000 / pf.ft) + " fps" : "");
     var fnl = s.firstNight && SB.FirstNight && SB.FirstNight.state ? SB.FirstNight.state(game) : null; // 4.32: the night's countdown, in the body too (it was only in the sky)
-    if (fnl && (fnl.s === "sticks" || fnl.s === "dusk")) { var left = Math.max(0, Math.ceil(SB.FirstNight.left(game) / Math.max(0.1, (game.speed || 1) * (SB.Game.pace ? SB.Game.pace(game) : 1)))); ct = "🌙 night in " + Math.floor(left / 60) + ":" + (left % 60 < 10 ? "0" : "") + left % 60; }
+    if (fnl && (fnl.s === "sticks" || fnl.s === "dusk") && !fnl.lit) { var left = Math.max(0, Math.ceil(SB.FirstNight.left(game) / Math.max(0.1, (game.speed || 1) * (SB.Game.pace ? SB.Game.pace(game) : 1)))); ct = "🌙 night in " + Math.floor(left / 60) + ":" + (left % 60 < 10 ? "0" : "") + left % 60; }
     if (hud.clock.textContent !== ct) hud.clock.textContent = ct;
     var head = ((-s.yaw * 180 / Math.PI) % 360 + 360) % 360, wpx = hud.compass.clientWidth || 300, span = 120, html = "";
     DIRS.forEach(function (d) {

@@ -369,6 +369,7 @@ return out.join("")+(want.length?'<div class="note">★ what the next tier needs
 }
 var goalKey="";
 function updateGoals(){
+if(!state.introRunning&&SB.FirstNight&&SB.FirstNight.active(game)&&SB.FirstNight.goal){var fg=SB.FirstNight.goal(game),fk=fg?"fn:"+fg.id+":"+fg.text:"";if(fk!==goalKey){goalKey=fk;el.goals.classList.toggle("hide",!fg);el.goals.innerHTML=fg?'<div class="g big"><span class="e">▸</span><span class="t">'+esc(fg.text)+"</span></div>":"";goalsH();}return;}
 if(state.introRunning||(game.tutorial&&!game.tutorial.done&&!(SB.Quests&&SB.Quests.open(game)))){el.goals.classList.add("hide");goalKey="";goalsH();return;}
 if(coaching()&&!tutIs("guide")){el.goals.classList.add("hide");goalKey="";goalsH();return;}
 var qb=SB.Quests&&!game.showcase?SB.Quests.board(game):null;

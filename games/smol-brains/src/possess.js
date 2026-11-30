@@ -1327,7 +1327,7 @@
       case "o:fire": ok = !fs || !!fs.lit || fst === "done"; break;
       case "o:night": ok = fst === "won" || fst === "dawn" || fst === "done"; break;
       case "b:eat": ok = !!q.flags.eat; break;
-      case "b:sniff": ok = !!q.flags.sniff || !!q.flags.eat; break; // found it yourself and ate it: that's finding food
+      case "b:sniff": ok = !!q.flags.sniff || !!q.flags.eat || c.chem.hunger < 0.25; break; // 4.56 (QA round 3): a full smol isn't told to find food // found it yourself and ate it: that's finding food
       case "b:tug": ok = !!q.flags.tug || Surv.count(c, "leaves", true) > 0; break;
       case "b:nest": ok = (q.flags.lined || 0) >= 3 || Surv.nest(game).cosy >= Surv.NEST_MAX; break;
       case "b:share": ok = !!q.flags.share; break;
