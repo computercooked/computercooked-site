@@ -132,7 +132,15 @@ S.auto.t-=dt;
 if(S.auto.best==null||ad<S.auto.best-0.25){S.auto.best=ad;S.auto.stuck=0;}else S.auto.stuck+=dt;
 if(mag>0.08||S.auto.t<=0)S.auto=null;
 else if(ad<(S.auto.reach||1.6)||S.auto.stuck>1.5){var ref=S.auto.ref;S.auto=null;arrive(ref);}
-else{S.yaw+=SB.angDiff(S.yaw,Math.atan2(-ax,-az))*Math.min(1,dt*5);f=1;sd=0;mag=1;}
+else{
+var ux=ax/ad,uz=az/ad;
+(game.world.structures||[]).forEach(function(st){
+if(!st.data||!st.data.lit||(st.kind!=="campfire"&&st.kind!=="kiln"))return;
+var rx=c.x-st.x,rz=c.z-st.z,rd=Math.hypot(rx,rz);
+if(rd<2.6&&rd>0.01&&SB.dist(S.auto.x,S.auto.z,st.x,st.z)>1.2){var k=(2.6-rd)/2.6*2.2;ux+=rx/rd*k;uz+=rz/rd*k;}
+});
+S.yaw+=SB.angDiff(S.yaw,Math.atan2(-ux,-uz))*Math.min(1,dt*5);f=1;sd=0;mag=1;
+}
 }
 var lh=S.lastHun;
 if(S.meal!=null){ch.hunger=Math.min(ch.hunger,Math.max(0,S.meal-P.MEAL));S.meal=null;}
@@ -508,9 +516,9 @@ if(!o.use&&!r&&held&&K[hk]&&K[hk].tool)o.use=op("swing your "+kl(hk),function(){
 if(SB.Ext)SB.Ext.options(game,c,r,o,{op:op,no:no,say:say,audio:audio,held:held,hk:hk,kl:kl,swing:swingAnim,openBag:function(tab){if(H())H().openBag(tab);},state:S});
 o.ctx=o.pick&&!o.pick.locked?o.pick:o.use&&!o.use.locked&&o.use.label!=="cancel"?o.use:o.place&&!o.place.locked?o.place:null;
 if(o.use&&o.use.nestLine)o.ctx=o.use;
-var eatOp=[o.pick,o.use,o.place].filter(function(x){return x&&!x.locked&&x.verb===V.eat&&x.label!=="drink";})[0];
+var eatOp=[o.pick,o.use,o.place].filter(function(x){return x&&!x.locked&&x.verb===V.eat&&x.label!=="drink"&&!/^eat your /.test(x.label);})[0];
 if(eatOp&&c.chem.hunger>0.3)o.ctx=eatOp;
-var hungryNose=tier<2&&c.chem.hunger>0.5&&!(o.ctx&&o.ctx.verb===V.eat);
+var hungryNose=tier<2&&c.chem.hunger>0.5&&!(o.ctx&&o.ctx.verb===V.eat)&&!(r&&o.ctx&&o.ctx.label!=="drink");
 if((!o.ctx||hungryNose)&&tier<2)o.ctx=op(S&&S.sniff&&!S.auto?"walk to food":"sniff for food",function(){return P.sniff();},null);
 return o;
 function tugOpt(n){return Surv.canTug(game,n)?op("tug off some leaves",function(){return tug(n);},V.pickup):null;}

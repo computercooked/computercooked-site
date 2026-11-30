@@ -2122,7 +2122,7 @@
     var d = TUT[st.step];
     if (!d) { st.done = true; state.tutStep = -1; return; }
     var last = st.step === TUT.length - 1;
-    el.coach = h("div", { class: "coach glass" + (d.id === "pod" ? " pod" : "") }, [ // the pod card stays small and clear of the pod itself
+    el.coach = h("div", { class: "coach glass step-" + d.id + (d.id === "pod" ? " pod" : "") }, [ // the pod card stays small and clear of the pod itself
       h("div", { class: "t" }, [st.step >= 2 ? h("span", { class: "n" }, (st.step - 1) + "/" + (TUT.length - 2) + " ") : null, d.t]), // the pod comes before step 1 (it read "-1/7")
       d.s ? h("div", { class: "s", html: d.s }) : null,
       h("div", { class: "row" }, [
