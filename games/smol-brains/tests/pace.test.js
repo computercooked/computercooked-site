@@ -111,8 +111,11 @@ seeded(4568, () => {
   check("day 4: named grumps and roaming beasts may come, waves wait", D.paced(game, 4) && !D.paced(game, 6));
   day(SB, game, 5);
   check("day 6: everything may come", D.paced(game, 6));
+  const b = paced(4570); b.SB.Pace.state(b.game); day(b.SB, b.game, 4);
+  const d5 = b.SB.Bosses.paced(b.game); day(b.SB, b.game, 5);
+  check("…and the captains wake on day 6, not before", !d5 && b.SB.Bosses.paced(b.game));
   const old = paced(4569); old.game.time = 3 * old.SB.DAY_LENGTH; delete old.game.quests.pace;
-  check("an island that is not paced is never held back", old.SB.Dark.paced(old.game, 6));
+  check("an island that is not paced is never held back", old.SB.Dark.paced(old.game, 6) && old.SB.Bosses.paced(old.game));
 });
 
 console.log(failed ? "\n" + failed + " failed" : "\nall passed");
