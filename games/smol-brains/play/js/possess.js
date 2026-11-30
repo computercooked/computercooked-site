@@ -550,7 +550,7 @@ var FN=SB.FirstNight,fs=FN&&FN.state&&FN.state(game);if(!fs||fs.done||!FN.goal)r
 var g=FN.goal(game),id=g&&g.id;
 var words={pod:"knock on the pod",sticks:"fetch the sticks",fire:"take the sticks home"}[id];
 if(!words)return null;
-if(fs.t<1.2&&id!=="pod")return op(words,function(){return true;},null,{fnStep:id});
+if(fs.t<2.5&&id!=="pod")return op(words,function(){return true;},null,{fnStep:id});
 return op(words,function(){
 var t=P.goalPoint();if(!t)return false;P.faceGoal();
 var pod=id==="pod"&&FN.pod?FN.pod(game):null;
