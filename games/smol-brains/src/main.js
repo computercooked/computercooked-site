@@ -913,8 +913,10 @@
     SB.UI.init(g, { fresh: o.fresh, migrated: o.migrated });
     Game.start(g);
     if (SB.TEST) setTimeout(function () { testJump(g); }, 600);
-    try { SB.Save.save(g); } catch (e) {}
+    // 4.56: ask the account first, then save (the first save used to run before the check and win it)
+    SB.Save.freshThisVisit = !!o.fresh;
     SB.Save.cloud && SB.Save.cloud();
+    try { SB.Save.save(g); } catch (e) {}
     // offline progress
     var data = o.data;
     if (!o.fresh && data && data.savedAt) {

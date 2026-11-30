@@ -87,37 +87,54 @@
     }
     if (snap) { Save.note(snap); if (json) idb("put", snap.wid, json); }
     var cc = sdk();
-    // until the boot-time cloud check answers, a brand-new game must not look "newer" than the account's save
-    if (cc && snap && !checking) { try { cc.save(CLOUD_SLOT, snap).catch(function () {}); } catch (e) {} }
+    // 4.56: nothing goes to the account until this visit's account check has answered (Save.cloud). Before,
+    // the first autosave ran before the check, so a fresh island on a new device (or an older copy on this one)
+    // was pushed over the account's newer island. If the check fails or times out, this visit stays device-only.
+    if (cc && snap && cloudReady) { try { cc.save(CLOUD_SLOT, snap).catch(function () {}); } catch (e) {} }
     if (ok) { Save.lastAt = Date.now(); if (SB.bus) SB.bus.emit("saved", { game: game }); } // the HUD's 💾 blink
     return ok;
   };
 
   // After boot: if the account has a newer save (another device), offer it and restart into it.
   // A v1 save on the account (from before the island) goes into the v1 slot, so boot migrates it as usual.
-  var checking = false, reloading = false; // reloading: the pagehide autosave must not overwrite the save we just adopted
+  var cloudReady = false, reloading = false; // reloading: the pagehide autosave must not overwrite the save we just adopted
+  Save.cloudReady = function () { return cloudReady; };
   Save.cloud = function () {
     var cc = sdk();
     if (!cc || typeof cc.load !== "function") return;
-    var local = Save.load();
-    checking = true;
-    var done = function () { checking = false; };
+    if (Save._cloudAsked) return; // once per visit
+    Save._cloudAsked = true;
+    var local = Save.load(), answered = false;
+    var ok = function () { if (!answered) { answered = true; cloudReady = true; } };
+    var fail = function () { answered = true; }; // no answer: never push this visit, so the account copy is safe
     try {
       cc.load(CLOUD_SLOT).then(function (d) {
-        if (!d || typeof d !== "object" || typeof d.seed !== "number" || typeof d.savedAt !== "number") return done();
+        if (answered) return;
+        if (!d || typeof d !== "object" || typeof d.seed !== "number" || typeof d.savedAt !== "number") return ok();
         var v1 = d.v !== 2;
-        if (v1 && (local || !Array.isArray(d.creatures))) return done(); // this device is already on the island
-        if (local && d.savedAt <= (local.savedAt || 0) + 2000) return done();
-        if (local && !window.confirm("your account has a newer smol brains save (from another device). load it?")) return done();
+        if (v1 && (local || !Array.isArray(d.creatures))) return ok(); // this device is already on the island
+        // the account copy is just this device's own island, saved here no later than the copy on this device:
+        // nothing to ask (a new island replaces it on the account; the old one stays in "load game" here)
+        if (local && (!d.wid || !local.wid || d.wid === local.wid) && d.savedAt <= (local.savedAt || 0) + 2000) return ok();
+        var other = !local || (local.wid && d.wid && local.wid !== d.wid);
+        var q = Save.freshThisVisit ? "your account already has a smol brains island (from another device). load it instead of starting this new one?"
+          : other ? "your account has a different smol brains island (from another device). load it instead?"
+          : "your account has a newer smol brains save (from another device). load it?";
+        if (!window.confirm(q)) {
+          // keep this island, but only replace the account's copy on a second, explicit yes
+          if (window.confirm("then save this island to your account instead? (the island on your account will be replaced)")) return ok();
+          return fail();
+        }
         try {
           window.localStorage.setItem(v1 ? KEY_V1 : KEY, JSON.stringify(d));
           if (v1) window.localStorage.removeItem(KEY); // only the brand-new game started this visit; the migration replaces it
-        } catch (e) { return done(); }
+        } catch (e) { return fail(); }
+        answered = true;
         reloading = true;
         window.location.reload();
-      }).catch(done);
-    } catch (e) { done(); }
-    setTimeout(done, 15000); // never hold cloud saves back for long
+      }).catch(fail);
+    } catch (e) { fail(); }
+    setTimeout(function () { if (!answered) fail(); }, 15000);
   };
   Save.load = function () {
     try {

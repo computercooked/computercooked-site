@@ -794,8 +794,9 @@ SB.Render.setWorld(g);
 SB.UI.init(g,{fresh:o.fresh,migrated:o.migrated});
 Game.start(g);
 if(SB.TEST)setTimeout(function(){testJump(g);},600);
-try{SB.Save.save(g);}catch(e){}
+SB.Save.freshThisVisit=!!o.fresh;
 SB.Save.cloud&&SB.Save.cloud();
+try{SB.Save.save(g);}catch(e){}
 var data=o.data;
 if(!o.fresh&&data&&data.savedAt){
 var away=(Date.now()-data.savedAt)/1000,budget=Game.offlineBudget(away);

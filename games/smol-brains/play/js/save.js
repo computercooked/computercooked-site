@@ -73,33 +73,45 @@ ok=true;
 }
 if(snap){Save.note(snap);if(json)idb("put",snap.wid,json);}
 var cc=sdk();
-if(cc&&snap&&!checking){try{cc.save(CLOUD_SLOT,snap).catch(function(){});}catch(e){}}
+if(cc&&snap&&cloudReady){try{cc.save(CLOUD_SLOT,snap).catch(function(){});}catch(e){}}
 if(ok){Save.lastAt=Date.now();if(SB.bus)SB.bus.emit("saved",{game:game});}
 return ok;
 };
-var checking=false,reloading=false;
+var cloudReady=false,reloading=false;
+Save.cloudReady=function(){return cloudReady;};
 Save.cloud=function(){
 var cc=sdk();
 if(!cc||typeof cc.load!=="function")return;
-var local=Save.load();
-checking=true;
-var done=function(){checking=false;};
+if(Save._cloudAsked)return;
+Save._cloudAsked=true;
+var local=Save.load(),answered=false;
+var ok=function(){if(!answered){answered=true;cloudReady=true;}};
+var fail=function(){answered=true;};
 try{
 cc.load(CLOUD_SLOT).then(function(d){
-if(!d||typeof d!=="object"||typeof d.seed!=="number"||typeof d.savedAt!=="number")return done();
+if(answered)return;
+if(!d||typeof d!=="object"||typeof d.seed!=="number"||typeof d.savedAt!=="number")return ok();
 var v1=d.v!==2;
-if(v1&&(local||!Array.isArray(d.creatures)))return done();
-if(local&&d.savedAt<=(local.savedAt||0)+2000)return done();
-if(local&&!window.confirm("your account has a newer smol brains save (from another device). load it?"))return done();
+if(v1&&(local||!Array.isArray(d.creatures)))return ok();
+if(local&&(!d.wid||!local.wid||d.wid===local.wid)&&d.savedAt<=(local.savedAt||0)+2000)return ok();
+var other=!local||(local.wid&&d.wid&&local.wid!==d.wid);
+var q=Save.freshThisVisit?"your account already has a smol brains island (from another device). load it instead of starting this new one?"
+:other?"your account has a different smol brains island (from another device). load it instead?"
+:"your account has a newer smol brains save (from another device). load it?";
+if(!window.confirm(q)){
+if(window.confirm("then save this island to your account instead? (the island on your account will be replaced)"))return ok();
+return fail();
+}
 try{
 window.localStorage.setItem(v1?KEY_V1:KEY,JSON.stringify(d));
 if(v1)window.localStorage.removeItem(KEY);
-}catch(e){return done();}
+}catch(e){return fail();}
+answered=true;
 reloading=true;
 window.location.reload();
-}).catch(done);
-}catch(e){done();}
-setTimeout(done,15000);
+}).catch(fail);
+}catch(e){fail();}
+setTimeout(function(){if(!answered)fail();},15000);
 };
 Save.load=function(){
 try{
