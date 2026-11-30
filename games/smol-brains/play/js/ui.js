@@ -18,6 +18,7 @@ if(el.modal||pointerDown)return false;
 if(SB.Lantern&&SB.Lantern.running)return false;
 if(UI._podUp)return false;
 if(SB.Possess&&SB.Possess.active)return false;
+if(tutHolding())return false;
 if(SB.Director&&SB.Director.danger&&SB.Director.danger(game))return false;
 if(UI.armed&&t-armT<UI.ARM_HOLD||t-lastCast<UI.CAST_GRACE)return false;
 return t-lastEventClose>=UI.EVENT_GAP&&t-lastPovOut>=UI.POV_GRACE&&t-lastPointer>=UI.CLICK_GRACE;
@@ -27,6 +28,8 @@ window.addEventListener("pointerdown",function(){pointerDown=true;lastPointer=no
 window.addEventListener("pointerup",function(){pointerDown=false;lastPointer=now();},true);
 window.addEventListener("pointercancel",function(){pointerDown=false;},true);
 }
+function tutHolding(){var st=game&&game.tutorial;if(!el.coach||!st||st.done)return false;if(st.stepT==null)st.stepT=game.time||0;return(game.time||0)-st.stepT<120;}
+UI.tutHolding=tutHolding;
 function pumpEvents(){
 var back=popQ[0]&&popQ[0][2]&&popQ[0][2].resume&&!el.modal&&!(SB.Lantern&&SB.Lantern.running)&&!(SB.Possess&&SB.Possess.active)&&now()-lastPovOut>=1;
 if((!popQ.length&&!cardQ.length)||!(back||UI.eventReady()))return;
@@ -459,7 +462,8 @@ if(game&&SB.FirstNight&&SB.FirstNight.active(game)&&!SB.FirstNight.free(game)&&c
 if(!el.toasts)return;
 var live=[].filter.call(el.toasts.children,function(t){return!t.classList.contains("out");});
 if(live.some(function(t){return t._html===html;})||toastQ.some(function(q){return q[0]===html;}))return;
-if(live.length>=2){
+var maxLive=(typeof window!=="undefined"&&window.innerWidth<600)||el.coach?1:2;
+if(live.length>=maxLive){
 if(cls==="ember")toastQ.unshift([html,cls,ms,at]);else toastQ.push([html,cls,ms,at]);
 if(toastQ.length>5){var dk=toastQ.findIndex(function(q){return q[1]!=="ember"&&q[1]!=="day";});if(dk>=0)toastQ.splice(dk,1);}
 return;
@@ -2120,7 +2124,7 @@ setTimeout(function(){try{inp.focus();inp.select();}catch(e){}},50);
 var NEED_TEXT={hunger:"food",tired:"rest",sleepy:"sleep",bored:"something to do",lonely:"company",pain:"healing",fear:"safety",cold:"warmth",hot:"shade",sick:"healing",love:"love",anger:"calm"};
 function strangerCard(c){
 if(!c.alive||!c.stranger||c.stranger.state!=="waiting")return;
-if(el.modal||(SB.Possess&&SB.Possess.active)){setTimeout(function(){strangerCard(c);},3000);return;}
+if(el.modal||(SB.Possess&&SB.Possess.active)||tutHolding()){setTimeout(function(){strangerCard(c);},3000);return;}
 autoFly(c.x,c.z,6,1.0);
 var t=SB.TIERS[c.tier],s=c.stranger,idea=s.brings&&SB.Ideas.BY_ID[s.brings],guest=s.kind==="guest"&&!s.asked,role=s.role&&SB.Strangers.cond(s.role);
 var lines=[

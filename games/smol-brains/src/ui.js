@@ -27,6 +27,7 @@
     if (SB.Lantern && SB.Lantern.running) return false; // never behind a film
     if (UI._podUp) return false; // 4.40: nor under the pod map (a story card opened beneath it, and neither could be read)
     if (SB.Possess && SB.Possess.active) return false;
+    if (tutHolding()) return false; // 4.56 (QA first look): nothing pops up over a tutorial step you're in the middle of
     if (SB.Director && SB.Director.danger && SB.Director.danger(game)) return false; // no dream or choice over a chase (K-0060)
     if (UI.armed && t - armT < UI.ARM_HOLD || t - lastCast < UI.CAST_GRACE) return false; // nor over a miracle you're aiming or one still playing out (K-0060)
     return t - lastEventClose >= UI.EVENT_GAP && t - lastPovOut >= UI.POV_GRACE && t - lastPointer >= UI.CLICK_GRACE;
@@ -36,6 +37,9 @@
     window.addEventListener("pointerup", function () { pointerDown = false; lastPointer = now(); }, true);
     window.addEventListener("pointercancel", function () { pointerDown = false; }, true);
   }
+  // a tutorial step is on screen and not yet two minutes old: events wait for it
+  function tutHolding() { var st = game && game.tutorial; if (!el.coach || !st || st.done) return false; if (st.stepT == null) st.stepT = game.time || 0; return (game.time || 0) - st.stepT < 120; }
+  UI.tutHolding = tutHolding;
   // called every frame: show the next waiting event window when it's time
   function pumpEvents() {
     var back = popQ[0] && popQ[0][2] && popQ[0][2].resume && !el.modal && !(SB.Lantern && SB.Lantern.running) && !(SB.Possess && SB.Possess.active) && now() - lastPovOut >= 1; // the window you had open comes straight back
@@ -504,7 +508,8 @@
     if (!el.toasts) return; // 4.35.1: a system spoke before the sky's screen was built (the title's island): say nothing, do not throw
     var live = [].filter.call(el.toasts.children, function (t) { return !t.classList.contains("out"); });
     if (live.some(function (t) { return t._html === html; }) || toastQ.some(function (q) { return q[0] === html; })) return;
-    if (live.length >= 2) { // a full queue drops its oldest ordinary toast; memory embers go first and are never dropped (K-0048)
+    var maxLive = (typeof window !== "undefined" && window.innerWidth < 600) || el.coach ? 1 : 2; // 4.56 (QA first look): one notice at a time on a phone, and beside a tutorial step
+    if (live.length >= maxLive) { // a full queue drops its oldest ordinary toast; memory embers go first and are never dropped (K-0048)
       if (cls === "ember") toastQ.unshift([html, cls, ms, at]); else toastQ.push([html, cls, ms, at]);
       if (toastQ.length > 5) { var dk = toastQ.findIndex(function (q) { return q[1] !== "ember" && q[1] !== "day"; }); if (dk >= 0) toastQ.splice(dk, 1); }
       return;
@@ -2297,7 +2302,7 @@
   /* ---------------- strangers ---------------- */
   function strangerCard(c) {
     if (!c.alive || !c.stranger || c.stranger.state !== "waiting") return;
-    if (el.modal || (SB.Possess && SB.Possess.active)) { setTimeout(function () { strangerCard(c); }, 3000); return; } // wait for the current card (and for you to come back from a smol)
+    if (el.modal || (SB.Possess && SB.Possess.active) || tutHolding()) { setTimeout(function () { strangerCard(c); }, 3000); return; } // wait for the current card (and for you to come back from a smol, and for the tutorial step you are on)
     autoFly(c.x, c.z, 6, 1.0);
     var t = SB.TIERS[c.tier], s = c.stranger, idea = s.brings && SB.Ideas.BY_ID[s.brings], guest = s.kind === "guest" && !s.asked, role = s.role && SB.Strangers.cond(s.role);
     var lines = [
