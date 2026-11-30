@@ -9,5 +9,6 @@
   "tags": ["timing", "hold-and-release", "short", "funny", "mobile"],
   "version": "1.4.0",
   "max_score_per_sec": 15,
-  "max_score": 6000
+  "max_score": 6000,
+  "results": "quiet"
 }

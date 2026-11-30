@@ -280,13 +280,23 @@
     return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
   }
 
+  // design review 1130: "ice" opened overdue notice. Rank on the title without "play ": title starts with it, then a
+  // word of the title starts with it, then the name has it anywhere, then only the hint or keywords do
+  function rank(c, q) {
+    if (!q) return 0;
+    var t = c.name.indexOf("play ") === 0 ? c.name.slice(5) : c.name;
+    if (t === q) return 5;
+    if (t.indexOf(q) === 0) return 4;
+    if ((" " + t).indexOf(" " + q) >= 0) return 3;
+    if (c.name.indexOf(q) === 0) return 2;
+    return c.name.indexOf(q) >= 0 ? 1 : 0;
+  }
+
   function render() {
     var q = input.value.trim().toLowerCase();
     matches = COMMANDS.filter(function (c) {
       return !q || c.name.indexOf(q) >= 0 || c.hint.indexOf(q) >= 0 || (c.keys && c.keys.indexOf(q) >= 0);
-    }).sort(function (a, b) {
-      return (b.name.indexOf(q) === 0) - (a.name.indexOf(q) === 0);
-    });
+    }).sort(function (a, b) { return rank(b, q) - rank(a, q); });
     if (sel >= matches.length) sel = 0;
     list.innerHTML = matches.map(function (c, i) {
       var n = esc(c.name);

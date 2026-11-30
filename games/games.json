@@ -220,6 +220,7 @@
       "controls": "drag parts · tab + arrows · u undo · r restart",
       "size_kb": 109,
       "version": "1.4",
+      "results": "quiet",
       "added": "2026-10-19",
       "max_score_per_sec": 20,
       "max_score": 1549,
@@ -655,6 +656,7 @@
       "controls": "hold anywhere (or hold space / enter) to cook, let go when the food is done. popcorn pops slow down, the egg wobbles, the fish stinks. metal: let go at once. m mutes.",
       "size_kb": 71,
       "version": "1.4.0",
+      "results": "quiet",
       "added": "2026-10-30",
       "max_score_per_sec": 15.0,
       "max_score": 6000.0

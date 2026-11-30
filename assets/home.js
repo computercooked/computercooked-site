@@ -71,6 +71,15 @@
   var say = document.getElementById("desk-say");
   if (say) say.textContent = LINES[Math.floor(Math.random() * LINES.length)];
   sec.hidden = false;
+  // design review 1130: continue first. A returning player's hero button picks up their last game instead of always
+  // offering the featured one, and the nudge says plainly where the rest of their games are
+  var playBtn = document.getElementById("home-play"), last = cards[played[0]];
+  if (playBtn && last) {
+    var nm = last.querySelector(".meta b"), title = nm ? nm.textContent.trim() : played[0];
+    playBtn.href = "/games/" + encodeURIComponent(played[0]) + "/?ref=resume";
+    playBtn.textContent = "pick up " + title + " ▶";
+    playBtn.addEventListener("click", function () { hit("desk_click", { game: played[0], slot: "hero" }); });
+  }
   // counted with the site's other hits (assets/deck.js runs after this file); a playtest with ?ccdesk=demo isn't
   function hit(kind, extra) { if (!demo && window.ccHit) window.ccHit(kind, extra); }
   document.addEventListener("DOMContentLoaded", function () { hit("desk_shown"); });

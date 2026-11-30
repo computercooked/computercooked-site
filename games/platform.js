@@ -168,8 +168,10 @@
     setTimeout(function () { if (window.ccToast) window.ccToast(msg); }, 1200);
   })();
   hist(function (e) { e.t = Date.now(); });
-  var histRun = false;
-  document.addEventListener("cc:start", function () { if (!histRun) { histRun = true; hist(function (e) { e.n = (e.n || 0) + 1; e.t = Date.now(); }); } });
+  var histRun = false, shortSaid = false;
+  // design review 1130: n counts FINISHED runs ("played 3x" after one play counted page visits that started a run)
+  document.addEventListener("cc:start", function () { if (!histRun) { histRun = true; hist(function (e) { e.t = Date.now(); }); } });
+  document.addEventListener("cc:end", function (ev) { var d = ev.detail || {}; if (d.completed === false || (d.game && d.game !== game)) return; hist(function (e) { e.n = (e.n || 0) + 1; e.t = Date.now(); }); });
   document.addEventListener("cc:end", function (ev) {
     var r = ev.detail && ev.detail.result;
     if (r && r.accepted && typeof r.best === "number") hist(function (e) {
@@ -213,7 +215,10 @@
     var friends = period === "friends";
     var url = "/api/leaderboard?game=" + encodeURIComponent(game) + "&period=" + (friends ? "all&friends=1" : period) + "&player=" + encodeURIComponent("a:" + cc._anon);
     api(url).then(function (r) {
-      if (r.ok) showEpic(r.epic);
+      // design review 1130: on a board of one or two players "#1 EPIC GAMER" reads as a fake compliment (a new guest's
+      // first run made them champion). The title only shows once at least 3 players are on the board
+      var real = r.ok && r.rows && r.rows.length >= 3;
+      if (r.ok) showEpic(real ? r.epic : null);
       if (!r.ok) { rows.innerHTML = '<li class="cc-empty cc-nap"><img src="/assets/mascot/sleep.svg" alt="" width="45" height="68">leaderboard is napping. try later.</li>'; return; }
       if (!r.rows.length) {
         rows.innerHTML = friends
@@ -226,7 +231,7 @@
         var face = x.a && window.ccAvatar ? '<span class="cc-face" aria-hidden="true">' + window.ccAvatar(x.a) + "</span>" : "";
         var name = x.u ? '<a href="/u/' + encodeURIComponent(x.u) + '">' + face + esc(x.name) + "</a>" : esc(x.name);
         return '<li class="' + (x.me ? "is-me" : "") + '"><span class="cc-rank">' + x.rank + '</span><span class="cc-name">' + name +
-          "</span>" + (x.epic ? EPIC : "") + '<span class="cc-score">' + fmt(x.score) + '</span><button type="button" class="cc-flag" data-id="' + x.id + '" aria-label="report ' + esc(x.name) + '" title="report">⚑</button></li>';
+          "</span>" + (x.epic && real ? EPIC : "") + '<span class="cc-score">' + fmt(x.score) + '</span><button type="button" class="cc-flag" data-id="' + x.id + '" aria-label="report ' + esc(x.name) + '" title="report">⚑</button></li>';
       }).join("") + (r.you
         // not in the top rows: show where you are anyway
         ? '<li class="cc-gap" aria-hidden="true">⋯</li><li class="is-me cc-you"><span class="cc-rank">' + r.you.rank + '</span><span class="cc-name">you</span><span class="cc-score">' + fmt(r.you.score) + '</span></li>'
@@ -541,6 +546,8 @@
     var r = e.detail && e.detail.result;
     var scored = !!(r && r.accepted && e.detail.playId);
     if (!scored && !info) return;
+    // design review 1130: no "send it to a friend" after a run too short to mean anything (it showed 0.8 s into a first run)
+    if (!scored && (e.detail.durationMs || 0) < XP.minMs) return;
     var best = scored && r.prev_best != null && e.detail.score > r.prev_best;
     if (best) confetti();
     var box = document.getElementById("cc-dare");
@@ -952,16 +959,19 @@
   // a "share" button sits on the game itself (every game, top centre, clear of its own "play again"); it presses the
   // box's share card button inside the same tap (so the share sheet can open), and where there's no share sheet it
   // brings the box into view with the card. It goes when the next run starts.
+  // design review 1130: it sat on top of the game and covered every game's results title. It now lights up in the
+  // player bar, next to the other tools, so nothing is ever drawn over the game.
   function stageShare(box) {
-    var stage = document.querySelector(".player-stage");
-    if (!stage) return;
-    var b = stage.querySelector(".cc-stage-share");
+    var bar = document.querySelector(".player-bar");
+    if (!bar) return;
+    var b = bar.querySelector(".cc-stage-share");
     if (!b) {
-      b = el('<button type="button" class="cc-stage-share">📤 share</button>');
-      stage.appendChild(b);
-      document.addEventListener("cc:start", function () { b.hidden = true; });
+      b = el('<button type="button" class="tool cc-stage-share" aria-label="share this run"><span aria-hidden="true">📤</span> <span class="tool-text">share run</span></button>');
+      var fs = bar.querySelector("#btn-fs"); if (fs) bar.insertBefore(b, fs); else bar.appendChild(b);
+      document.addEventListener("cc:start", function () { b.hidden = true; var p = bar.querySelector("#btn-share"); if (p) p.hidden = false; });
     }
     b.hidden = false;
+    var plain = bar.querySelector("#btn-share"); if (plain) plain.hidden = true; // one share button in the bar at a time
     b.onclick = function () {
       var c = box.isConnected && box.querySelector(".cc-dare-card");
       if (c) c.click();
@@ -992,6 +1002,8 @@
     if (!x && !me) x = guestAward(e.detail); // K-0030 step 1: guests earn xp on this device
     if (x && x.level) showLevel(x, !!x.guest);
     weekLog(e.detail, x);
+    // design review 1130: a run under 10 s earned nothing and nothing said why ("xp stays 0/50"). Say it once a visit
+    if ((!x || !x.gained) && e.detail && e.detail.completed !== false && (e.detail.durationMs || 0) < XP.minMs && !shortSaid) { shortSaid = true; say("runs under 10 seconds don't earn xp"); }
     if (x && x.gained > 0) {
       say("+" + x.gained + " xp" + (x.parts && x.parts.some(function (p) { return p.kind === "first"; }) ? " · first time playing" : ""));
       if (x.parts && x.parts.some(function (p) { return p.kind === "challenge"; })) { say("weekly challenge done ✓"); loadChallenge(); }

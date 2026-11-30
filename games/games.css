@@ -3021,13 +3021,10 @@ html[data-landing-ready] { overflow: hidden; }
 @keyframes cc-epic-glow { to { box-shadow: 0 0 14px rgb(var(--phosphor) / .8); } }
 
 /* K-0057: share on the game itself at game over (platform.js stageShare) */
-.cc-stage-share { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; padding: 8px 16px; border: 0;
-  border-radius: 999px; background: #C5FF49; color: #101114; font: 800 14px/1 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-  box-shadow: 0 4px 18px rgba(0,0,0,.45); cursor: pointer; animation: cc-stage-share-in .35s ease-out; }
-.cc-stage-share:hover { filter: brightness(1.08); }
-.cc-stage-share:focus-visible { outline: 3px solid #B59AFF; outline-offset: 2px; }
+/* design review 1130: the run's share button lives in the player bar (games/platform.js stageShare), never over the game */
+.player-bar .cc-stage-share { border-color: var(--lime); color: var(--lime); animation: cc-stage-share-in .35s ease-out; }
 .cc-stage-share[hidden] { display: none; }
-@keyframes cc-stage-share-in { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes cc-stage-share-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .cc-stage-share { animation: none; } }
 
 /* ---------- hub quick play: "try it here" on a card opens the game in a window (assets/quickplay.js) ---------- */
@@ -3240,3 +3237,12 @@ html.is-crt .player-stage::before { content: ""; position: absolute; inset: 0; z
 .fs-tap-go:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #000; }
 .fs-tap-here { min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--text); font: 600 14px var(--mono); text-decoration: underline; cursor: pointer; }
 .player.is-mini .fs-tap, .player.is-pseudo-fs .fs-tap, .player:fullscreen .fs-tap { display: none; }
+
+/* design review 1130: phones. The full-screen veil is the game's cover, so only one play button shows */
+.fs-tap { background-size: cover; background-position: center; }
+/* play next sits right under the player bar on one-column layouts (games/player.js): three small tiles in a row */
+.more-games.is-under-player { margin-top: var(--s-4); }
+.more-games.is-under-player .shelf-head { font-size: var(--fs-16); margin-bottom: var(--s-2); }
+.more-games.is-under-player .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.more-games.is-under-player .game-pitch, .more-games.is-under-player .game-meta, .more-games.is-under-player .game-tags { display: none; }
+.more-games.is-under-player .game-name { font-size: var(--fs-14); line-height: 1.2; }

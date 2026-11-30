@@ -621,3 +621,13 @@ body:has(.desk-bar) .ptimer-done { bottom: 56px; }
 .tt-hi-x:hover, .tt-hi-x:focus-visible { background: rgb(0 0 0 / .14); outline: none; }
 @keyframes tt-hi-in { from { transform: translateY(150%); } }
 @media (prefers-reduced-motion: reduce) { .tt-hi { animation: none; } }
+
+/* design review 1130: keyboard users reach the menu first (the nav now comes before main in every page) and can jump
+   past it. Hidden until it has focus. */
+.skip-link {
+  position: fixed; left: 8px; top: 8px; z-index: 1000;
+  padding: 10px 14px; border-radius: var(--r-md, 8px);
+  background: var(--lime, #b6ff3c); color: var(--carbon, #111); font-weight: 800; text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; outline: 3px solid #fff; outline-offset: 2px; }

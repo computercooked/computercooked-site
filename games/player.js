@@ -133,12 +133,25 @@
     box.className = "fs-tap";
     box.innerHTML = '<button type="button" class="fs-tap-go"><span aria-hidden="true">▶</span> tap to play full screen</button>' +
       '<button type="button" class="fs-tap-here">or play here</button>';
+    // design review 1130: the veil was see-through, so the game's own play button showed through under ours and the
+    // first tap did nothing in the game. Now the veil is solid (the game's cover), so there is one play button
+    var gslug = (/\/games\/([a-z0-9-]+)\//.exec(location.pathname) || [])[1];
+    if (gslug) box.style.backgroundImage = "linear-gradient(rgb(7 8 10 / .55), rgb(7 8 10 / .8)), url(/games/" + gslug + "/cover.png)";
     stage.appendChild(box);
     function gone() { box.remove(); var f = document.getElementById("game-frame"); if (f && f.contentWindow) try { f.contentWindow.focus(); } catch (e) {} }
     box.querySelector(".fs-tap-go").addEventListener("click", function () { gone(); btnFs.click(); });
     box.querySelector(".fs-tap-here").addEventListener("click", function () { try { sessionStorage.setItem("cc-fs-here", "1"); } catch (e) {} gone(); });
     // already fullscreen some other way (the bar's own button): the prompt has done its job
     document.addEventListener("fullscreenchange", function () { if (document.fullscreenElement && box.isConnected) box.remove(); });
+  })();
+
+  /* design review 1130: on a phone "play next" was about two screens down, under the scores and the how-to. On one-column
+     layouts the play-next row moves up to sit right under the player bar (3 games, server-rendered by src/seo.js). */
+  (function () {
+    var more = document.querySelector("[data-more-games]");
+    if (!more || !window.matchMedia || !matchMedia("(max-width: 999px)").matches) return;
+    player.insertAdjacentElement("afterend", more);
+    more.classList.add("is-under-player");
   })();
 
   /* Mini player: scroll down past the game (to the scores, the how-to, more games) and the cabinet shrinks into the

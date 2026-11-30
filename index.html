@@ -53,7 +53,20 @@
   <script>(function(){try{var h=localStorage.getItem('cc-history');if(/[?&]ccdesk=demo(&|$)/.test(location.search)||(h?Object.keys(JSON.parse(h)||{}).length:JSON.parse(localStorage.getItem('cc-recent')||'[]').length))document.documentElement.classList.add('cc-desk')}catch(e){}})()</script>
 </head>
 <body>
-  <main class="home2">
+  <a class="skip-link" href="#main">skip to content</a>
+  <nav class="deck" aria-label="main">
+    <div class="deck-inner">
+      <a class="deck-brand" href="/" aria-label="computer cooked: home"><img src="/assets/logo.svg" alt="" width="28" height="28"><span>computer cooked</span></a>
+      <a class="deck-link deck-home" href="/" data-key="h"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="deck-label">home</span></a>
+      <a class="deck-link" href="/games/" data-key="g"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 7h12a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-2a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 9.5v4M5 11.5h4" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">games</span></a>
+      <a class="deck-link deck-daily" href="/games/daily/" data-key="d"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">daily</span></a>
+      <a class="deck-link" href="/lab/" data-key="l"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 15h10" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">lab</span></a>
+      <a class="deck-link" href="/log/" data-key="k"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h3" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">log</span></a>
+      <button class="deck-cmd" type="button" data-cmd-open aria-haspopup="dialog" aria-label="search (press /)" title="search ( / )"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">search</span><kbd class="deck-key" aria-hidden="true">/</kbd></button>
+      <a class="deck-link deck-account" href="/me/" data-key="m"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label" data-account-label>log in</span></a>
+    </div>
+  </nav>
+  <main id="main" class="home2">
     <!-- K-0044 redesign: the cooked desktop. A living CRT desktop: the computer watches the cursor, the games sit in one
          quick-launch dock (hover one and its clip plays; "surprise me" spins the dock and picks), and the start button
          opens a real start menu. assets/home.js runs it; it works without JS too. -->
@@ -82,7 +95,7 @@
           </a>
           <p class="desk-ctas"><a class="play-btn" id="home-play" href="/games/crash/?ref=landing">play crash ▶</a><a class="ghost-btn" href="/games/" data-games-count>all 16 games</a></p>
           <!-- K-0066: returning players only (html.cc-desk), a nudge down to "your desk" -->
-          <p class="desk-nudge-p"><a class="desk-nudge" id="desk-nudge" href="#home-desk"><img src="/assets/mascot-happy.svg" alt="" width="14" height="20" decoding="async">your desk is warm <span aria-hidden="true">▾</span></a></p>
+          <p class="desk-nudge-p"><a class="desk-nudge" id="desk-nudge" href="#home-desk"><img src="/assets/mascot-happy.svg" alt="" width="14" height="20" decoding="async">keep playing <span aria-hidden="true">▾</span></a></p>
         </div>
       </div>
 
@@ -145,33 +158,6 @@
 
     <!-- "happening now": the weekly challenge and the week's chart are filled in by src/pages.js (hidden when there is
          nothing to show); the dailies card is static and assets/home.js adds today's progress and the countdowns. -->
-    <section class="home-sec now" id="home-now" aria-labelledby="now-heading">
-      <div class="sec-head"><h2 id="now-heading" class="section-label">happening now</h2><a class="text-link" href="/champs/">the wall of epic gamers →</a></div>
-      <div class="now-grid">
-        <a class="now-card now-ch" id="home-ch" href="/games/" hidden></a>
-        <a class="now-card now-ch now-gotd" id="home-gotd" href="/games/" hidden></a>
-        <a class="now-card now-daily" id="home-daily" href="/games/daily/">
-          <span class="now-dots" id="now-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="now-tag">daily 3</span>
-          <strong class="now-title">three quick ones. new every midnight.</strong>
-          <span class="now-meta" id="now-daily-meta">play all three to start a streak.</span>
-          <span class="now-count">new ones in <b class="num" data-until="midnight">a few hours</b></span>
-        </a>
-        <div class="now-card now-top" id="home-top" hidden>
-          <span class="now-tag">top this week</span>
-          <ol class="now-chart" id="home-chart"></ol>
-        </div>
-        <!-- "what should we cook next?": one tap, one vote per device a week (assets/cook.js, src/cook.js) -->
-        <section class="now-card cook-card" data-cook aria-labelledby="home-cook-q"><span class="now-tag cook-tag">vote</span><strong class="now-title cook-q" id="home-cook-q">what should we cook next?</strong><span class="now-meta cook-sub">one tap. the winner gets built next. one vote per device a week.</span><ul class="cook-opts"><li><button type="button" class="cook-opt" data-option="raccoon-heist" aria-pressed="false"><img src="/assets/cook/raccoon-heist.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">raccoon heist</span><span class="cook-pitch">sneak a raccoon past the sight cones. grab the best trash.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li><li><button type="button" class="cook-opt" data-option="fort-knight" aria-pressed="false"><img src="/assets/cook/fort-knight.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">fort knight</span><span class="cook-pitch">close off castles with odd wall pieces, then cannon the ships.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li><li><button type="button" class="cook-opt" data-option="tiny-volcano" aria-pressed="false"><img src="/assets/cook/tiny-volcano.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">tiny volcano</span><span class="cook-pitch">shape an island with lava. the villagers worship or flee.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li><li><button type="button" class="cook-opt" data-option="pond-merge" aria-pressed="false"><img src="/assets/cook/pond-merge.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">pond merge</span><span class="cook-pitch">drop pond creatures that merge up. don't overflow the pond.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li></ul><p class="cook-say" role="status" aria-live="polite"></p></section>
-      </div>
-      <div class="now-crowns" id="home-crowns" hidden>
-        <span class="now-tag">latest crowns</span>
-        <ul class="crown-row" id="home-crown-list"></ul>
-      </div>
-    </section>
-
-
-    <!-- pick a mood: each tile opens the hub with that filter on (/games/?vibe=...). src/pages.js adds covers and counts -->
     <section class="home-sec" id="home-moods" aria-labelledby="mood-heading">
       <div class="sec-head"><h2 id="mood-heading" class="section-label">what are you in the mood for?</h2><a class="text-link" href="/surf/">can't pick? channel surf →</a></div>
       <div class="mood-grid">
@@ -219,6 +205,34 @@
     </section>
 
 
+    <!-- design review 1130: XP, crowns and the vote come after the games, not before them -->
+    <section class="home-sec now" id="home-now" aria-labelledby="now-heading">
+      <div class="sec-head"><h2 id="now-heading" class="section-label">happening now</h2><a class="text-link" href="/champs/">the wall of epic gamers →</a></div>
+      <div class="now-grid">
+        <a class="now-card now-ch" id="home-ch" href="/games/" hidden></a>
+        <a class="now-card now-ch now-gotd" id="home-gotd" href="/games/" hidden></a>
+        <a class="now-card now-daily" id="home-daily" href="/games/daily/">
+          <span class="now-dots" id="now-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="now-tag">daily 3</span>
+          <strong class="now-title">three quick ones. new every midnight.</strong>
+          <span class="now-meta" id="now-daily-meta">play all three to start a streak.</span>
+          <span class="now-count">new ones in <b class="num" data-until="midnight">a few hours</b></span>
+        </a>
+        <div class="now-card now-top" id="home-top" hidden>
+          <span class="now-tag">top this week</span>
+          <ol class="now-chart" id="home-chart"></ol>
+        </div>
+        <!-- "what should we cook next?": one tap, one vote per device a week (assets/cook.js, src/cook.js) -->
+        <section class="now-card cook-card" data-cook aria-labelledby="home-cook-q"><span class="now-tag cook-tag">vote</span><strong class="now-title cook-q" id="home-cook-q">what should we cook next?</strong><span class="now-meta cook-sub">one tap. the winner gets built next. one vote per device a week.</span><ul class="cook-opts"><li><button type="button" class="cook-opt" data-option="raccoon-heist" aria-pressed="false"><img src="/assets/cook/raccoon-heist.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">raccoon heist</span><span class="cook-pitch">sneak a raccoon past the sight cones. grab the best trash.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li><li><button type="button" class="cook-opt" data-option="fort-knight" aria-pressed="false"><img src="/assets/cook/fort-knight.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">fort knight</span><span class="cook-pitch">close off castles with odd wall pieces, then cannon the ships.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li><li><button type="button" class="cook-opt" data-option="tiny-volcano" aria-pressed="false"><img src="/assets/cook/tiny-volcano.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">tiny volcano</span><span class="cook-pitch">shape an island with lava. the villagers worship or flee.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li><li><button type="button" class="cook-opt" data-option="pond-merge" aria-pressed="false"><img src="/assets/cook/pond-merge.svg" alt="" width="64" height="40" decoding="async" loading="lazy"><span class="cook-name">pond merge</span><span class="cook-pitch">drop pond creatures that merge up. don't overflow the pond.</span><span class="cook-bar" aria-hidden="true"><span></span></span><span class="cook-n num" aria-hidden="true"></span></button></li></ul><p class="cook-say" role="status" aria-live="polite"></p></section>
+      </div>
+      <div class="now-crowns" id="home-crowns" hidden>
+        <span class="now-tag">latest crowns</span>
+        <ul class="crown-row" id="home-crown-list"></ul>
+      </div>
+    </section>
+
+
+    <!-- pick a mood: each tile opens the hub with that filter on (/games/?vibe=...). src/pages.js adds covers and counts -->
     <section class="home-sec signup-block" aria-labelledby="signup-heading">
       <h2 id="signup-heading" class="section-label">new games, in your inbox</h2>
       <form class="signup" data-signup data-source="landing" novalidate>
@@ -243,18 +257,6 @@
     <p>© 2026 Computer Cooked · <span class="made-by">made by <a href="https://bushgrowth.com/projects">Bush Development &amp; Growth</a></span></p>
     <p><a href="mailto:hello@computercooked.com">hello@computercooked.com</a> · <a href="/about/">about</a> · <a href="/show/">the show</a> · <a href="/support/">support</a> · <a href="/merch/">merch</a> · <a href="/contact/">contact</a> · <a href="/terms/">terms</a> · <a href="/privacy/">privacy</a></p>
   </footer>
-  <nav class="deck" aria-label="main">
-    <div class="deck-inner">
-      <a class="deck-brand" href="/" aria-label="computer cooked: home"><img src="/assets/logo.svg" alt="" width="28" height="28"><span>computer cooked</span></a>
-      <a class="deck-link deck-home" href="/" data-key="h"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="deck-label">home</span></a>
-      <a class="deck-link" href="/games/" data-key="g"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 7h12a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.6L14 14h-4l-1 1.6A4 4 0 0 1 2 13v-2a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 9.5v4M5 11.5h4" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">games</span></a>
-      <a class="deck-link deck-daily" href="/games/daily/" data-key="d"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">daily</span></a>
-      <a class="deck-link" href="/lab/" data-key="l"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 15h10" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">lab</span></a>
-      <a class="deck-link" href="/log/" data-key="k"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h14v16H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9h6M9 13h6M9 17h3" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">log</span></a>
-      <button class="deck-cmd" type="button" data-cmd-open aria-haspopup="dialog" aria-label="search (press /)" title="search ( / )"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label">search</span><kbd class="deck-key" aria-hidden="true">/</kbd></button>
-      <a class="deck-link deck-account" href="/me/" data-key="m"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="deck-label" data-account-label>log in</span></a>
-    </div>
-  </nav>
   <script src="/assets/mascot.js" defer></script>
   <script src="/assets/tip.js" defer></script>
   <script src="/assets/daily3.js" defer></script>

@@ -10,5 +10,6 @@
   "tags": ["daily", "puzzle", "sliding puzzle", "brain", "1 player", "halloween"],
   "max_score_per_sec": 20,
   "score_slack": 1600,
-  "max_score": 1549
+  "max_score": 1549,
+  "results": "quiet"
 }

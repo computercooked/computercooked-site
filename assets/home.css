@@ -521,3 +521,18 @@ html[data-wall="hills"] .desk-glow { background: radial-gradient(circle, rgba(25
 .gary-toast img { flex: none; width: 34px; height: 48px; image-rendering: pixelated; }
 @media (max-width: 767px) { .gary-toast { bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom, 0px) + 12px); } }
 @media (prefers-reduced-motion: reduce) { .gary-toast, .gary-toast.on { transform: none; transition: none; } }
+
+/* design review 1130: on a short phone screen the play button sat under the tab bar. Shrink the computer, drop the
+   typed prompt and (on the shortest screens) the reel, so play + all games sit above the bar without scrolling */
+@media (max-width: 899px) and (max-height: 780px) {
+  .desk { padding-top: var(--s-3); gap: var(--s-3); }
+  .desk-pc { width: 86px; }
+  .desk-bubble { width: 92px; font-size: 10px; padding: 5px 6px; }
+  .desk-prompt { display: none; }
+  .desk-title { font-size: clamp(26px, 7.4vw, 34px); }
+}
+@media (max-width: 899px) and (max-height: 620px) {
+  .desk-pc { width: 64px; }
+  .desk-bubble { display: none; }
+  .desk-reel, .desk-now { display: none; }
+}
