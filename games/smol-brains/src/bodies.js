@@ -411,7 +411,7 @@
           fin = SB.clamp01((fe - 0.45 - 0.3 * f) / 0.7);
           for (var ft = 0; ft < 5 && fin > 0.03; ft++) {
             var fa = ft * 1.257 + s.id, fr = ft ? 0.13 * f : 0, fk = 0.75 + 0.25 * Math.sin(t * (9 + ft * 2.3) + ft * 1.7) + 0.12 * Math.sin(t * 17.1 + ft);
-            part("s:flame", Math.cos(fa) * fr, 0, Math.sin(fa) * fr, fa + t * 0.5, Math.sin(t * 3.1 + ft) * 0.12, Math.sin(t * 2.3 + ft * 2) * 0.14, f * (ft ? 0.42 : 0.6), f * (ft ? 0.75 : 1.05) * fk * fin, f * (ft ? 0.42 : 0.6), null, [0, 0.15, 0]);
+            part("s:flame", Math.cos(fa) * fr, 0, Math.sin(fa) * fr, fa + t * 0.5, Math.sin(t * 3.1 + ft) * 0.12, Math.sin(t * 2.3 + ft * 2) * 0.14, f * (ft ? 0.5 : 0.7), f * (ft ? 1.0 : 1.45) * fk * fin, f * (ft ? 0.5 : 0.7), null, [0, 0.15, 0]); // (QA round 7: taller, so a new fire reads over its logs and stones by day)
           }
         } else if (s.kind === "campfire") { part("s:flame", 0, 0, 0, 0, 0, 0, f, f * fl, f, null, [0, 0.15, 0]); part("s:flame", 0.12, 0, -0.08, 1.3, 0, 0.15, f * 0.6, f * 0.8 * (2 - fl), f * 0.6, null, [0, 0.15, 0]); }
         else part("s:flame", 0, 0.05, 0.72, 0, 0, 0, 0.5, 0.45 * fl, 0.4, null, [0, 0.15, 0]);
