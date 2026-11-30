@@ -9,7 +9,7 @@ function n(g,k){return(g.quests&&g.quests.n&&g.quests.n[k])||0;}
 function A(g,k){return g.achievements&&g.achievements[k]?1:0;}
 function tricks(){return SB.Tricks;}
 Q.CHAPTERS=[
-{id:"sparks",name:"first sparks",bonus:5,quests:[
+{id:"sparks",name:"first sparks",bonus:5,line:"the sleepers are awake, and they remember nothing. a trick, a word, a meal: every lesson is a spark.",quests:[
 {id:"trick1",icon:"🎓",t:"teach a smol its first trick",pay:3,go:"tricks",
 how:"tap a smol → 🎓 tricks. pick one, press “set it up”, then tickle or tap at the right moment.",get:function(g){return[Math.min(1,g.stats.tricks||0),1];}},
 {id:"word1",icon:"💬",t:"teach a first word",pay:2,go:"talk",
@@ -19,7 +19,7 @@ how:"tap a smol → 👁 possess. the first time is free. wasd or the thumbstick
 {id:"poveat",icon:"😋",t:"eat something while possessing a smol",pay:2,go:"possess",
 how:"possess a smol, walk up to food and press E (or the big button). what you do, it learns.",get:function(g){return[Math.min(1,n(g,"povEat")),1];}}
 ]},
-{id:"grow",name:"growing up",bonus:6,quests:[
+{id:"grow",name:"growing up",bonus:6,line:"the camp needs more hands than three. explore the island, grant their small wishes, and wait for an egg.",quests:[
 {id:"tricks3",icon:"🎓",t:"your smols know 3 different tricks",pay:4,go:"tricks",
 how:"each smol learns on its own. try “come when called” and “leave red shrooms alone”.",get:function(g){return[Math.min(3,tricks()?tricks().colony(g).kinds:0),3];}},
 {id:"explore2",icon:"🧭",t:"find 2 new places",pay:3,
@@ -29,7 +29,7 @@ how:"little smols wish for things (the 💭 bubble). do what it asks with ✋ gr
 {id:"egg1",icon:"🥚",t:"a new smol hatches",pay:4,
 how:"grown-ups who are fed, rested and happy fall in love. a wild egg may turn up too.",get:function(g){return[Math.min(1,Math.max(g.stats.born||0,(g.stats.hatched||0)-2)),1];}}
 ]},
-{id:"family",name:"a family",bonus:8,quests:[
+{id:"family",name:"a family",bonus:8,line:"children remember a little more than their parents did. teach them well and brains grow back.",quests:[
 {id:"smart5",icon:"🧠",t:"one smol knows 5 tricks",pay:5,go:"tricks",
 how:"pick your cleverest smol and keep training it. watch the meters: lessons can undo each other.",get:function(g){return[Math.min(5,tricks()?tricks().best(g):0),5];}},
 {id:"critter",icon:"🦎",t:"evolve into critters",pay:5,
@@ -37,7 +37,7 @@ how:"kids inherit a mix of their parents plus what the parents practised (the +�
 {id:"gen3",icon:"🌳",t:"a grandchild hatches",pay:5,
 how:"generation 3: the kids of your first kids.",get:function(g){return[(g.stats.maxGen||1)>=3?1:0,1];}}
 ]},
-{id:"hands",name:"hands",bonus:10,quests:[
+{id:"hands",name:"hands",bonus:10,line:"with hands, smols can make things. and they aren't the only ones who washed up here.",quests:[
 {id:"tooluser",icon:"🤲",t:"evolve into tool-users",pay:6,
 how:"smols that carry things a lot have kids with hands.",get:function(g){return[maxTier(g)>=2?1:0,1];}},
 {id:"idea1",icon:"💡",t:"a smol invents an idea",pay:5,
@@ -47,7 +47,7 @@ how:"survivors from other pods walk up to the village. say yes.",get:function(g)
 {id:"povtool",icon:"🪓",t:"possess a tool-user and make a tool",pay:6,go:"possess",
 how:"possess a smol with hands. the first-time guide walks you from a stick to a campfire.",get:function(g){return[Math.min(1,n(g,"povTool")),1];}}
 ]},
-{id:"builders",name:"builders",bonus:12,quests:[
+{id:"builders",name:"builders",bonus:12,line:"a fire and a lean-to won't do forever. time for a real village, with roofs that keep the rain out.",quests:[
 {id:"tribe",icon:"🔥",t:"become a tribe",pay:6,
 how:"tribe smols talk, pray and pass ideas on.",get:function(g){return[maxTier(g)>=3?1:0,1];}},
 {id:"prayer1",icon:"🙏",t:"answer a prayer with the right miracle",pay:5,
@@ -59,7 +59,7 @@ how:"builders build when they need something. 🚩 orders → blueprints asks fo
 {id:"village",icon:"🏘",t:"found a village",pay:8,
 how:"huts around a campfire.",get:function(g){return[A(g,"village"),1];}}
 ]},
-{id:"thought",name:"the beacon",bonus:20,quests:[
+{id:"thought",name:"the beacon",bonus:20,line:"the old crew planned a lighthouse, bright enough for the other arks to see far out at sea. build the beacon.",quests:[
 {id:"thinker",icon:"🤓",t:"evolve into thinkers",pay:8,get:function(g){return[maxTier(g)>=5?1:0,1];},how:"big brains: lots of teaching, writing and story poles."},
 {id:"ascended",icon:"🌟",t:"evolve into the ascended",pay:10,get:function(g){return[maxTier(g)>=6?1:0,1];},how:"the last step. bless eggs toward 🌟 glow."},
 {id:"spire",icon:"✨",t:"raise the beacon",pay:20,get:function(g){return[A(g,"bigthought"),1];},how:"the steps are listed under “also”, below these goals."}
