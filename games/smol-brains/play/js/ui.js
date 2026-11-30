@@ -1900,10 +1900,10 @@ UI.replayIntro=function(){closeModal();closeSheet();if(SB.Intro)SB.Intro.play({n
 function landing(){
 var T=game.world.T,nest=T.nest;
 var qk=((game.settings&&game.settings.world&&game.settings.world.quirks)||[]).map(function(k){return SB.QUIRKS&&SB.QUIRKS[k];}).filter(Boolean)[0];
-var title=h("div",{class:"title"},[h("h1",{html:"smol<br><span>brains</span>"}),h("p",null,game.wname?game.wname+": an island on no map.":"an island on no map."),h("p",{class:"quirk"},"one pod came down in one piece. wake them."),qk?h("p",{class:"quirk",html:qk.icon+" <b>"+esc(qk.name)+"</b>: "+esc(qk.desc)}):null]);
+var title=h("div",{class:"title"},[h("h1",{html:"smol<br><span>brains</span>"}),h("p",null,game.wname?game.wname+": an island on no map.":"an island on no map."),h("p",{class:"quirk"},"a pod washed up on the beach. wake them."),qk?h("p",{class:"quirk",html:qk.icon+" <b>"+esc(qk.name)+"</b>: "+esc(qk.desc)}):null]);
 root.appendChild(title);
 R.camera.x=T.N/2;R.camera.z=T.N/2+20;R.camera.zoom=R.camera.tZoom=95;R.camera.yaw=R.camera.tYaw=-0.9;
-R.cinematic({dur:SB.Game.quickStart?2.4:4.5,x0:T.N/2,zz0:T.N/2+20,x1:nest.x,zz1:nest.z,z0:95,z1:5.5,yaw0:-0.9,yaw1:0.35,skippable:true,done:function(){
+R.cinematic({dur:SB.Game.quickStart||(SB.FirstNight&&SB.FirstNight.wants(game))?2.4:4.5,x0:T.N/2,zz0:T.N/2+20,x1:nest.x,zz1:nest.z,z0:95,z1:5.5,yaw0:-0.9,yaw1:0.35,skippable:true,done:function(){
 title.classList.add("out");setTimeout(function(){title.remove();},1000);
 el.hud.classList.remove("hide");el.tools.classList.remove("hide");
 state.introRunning=false;
@@ -1988,8 +1988,16 @@ return{x:best.x,y:SB.World.groundY(game.world,best.x,best.z)+0.9,z:best.z};
 return null;
 }
 UI.tutTarget=tutTarget;
+function fnTarget(){
+var FN=SB.FirstNight;
+if(!FN||!FN.active||!FN.active(game)||(SB.Possess&&SB.Possess.active)||el.modal)return null;
+var st=FN.state(game),pip=FN.pip(game);
+if(!pip||!pip.alive||!st||st.s==="dawn"||st.s==="won")return null;
+return{x:pip.x,y:(pip.y||SB.World.groundY(game.world,pip.x,pip.z))+1.7,z:pip.z};
+}
 function tutPoint(){
-var t=tutTarget();
+var t=tutTarget()||fnTarget();
+if(SB.Render)SB.Render.focus=t?{x:t.x,z:t.z,r:3}:null;
 if(!t||!R.project){if(el.tutpt)el.tutpt.classList.remove("on");return;}
 if(!el.tutpt){el.tutpt=h("div",{class:"tutpt"},"▼");root.appendChild(el.tutpt);}
 var p=R.project(t.x,t.y,t.z),W=window.innerWidth,H=window.innerHeight;
@@ -2470,7 +2478,7 @@ if(n)float(d.c,(n>0?"+":"")+n+"%",n>0?"up":"down");
 });
 on("trickForgot",function(d){toast("💭 "+esc(d.c.name)+" forgot how to "+esc(d.trick.name)+". lessons can undo each other.");});
 on("questDone",function(d){toast("✅ <b>"+esc(d.q.t)+"</b> · +"+d.q.pay+" ✨","ach",4500);if(SB.Audio&&SB.Audio.play)SB.Audio.play("chime");goalKey="";});
-on("chapterDone",function(d){moment("📖","chapter "+(d.ch.i+1)+(d.outgrown?" is behind you":" done!"),(d.next?"next: "+d.next.name:"every chapter finished")+(d.outgrown?" · your smols outgrew it":" · +"+d.ch.bonus+" ✨"),"",true);goalKey="";});
+on("chapterDone",function(d){moment("📖","chapter "+(d.ch.i+1)+(d.outgrown?" is behind you":" done!"),(d.next?"next: "+d.next.name+(d.next.line?". "+d.next.line:""):"every chapter finished")+(d.outgrown?" · your smols outgrew it":" · +"+d.ch.bonus+" ✨"),"",true);goalKey="";});
 on("learnWord",function(d){
 if(d.c.species!=="smol")return;
 if(game.stats.wordsTaught===1)moment("💬","first word!","“"+d.word+"!” "+d.c.name+" learned a word. you did that.");

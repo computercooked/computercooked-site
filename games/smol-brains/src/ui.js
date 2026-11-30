@@ -2060,7 +2060,7 @@
     var title = h("div", { class: "title" }, [h("h1", { html: "smol<br><span>brains</span>" }), h("p", null, game.wname ? game.wname + ": an island on no map." : "an island on no map."), h("p", { class: "quirk" }, "a pod washed up on the beach. wake them."), qk ? h("p", { class: "quirk", html: qk.icon + " <b>" + esc(qk.name) + "</b>: " + esc(qk.desc) }) : null]);
     root.appendChild(title);
     R.camera.x = T.N / 2; R.camera.z = T.N / 2 + 20; R.camera.zoom = R.camera.tZoom = 95; R.camera.yaw = R.camera.tYaw = -0.9;
-    R.cinematic({ dur: SB.Game.quickStart || (SB.FirstNight && SB.FirstNight.wants(game)) ? 2.4 : 4.5, // 4.56: after the film, a short drop into Pip (QA: the way into play felt long) x0: T.N / 2, zz0: T.N / 2 + 20, x1: nest.x, zz1: nest.z, z0: 95, z1: 5.5, yaw0: -0.9, yaw1: 0.35, skippable: true, done: function () {
+    R.cinematic({ dur: SB.Game.quickStart || (SB.FirstNight && SB.FirstNight.wants(game)) ? 2.4 : 4.5, /* 4.56: after the film, a short drop into Pip (QA: the way into play felt long) */ x0: T.N / 2, zz0: T.N / 2 + 20, x1: nest.x, zz1: nest.z, z0: 95, z1: 5.5, yaw0: -0.9, yaw1: 0.35, skippable: true, done: function () {
       title.classList.add("out"); setTimeout(function () { title.remove(); }, 1000);
       el.hud.classList.remove("hide"); el.tools.classList.remove("hide");
       state.introRunning = false;
@@ -2156,7 +2156,7 @@
   // 4.56 (QA first look: the sky view had no quest marker): on the first day, the arrow stands over Pip, since that day's goals are done from inside Pip
   function fnTarget() {
     var FN = SB.FirstNight;
-    if (!FN || !FN.active || !FN.active(game) || (SB.Possess && SB.Possess.active) || el.modal || !el.coach) return null;
+    if (!FN || !FN.active || !FN.active(game) || (SB.Possess && SB.Possess.active) || el.modal) return null;
     var st = FN.state(game), pip = FN.pip(game);
     if (!pip || !pip.alive || !st || st.s === "dawn" || st.s === "won") return null;
     return { x: pip.x, y: (pip.y || SB.World.groundY(game.world, pip.x, pip.z)) + 1.7, z: pip.z };
