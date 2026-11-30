@@ -52,10 +52,32 @@
         // only a player whose account copy is already merged in writes through cc-sdk. A guest's progress stays in this
         // game's own key: cc-sdk pushes unsynced device saves on login and the server keeps the newer one, which would
         // let a fresh device overwrite an account's progress before this layer could merge it
-        var c = cc(); if (c && api.user && merged === api.user.id) { try { return c.save(slot, api.data); } catch (e) {} }
+        var c = cc(); if (c && api.user && merged === api.user.id) {
+          // pull-merge-push: the server keeps whichever copy is NEWER, so a device that hasn't reloaded since another
+          // device saved would otherwise replace that progress. Merging the account's copy in first keeps the account a
+          // union of every device (dt-save-regression: offline/second-device cases). One read per save, saves are rare.
+          var uid = api.user.id;
+          chain = chain.then(function () { return readAccount(); }).then(function (acct) {
+            if (acct && api.user && api.user.id === uid) {
+              var before = key(api.data), m = mergeAll([api.data, acct]);
+              if (key(m) !== before) { m.at = Date.now(); api.data = m; lsSet(o.legacyKey || "ccp:" + slot, m); if (typeof o.onChange === "function") { try { o.onChange(m, "sync"); } catch (e) {} } }
+            }
+            try { return c.save(slot, api.data); } catch (e) { return { local: true, cloud: false }; }
+          });
+          return chain;
+        }
         return Promise.resolve({ local: true, cloud: false });
       }
     };
+    var chain = Promise.resolve();
+    function key(d) { var t = d.at; d.at = 0; var s = JSON.stringify(d); d.at = t; return s; }
+    // the account's own copy: data, null (none yet) or undefined (couldn't read it)
+    function readAccount() {
+      if (!api.user || !game) return Promise.resolve(undefined);
+      return fetch("/api/saves/" + game + "/" + slot, { credentials: "same-origin" })
+        .then(function (r) { return r.ok ? r.json() : undefined; }).then(function (j) { return j === undefined ? undefined : j && j.save ? j.save.data : null; })
+        .catch(function () { return undefined; });
+    }
     var merged = null; // the account id whose copy has been merged into api.data
     function sync(why) { // pull every copy, merge, keep it, push it
       var c = cc(), legacy = lsGet(o.legacyKey || "ccp:" + slot), forUser = api.user ? api.user.id : null;
@@ -65,12 +87,9 @@
       // cc.load returns only the newer of this device's copy and the account's; read the account's own copy as well, so
       // progress made on another device is merged in even when this device saved more recently
       // undefined = the account could not be read (offline): progress keeps saving on this device and merges next time
-      var acct = forUser && game ? fetch("/api/saves/" + game + "/" + slot, { credentials: "same-origin" })
-        .then(function (r) { return r.ok ? r.json() : undefined; }).then(function (j) { return j === undefined ? undefined : j && j.save ? j.save.data : null; })
-        .catch(function () { return undefined; }) : Promise.resolve(undefined);
+      var acct = forUser ? readAccount() : Promise.resolve(undefined);
       return Promise.all([cloud, acct]).then(function (got) {
         var fromCc = got[0], fromAcct = got[1];
-        var key = function (d) { var t = d.at; d.at = 0; var s = JSON.stringify(d); d.at = t; return s; };
         var before = key(api.data);
         api.data = mergeAll([api.data, legacy, fromCc, fromAcct]);
         var changed = key(api.data) !== before;

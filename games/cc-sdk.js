@@ -77,7 +77,10 @@
   window.addEventListener("storage", function (e) { if (e.key === "cc-user-change") fetchUser(); });
 
   var pend = {}; // slot -> {timer, last}
-  function cloudPut(slot) {
+  // the server allows ~2 writes / 10 s per account and slot, counted across ALL the player's devices. A write refused
+  // with 429 is tried again after the gap (up to 3 times), so a device that saved while another one did still reaches
+  // the account (dt-save-regression F3: without this, a merged save stayed on the device until its next save)
+  function cloudPut(slot, tries) {
     var p = pend[slot] || (pend[slot] = { timer: null, last: 0 });
     if (p.timer) return p.promise;
     var wait = Math.max(0, p.last + CLOUD_GAP - Date.now());
@@ -90,7 +93,11 @@
           method: "PUT", credentials: "same-origin", keepalive: o.n < 60000,
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ data: o.d, updated_at: o.t, version: o.v || null })
-        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        }).then(function (r) {
+          if (r.status === 429 && (tries || 0) < 3) { p.last = Date.now() + Math.random() * 2000; return { retry: true }; }
+          return r.ok ? r.json() : null;
+        }).then(function (j) {
+          if (j && j.retry) { resolve(cloudPut(slot, (tries || 0) + 1)); return; }
           var ok = !!(j && j.ok);
           if (ok) { var cur = readLocal(slot); if (cur && cur.t === o.t) { cur.c = 1; writeLocal(slot, cur); } }
           status(ok ? "cloud" : "local");
