@@ -53,6 +53,7 @@
   C.ROUTE_STALL = 8; // 4.48: seconds on a route without reaching a step or nearing the next one before it is dropped
   C.ROUTE_FAR = 25; // 4.49: a route to food over this many paces, and over twice the straight line, is "the long way round"
   C.ROUTE_REACH = 2.5; // 4.49: the longest way round a smol takes for one food: its nose's reach times this
+  C.GRAB_HUNGER = 0.9; C.GRAB_R = 2.5; C.GRAB_RETRY = 20; // 4.55: a smol starving past this takes free food within this many paces, given up on or not, claimed or not (one try per food per GRAB_RETRY s)
   C.ROUTE_KEPT = 60; // 4.49: seconds a smol remembers how long the way to a food was
   C.WADE_MOVED = 2; C.WADE_REST = 180; // 4.48: a minute's wading that moved it under two steps is given up, and not tried again for three minutes
   C.WADE_AFTER = 2; // 4.40: a starving smol wades after two meals it could not walk to (it was three: on island 23 the third try ended five seconds before one died, its food across a stream)
@@ -835,8 +836,21 @@
   // 4.49: how long the way to a food was when this smol last planned a route to it (paces; 0 when it does not know)
   function routeKnown(c, id, game) { var r = c.routeOf && c.routeOf[id]; return r && game.time - r.t < C.ROUTE_KEPT ? r.len : 0; }
   C.routeKnown = routeKnown;
+  // 4.55: food right in front of a starving smol. Every starvation since 4.50 (and 4.54's four) died walking among
+  // food a few paces off that it had marked "gave up on it" or that another smol had claimed; two came within an arm's
+  // length of an apple and walked on. Past C.GRAB_HUNGER it takes any free food within C.GRAB_R paces, marks or not.
+  // Each food gets one such try per C.GRAB_RETRY seconds, so food it truly cannot reach still leads on to wading
+  function grabFood(c, game) {
+    if (c.species !== "smol" || c._pov || c.chem.hunger <= C.GRAB_HUNGER) return null;
+    var gt = c.grabTried || (c.grabTried = {});
+    return SB.World.nearestItem(game.world, c.x, c.z, C.GRAB_R, function (o) { return o.noun === "food" && o.heldBy == null && !(o.data && (o.data.rotten || o.data.forbid)) && !(c.diet && c.diet[o.kind]) && !cannotStand(c, o, game) && !(gt[o.id] != null && game.time - gt[o.id] < C.GRAB_RETRY); });
+  }
+  function grabbed(c, o, game) { var gt = c.grabTried || (c.grabTried = {}), k; for (k in gt) if (game.time - gt[k] >= C.GRAB_RETRY) delete gt[k]; gt[o.id] = game.time; }
+  C.grabFood = grabFood;
   function sniffFood(c, game) {
     var reach = nose(c);
+    var near = grabFood(c, game);
+    if (near) { grabbed(c, near, game); return near; }
     function fine(o) { return o.noun === "food" && o.heldBy == null && !(o.data && (o.data.rotten || o.data.forbid)) && !(c.diet && c.diet[o.kind]) && !isUnreachable(c, o.id, game) && !cannotStand(c, o, game) && !(o.starveFor && o.starveFor.id !== c.id && game.time - o.starveFor.t < 25); }
     var it = SB.World.nearestItem(game.world, c.x, c.z, reach, fine);
     // 4.49: the nearest food as the crow flies can be a long walk round a pond or a cliff. Once the smol has found that
@@ -1056,6 +1070,14 @@
       if (tgt.type === "item" && tgt.ref.heldBy === c.id) reach = 99;
       var dist = SB.dist(tgt.x, tgt.z, c.x, c.z);
       if (a.bedSeek) reach = 0.4;
+      // 4.55: starving, on its way to one food, and another lies within reach of a step or two: that one first
+      if (dist > reach && a.verb === V.eat && !a.grabbed) {
+        var gf = grabFood(c, game);
+        if (gf && !(tgt.type === "item" && tgt.ref === gf) && SB.dist(gf.x, gf.z, c.x, c.z) < dist) {
+          var gst = { type: "item", id: gf.id }, gsr = resolve(game, gst);
+          if (gsr) { grabbed(c, gf, game); c.path = null; c.pathTried = false; startAction(c, game, V.eat, gst, gsr, "food"); claimFood(c, gf, game); c.action.grabbed = true; return; }
+        }
+      }
       if (dist > reach) {
         // aim for the edge of the target, not its centre
         var gx = tgt.x + (c.x - tgt.x) / (dist || 1) * (reach - 0.05), gz = tgt.z + (c.z - tgt.z) / (dist || 1) * (reach - 0.05);
