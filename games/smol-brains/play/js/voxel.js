@@ -257,7 +257,7 @@ fr.rect=function(x,y,w,h,c,t){for(var j=0;j<h;j++)for(var i=0;i<w;i++)fr.px(x+i,
 var o={e1:g.e1,e2:g.e2,ey:g.ey,es:g.es,mx:g.mx,my:g.my,grown:S.grown,face:mood||S.face||"neutral",eyeT:S.eyeT,elder:S.elder,cheeks:S.lk.cheeks,dark:S.dark,outline:S.outline,grump:S.grump,glasses:S.tier===5&&!S.grump};
 if(model.upright)PX.paintFace(fr,fi,o);else PX.cuteFace(fr,fi,o);
 if(o.glasses)PX.glasses(fr,g.e1,g.e2,g.ey,g.es);
-if(R.voxel)glowEyes(f,F,g,fi,S);
+if(R.voxel||S.grump)glowEyes(f,F,g,fi,S);
 var q=[],EPS=0.06;
 for(var y=0;y<F;y++)for(var x=0;x<F;x++){
 var i=(y*F+x)*4;
@@ -285,9 +285,9 @@ var EYE_GLOW=[255,247,214],EYE_GRUMP=[255,64,52];
 function glowEyes(f,F,g,fi,S){
 var FR=SB.Pixel.FR;
 if(fi===FR.blink||fi===FR.sleep||fi===FR.happy)return;
-var c=S.grump?EYE_GRUMP:EYE_GLOW,h=Math.max(2,g.es),y0=fi===FR.scared?g.ey-1:g.ey;
+var c=S.grump?EYE_GRUMP:EYE_GLOW,h=Math.max(S.grump?3:2,g.es),y0=fi===FR.scared?g.ey-1:g.ey,ew=S.grump?3:2;
 [g.e1,g.e2].forEach(function(ex){
-for(var y=y0;y<g.ey+h;y++)for(var x=ex;x<ex+2;x++){
+for(var y=y0;y<g.ey+h;y++)for(var x=ex-(ew>2&&ex<16?1:0);x<ex+2+(ew>2&&ex>=16?1:0);x++){
 if(x<0||y<0||x>=F||y>=F)continue;
 var i=(y*F+x)*4;
 f.d[i]=c[0];f.d[i+1]=c[1];f.d[i+2]=c[2];f.d[i+3]=255;f.tag[y*F+x]=9;
@@ -625,7 +625,7 @@ if(m.grump&&pov)scale*=1.3;
 if(big){scale*=1.25;R.light(x,y+0.6,z,5,big[0]/255,big[1]/255,big[2]/255);}
 c._vxH=m.height*scale;
 list.push({m:m,f:fm,x:x,y:y+hop*scale,z:z,face:face,s:scale,a:[legSw,wag,flap,ear],arm:[armL,armR],b:[SB.clamp(sq,-0.35,0.45),SB.clamp(lean,-0.6,0.6),bob,roll],
-alpha:alpha,cut:cut,glow:(c.look.glow?0.35+c.look.glow*0.4:0)+(big?0.5:0),flash:an.flash||0,grey:c.corpse?1:0,
+alpha:alpha,cut:cut,glow:(c.look.glow?0.35+c.look.glow*0.4:0)+(big?0.5:0)+(m.grump&&pov?0.22*SB.Render.env.night:0),flash:an.flash||0,grey:c.corpse?1:0,
 id:(6+Math.floor(SB.hash(c.id,3,9)*240))/255});
 if(R.project){var p0=R.project(x,y,z,pp0),p1=R.project(x,y+m.height*scale,z,pp1);c._pxH=Math.max(8,p0.y-p1.y+6);}
 return true;
