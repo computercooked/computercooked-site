@@ -342,7 +342,7 @@
     var fns = s.firstNight && SB.FirstNight && SB.FirstNight.state(s.game), fnChase = !!fns && (fns.s === "lurk" || fns.s === "chase" || fns.s === "dusk");
     if (fnChase || s.nightChase) setTimeout(function () { HUD.beat("you are " + c.name, fnChase ? (fns.lit ? "get back to the fire!" : "run! grab sticks, light the nest") : "run for light: a fire, a torch, the nest", true); }, 400); // the first night and night chases: a beat, not a card over the grump
     else {
-    var introP = s.firstNight ? "your pod came down hard, and you were thrown clear. you slept longer than anyone can count, and you're starving. <b>follow the marker.</b>"
+    var introP = s.firstNight ? "your pod washed up on this beach, and you were the first one out. you slept longer than anyone can count, and you're starving. <b>follow the marker.</b>"
       : "no miracles down here. keep your hearts and drumsticks up, stay warm, and be somewhere safe when night comes.";
     hud.intro = root.appendChild(el("div", "intro", "<h2>you are " + esc(c.name) + "</h2><p>" + introP + "</p><p style='font-size:13px;line-height:2.1'>" + intro + "</p>"));
     hud.intro.addEventListener("pointerdown", function () { fadeIntro(); });

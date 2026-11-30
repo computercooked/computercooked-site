@@ -1255,11 +1255,11 @@
   ];
   // 4.23: the first day, played in Pip's eyes (firstnight.js drives it; this is the list on screen)
   P.OPEN_QUEST = [
-    { id: "eat", text: "find something to eat", tip: "you slept for a very long time and you're starving. follow the marker to the berry bush and click it" },
-    { id: "pod", text: "wake the others", tip: "two more sleepers are still inside the pod. walk back to it and click it until it opens" },
-    { id: "sticks", text: "gather 2 sticks", tip: "the sun is getting low. walk over the sticks (follow the markers)" },
-    { id: "fire", text: "light a fire at the nest", tip: "carry the sticks to the nest. things in the dark are afraid of light" },
-    { id: "night", text: "make it to morning", tip: "stay close to the fire. if something comes for you, lead it into the light" }
+    { id: "eat", text: "find something to eat", tip: "you slept a very long time and you're starving. follow the marker to the berry bush and click it" },
+    { id: "pod", text: "wake the others", tip: "two more sleepers are still curled up in the pod. walk back and knock on it (click) until it opens" },
+    { id: "sticks", text: "gather 2 sticks", tip: "the sun is getting low, and grumps come out after dark. walk over 2 sticks (follow the markers)" },
+    { id: "fire", text: "light a fire at the nest", tip: "carry the sticks home to the nest. grumps hate a warm light" },
+    { id: "night", text: "make it to morning", tip: "stay by the fire. if a grump comes for you, lead it into the light" }
   ];
   function openStart() {
     var FN = SB.FirstNight, st = FN && FN.state(S.game);

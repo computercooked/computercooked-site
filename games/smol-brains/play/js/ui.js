@@ -299,7 +299,7 @@ if(SB.Loot&&SB.Loot.unopened){var nch=SB.Loot.unopened(g);if(nch)add("🧰 "+nch
 if(SB.Ext)SB.Ext.goals(g,add);
 var bn=SB.Bosses&&SB.Bosses.next?SB.Bosses.next(g):null;
 if(bn)add(bn.boss.icon+" "+bn.boss.name+", a grump captain, "+(bn.found?"lairs to the "+bn.where:"is dug in somewhere to the "+bn.where)+". f\u200cight it as a smol, with "+bn.boss.needs,bn.tries?"tries: "+bn.tries:"",false,1);
-if(!A.hatch)add(g.world.items.some(function(o){return o.data&&o.data.pod;})?"tap the crashed pod to open it":"tap the glowing egg to warm it 🥚","");
+if(!A.hatch)add(g.world.items.some(function(o){return o.data&&o.data.pod;})?"tap the washed-up pod to open it":"tap the glowing egg to warm it 🥚","");
 else if(!A.word1&&!g.ngPlus)add("teach a first word: 💬 talk, pick “food”, tap food near a smol (a few times, slowly)","");
 if(A.hatch&&!A.tickle&&!g.ngPlus)add("tickle a smol when it does something good 🪶","");
 if(A.hatch&&!A.egg){
@@ -1739,7 +1739,7 @@ body.appendChild(h("div",{class:"btnrow"},[["auto","auto"],["1","normal"],["1.2"
 if(SB.Save.loadV1())body.appendChild(h("p",{class:"note"},"your old valley save (v1) is still kept safe on this device."));
 }
 function tabHelp(body){
-body.innerHTML="<p><b class='lime'>the story so far</b>: the ark <b>Lantern</b> was carrying the last smols, fast asleep in pods, toward a new home. grumps live in the dark between the stars and hate light, and the ark was the brightest light there was. they caught it above this island, and it broke apart. <b>you are the Lantern</b>: the ark's guiding light. the ship is gone, so you have no body, but one pod came down in one piece. the long sleep took everything the smols knew (that's why their brains are smol), so you teach them again. you can watch over them from the sky and nudge them, or <b>lend your light</b> to one smol at a time (👁 possess) and do things with its hands; what you do in there, it remembers. every memory a smol wins back is an <b>ember</b> that makes you burn brighter. <b>grumps</b> came down with the wreck too. they hunt at night, and they can't stand a fire. the goal: wake the other pods, raise a people, and build a <b>beacon</b> tall enough to be seen from the sky.</p>"+
+body.innerHTML="<p><b class='lime'>the story so far</b>: the ark <b>Lantern</b>, a big wooden sailing ship, was carrying the last smols across the sea, fast asleep in their pods, looking for somewhere green. its great lamp kept the dark off. grumps live in the dark and hate a warm light, and one night they came with a storm, put the lamp out and drove the ark onto the rocks of this island. its pods washed ashore. <b>you are the Lantern</b>: the last little flame of that lamp. a flame has no hands, but you can <b>lend your light</b> to one smol at a time (👁 possess) and do things with its hands; what you do in there, it remembers. or rise up and watch over them all from the sky. the long sleep took everything the smols knew (that's why their brains are smol), so you teach them again. every memory a smol wins back is an <b>ember</b> that makes you burn brighter. <b>grumps</b> hunt at night, and they can't stand a fire. the goal: make this island a home, find the other pods along the shore, and build a <b>beacon</b>, a lighthouse bright enough for the other arks to see from far out at sea.</p>"+
 "<p><b class='lime'>smol brains</b> is an island of tiny creatures with real neural-network brains. you don't control them. you raise them.</p>"+
 "<p><b class='lime'>your role</b>: you're their god. smols decide everything themselves, by trial and error. you nudge: reward the good stuff, scold the bad, teach words, move things around, and spend sparks on miracles when they pray. the goals list (top left) always says what's next.</p>"+
 "<p><b class='lime'>food & survival</b>: smols forage berries, apples, sunroots, gourds, honey and more. hunger, cold, sickness, grumps at night and deep water can kill them. once they're builders, farms feed the colony through winter. when food runs short, they stop having babies.</p>"+
@@ -1920,7 +1920,7 @@ h("p",null,"the tutorial walks you through the first few minutes, then stays wit
 h("p",{class:"note"},"you can switch it on or off any time in ☰ menu → settings."),
 h("div",{class:"btnrow"},[
 h("button",{class:"btn go",onclick:function(){set.guide=true;closeModal();st.step=0;tutShow();}},"yes, show me how"),
-h("button",{class:"btn",onclick:function(){set.guide=false;st.done=true;closeModal();tutShow();toast("tap the crashed pod to begin. ❓ help is in the menu.");}},"no, i know how to play")
+h("button",{class:"btn",onclick:function(){set.guide=false;st.done=true;closeModal();tutShow();toast("tap the washed-up pod to begin. ❓ help is in the menu.");}},"no, i know how to play")
 ])
 ]),{sticky:true,now:true});
 }
@@ -1928,9 +1928,9 @@ UI.askTutorial=askTutorial;
 UI.afterNight=function(){if(game.selectedId!=null){SB.Game.select(game,null);closeSheet();}var held=nightHeld;nightHeld=[];if(held.length)setTimeout(function(){toast(held[0][0]+(held.length>1?" <small>(+"+(held.length-1)+" more firsts last night: ☰ → goals)</small>":""),"ach",6000);},2500);var st=game.tutorial;if(st.done)return;var i=TUT.map(function(d){return d.id;}).indexOf("why");st.step=i>=0?i:st.step;tutShow();};
 function guideOn(){return!game.settings||game.settings.guide!==false;}
 var TUT=[
-{id:"pod",t:"tap the crashed pod",s:"something's moving in that pod. tap it a few times to open it."},
+{id:"pod",t:"tap the washed-up pod",s:"something's moving in that pod. tap it a few times to open it."},
 {id:"name",t:"they're out!",s:""},
-{id:"why",read:1,t:"you are the Lantern",s:"the ark's guiding light. you have no body of your own: you just lent Pip your light, and you can step into any smol again. from up here you look after them all. the long sleep took what they knew, so <b>teach them again</b>."},
+{id:"why",read:1,t:"you are the Lantern",s:"the last little flame of the ark's great lamp. you have no body of your own: you just lent Pip your light, and you can step into any smol again. from up here you look after them all. the long sleep took what they knew, so <b>teach them again</b>."},
 {id:"look",pt:"smol",t:"pick a smol",s:"drag to move, pinch or scroll to zoom. <b>tap the smol under the arrow.</b>"},
 {id:"food",pt:"food",t:"feed it",s:"with ✋ grab, <b>drag the food under the arrow to your smol.</b> smols learn from what feels good."},
 {id:"tickle",pt:"smol",t:"say “yes”",hl:'[data-tool="tickle"]',s:"pick 🪶 tickle and <b>tap your smol.</b> a tickle means “more of that”; 👆 tap means “stop that”."},
@@ -2010,7 +2010,7 @@ tutShow();
 var lastAct=performance.now(),guideT=0,guideKey="",snooze={};
 UI.userActed=function(){lastAct=performance.now();};
 var HOW=[
-[/crashed pod/,"tap the pod a few times. you're helping it open."],
+[/washed-up pod|crashed pod/,"tap the pod a few times. you're helping it open."],
 [/first word/,"tap 💬 talk, pick “food”, then tap a piece of food while a smol is looking at it. one lesson every few seconds."],
 [/tickle/,"pick 🪶 tickle and tap a smol right after it does something good, like eating."],
 [/egg/,"grown-ups who are fed, healthy and happy fall in love. feed them, tickle them, keep them company."],
