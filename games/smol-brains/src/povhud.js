@@ -1130,8 +1130,8 @@
         else if (k === "r") { if (s.ghost) P().rotateGhost(); }
         else if (k === "z") P().sleep();
         else if (k === "g") P().sniff();
-        else if (k === "v") { if (!P().faceGoal()) P().recenter(); } // 4.56: a level-the-view key, like the phone's double tap
-        if (k.indexOf("arrow") === 0) e.preventDefault();
+        else if (k === "o") { if (!P().faceGoal()) P().recenter(); } // 4.56: face the goal with a level view (V is third person, X brace)
+        if (k.indexOf("arrow") === 0) { e.preventDefault(); if (!e.repeat && (k === "arrowleft" || k === "arrowright")) P().look2(k === "arrowright" ? 70 : -70, 0); } // one tap: about 13 degrees
       },
       keyup: function (e) { keys[e.key.toLowerCase()] = false; var su = S(); if (su && !su.dead && SB.Ext) SB.Ext.key(su.game, su.c, e.key.toLowerCase(), false, e); },
       blur: function () { keys = {}; P().input.use = false; blurAt = performance.now(); },
@@ -1237,7 +1237,7 @@
     var steer = !locked() && P().scout && P().scout() ? (keys.d ? 1 : 0) - (keys.a ? 1 : 0) : 0;
     dt = Math.min(dt, 0.05); // 4.56 (QA round 3): on a slow frame a held arrow overshot by a long way
     turnHeld = tx || steer ? turnHeld + dt : 0;
-    var rate = 600 + 500 * Math.min(1, turnHeld * 2);
+    var rate = turnHeld < 0.25 && !steer ? 0 : 600 + 500 * Math.min(1, (turnHeld - 0.25) * 2); // 4.56 (QA round 5): a short tap is one small step (on keydown), holding turns smoothly
     if (tx || ty || steer) { P().look2((tx || steer * 0.75) * rate * dt, ty * 380 * dt); hud.looked = true; }
   }
   function readKeys() {

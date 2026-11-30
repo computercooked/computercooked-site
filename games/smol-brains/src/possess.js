@@ -616,6 +616,7 @@
     if (repeat && (op.verb === V.talk || op.verb === V.cuddle || op.verb === V.give || op.verb === V.eat || op.verb === V.sleep || op.verb === V.build && !op.r)) return null; // holding the button only repeats swings
     var res = op.go();
     if (res && op.verb != null) learn(game, c, op.verb, op.r);
+    if (res && op.verb === V.eat && !repeat && op.label !== "drink" && H() && (!S.nomT || game.time - S.nomT > 4)) { S.nomT = game.time; H().say("😋 nom nom… (" + op.label + ")"); } // 4.56 (QA round 5): a bite says so at once
     return res ? op : null;
   };
   // 4.56 (QA round 5: the big button changed under the finger): what the button says when the finger lands is what it does
@@ -1547,7 +1548,7 @@
     if (P.headless || S.lookT < (phone ? 1.8 : 3) || S.m3lock != null) return;
     if (S.pitch > 0.35 || S.pitch < -0.6) {
       S.pitch += (-0.12 - S.pitch) * Math.min(1, dt * 1.5);
-      if (!P.levelHinted && H()) { P.levelHinted = true; H().say(phone ? "👆👆 tip: double-tap the right side of the screen to level your view" : "tip: press V to face your goal with a level view"); }
+      if (!P.levelHinted && H()) { P.levelHinted = true; H().say(phone ? "👆👆 tip: double-tap the right side of the screen to level your view" : "tip: press O to face your goal with a level view"); }
     }
   }
   // 4.56 (QA rounds 1-4: finding the goal was the top time sink): turn to face whatever the marker points at

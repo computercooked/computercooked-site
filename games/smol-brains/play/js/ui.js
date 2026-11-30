@@ -2135,8 +2135,8 @@ s.look?h("p",{class:"note"},"look closer: "+s.look+"."):null,
 idea?h("p",{html:"they know something your smols don't: <b class='lime'>"+idea.icon+" "+esc(idea.name)+"</b>."}):null,
 h("p",{class:"note"},"not related to anyone in your tribe, so they could start a family. "+(s.trait==="grumpy"?"a bit grumpy, though.":s.trait==="hungry"?"they look hungry: one more mouth to feed.":"")),
 h("div",{class:"btnrow"},[
-h("button",{class:"btn go",onclick:function(){closeModal();SB.Strangers.decide(game,c,true);}},guest?"🛏 let them stay a few days":"🏠 welcome them"),
-h("button",{class:"btn",onclick:function(){closeModal();SB.Strangers.decide(game,c,false);}},"send them away")
+h("button",{class:"btn go",onclick:function(){closeModal();SB.Strangers.decide(game,c,true);try{SB.Save.save(game);}catch(e){}}},guest?"🛏 let them stay a few days":"🏠 welcome them"),
+h("button",{class:"btn",onclick:function(){closeModal();SB.Strangers.decide(game,c,false);try{SB.Save.save(game);}catch(e){}}},"send them away")
 ])
 ];
 modal("🧳 a stranger approaches",h("div",null,lines),{sticky:true});

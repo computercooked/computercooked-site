@@ -549,6 +549,7 @@ if(op.locked){if(!repeat)say(op.label);return null;}
 if(repeat&&(op.verb===V.talk||op.verb===V.cuddle||op.verb===V.give||op.verb===V.eat||op.verb===V.sleep||op.verb===V.build&&!op.r))return null;
 var res=op.go();
 if(res&&op.verb!=null)learn(game,c,op.verb,op.r);
+if(res&&op.verb===V.eat&&!repeat&&op.label!=="drink"&&H()&&(!S.nomT||game.time-S.nomT>4)){S.nomT=game.time;H().say("😋 nom nom… ("+op.label+")");}
 return res?op:null;
 };
 P.snapCtx=function(){if(!S||S.dead)return null;var t=P.look(S.game,S.c),o=P.options(S.game,S.c,t);return o.ctx&&!o.ctx.locked?{t:t,label:o.ctx.label}:{t:t,label:null};};
@@ -1427,7 +1428,7 @@ var phone=!P.headless&&SB.PovHud&&SB.PovHud.phone&&SB.PovHud.phone();
 if(P.headless||S.lookT<(phone?1.8:3)||S.m3lock!=null)return;
 if(S.pitch>0.35||S.pitch<-0.6){
 S.pitch+=(-0.12-S.pitch)*Math.min(1,dt*1.5);
-if(!P.levelHinted&&H()){P.levelHinted=true;H().say(phone?"👆👆 tip: double-tap the right side of the screen to level your view":"tip: press V to face your goal with a level view");}
+if(!P.levelHinted&&H()){P.levelHinted=true;H().say(phone?"👆👆 tip: double-tap the right side of the screen to level your view":"tip: press O to face your goal with a level view");}
 }
 }
 P.goalPoint=function(){if(!S)return null;return S.goal||S.sniff||S.night||(S.quest&&S.quest.target)||null;};
