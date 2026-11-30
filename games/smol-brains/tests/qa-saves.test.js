@@ -8,6 +8,8 @@ const path = require("path");
 const load = require("./_load.js");
 const ctx = load();
 const SB = ctx.SB;
+// the browser has these; the sandbox borrows them from node (for Save.packCloud on 4.56+)
+Object.assign(ctx, { CompressionStream, DecompressionStream, Response, Blob, TextEncoder, TextDecoder, btoa, atob, Uint8Array });
 SB.Render = undefined;
 let failed = 0;
 function check(name, ok, info) { console.log((ok ? "  ok   " : "  FAIL ") + name + (info ? "  (" + info + ")" : "")); if (!ok) failed++; }
@@ -44,7 +46,14 @@ console.log("late-game save size");
 const big = SB.Game.newGame(9090); big.tutorial.done = true; SB.Game.current = big;
 SB.Debug.spawnTier(5, 30);
 for (let s = 0; s < 60 * 60; s++) SB.Game.step(big, SB.TICK);
-const bj = JSON.stringify(SB.Save.snapshot(big));
-check("30 smols after an hour still fit the account limit", bj.length < 512 * 1024, smols(big).length + " smols, " + (bj.length / 1024).toFixed(0) + " KB");
-console.log(failed ? failed + " failed" : "all passed");
-process.exit(failed ? 1 : 0);
+const bsnap = SB.Save.snapshot(big), bj = JSON.stringify(bsnap);
+(async () => {
+  // 4.56+ packs big saves for the account (Save.packCloud); older builds send the raw snapshot
+  let sent = bsnap, back = null;
+  if (typeof SB.Save.packCloud === "function") { sent = await SB.Save.packCloud(bsnap, bj); back = await SB.Save.unpackCloud(JSON.parse(JSON.stringify(sent))); }
+  const sj = JSON.stringify(sent);
+  check("30 smols after an hour still fit the account limit", sj.length < 512 * 1024, smols(big).length + " smols, " + (bj.length / 1024).toFixed(0) + " KB raw, " + (sj.length / 1024).toFixed(0) + " KB sent");
+  if (back) check("the account copy unpacks to the same save", JSON.stringify(back) === bj);
+  console.log(failed ? failed + " failed" : "all passed");
+  process.exit(failed ? 1 : 0);
+})();
