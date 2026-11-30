@@ -31,7 +31,8 @@ t*=1+0.25*Math.min(4,game.ngPlus||0);
 return Math.max(0.5,t*(1-Math.min(0.6,recent*0.2))/Math.sqrt(pace(game)));
 }
 D.state=function(game){
-var d=game.dir||(game.dir={nextT:FIRST,count:0,last:{},losses:[],active:null,history:[]});
+var d=game.dir||(game.dir={nextT:FIRST,count:0,last:{},losses:[],active:null,history:[],live:1});
+if(!d.live){d.live=1;d.lastT=game.time;d.realT=game.playTime||0;}
 if(!d.losses)d.losses=[];
 if(!d.last)d.last={};
 if(!d.history)d.history=[];
@@ -625,6 +626,9 @@ else if(inc.phase==="on"&&D[inc.id].tick)D[inc.id].tick(game,inc,step);
 return;
 }
 game.creatures.forEach(function(c){if(c.raider&&c.alive&&!c.goingHome&&c.dark!=="wave")c.goingHome=true;});
+var held=game.quests&&game.quests.dirHeld;
+if(held&&game.playTime>0&&game.playTime-(d.realT||-1e9)<90)return;
+if(held&&!risky&&!(SB.Strangers&&SB.Strangers.pending(game))){game.quests.dirHeld=null;if(D.fire(game,held.id))return;}
 if(game.time<d.nextT)return;
 if(game.time<SB.DAY_LENGTH&&!game.ngPlus)return;
 if(game.playTime>0&&game.playTime-(d.realT||-1e9)<90)return;
@@ -660,6 +664,7 @@ if(def.quiet){SB.bus.emit("incidentNote",{inc:inc});return inc;}
 if(def.bad)d.lastBad=game.time;
 inc.phase="ask";
 d.active=inc;
+(game.quests||(game.quests={ch:0,done:{},n:{}})).dirHeld={id:def.id,t:Math.round(game.time)};
 SB.bus.emit("incident",{inc:inc});
 return inc;
 };
@@ -682,6 +687,7 @@ var d=D.state(game);
 if(d.active!==inc)return;
 d.active=null;
 inc.phase="done";
+if(game.quests)game.quests.dirHeld=null;
 var def=D[inc.id],msg=def.finish?def.finish(game,inc,ok):"";
 if(def.pay)def.pay(game,inc);
 d.history.push([Math.round(game.time),inc.id,inc.choice||""]);

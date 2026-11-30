@@ -114,5 +114,26 @@ console.log("6. palisades hold grumps back");
   const ui = require("fs").readFileSync(require("path").join(__dirname, "..", "play", "js", "ui.js"), "utf8");
   check("4.15: a storyteller card whose moment has passed always closes, and is dropped from the queue", /if \(inc\.phase !== "ask"\) \{ closeModal\(\); return; \}/.test(ui) && /m\[2\]\.inc && m\[2\]\.inc\.phase !== "ask"\) return;/.test(ui));
 }
+console.log("7. 4.56: a reload mid-card is calm, and the waiting card comes back (QA rounds 5-6)");
+{
+  const { SB, game } = village(9);
+  game.time = 2600; game.playTime = 900;
+  const pod = SB.Sites && SB.Sites.crash ? SB.Sites.crash(game) : null;
+  if (pod) { pod.found = true; pod.crashT = game.time - 100; }
+  const inc = SB.Director.fire(game, "storm");
+  check("a storm card is waiting for an answer", inc && game.dir.active === inc && game.quests.dirHeld && game.quests.dirHeld.id === "storm");
+  const snap = JSON.parse(JSON.stringify(SB.Save.snapshot(game)));
+  const g2 = SB.Save.revive(snap); SB.Game.current = g2; g2.tutorial.done = true; g2.strangerT = 1e9; const pend = SB.Strangers && SB.Strangers.pending; if (pend) SB.Strangers.pending = () => null; // a stranger at the gate comes first; not this test
+  const dealt = []; SB.bus.on("incident", d => dealt.push([Math.round(g2.playTime - 900), d.inc.id]));
+  const run2 = secs => { for (let t = 0; t < secs / SB.TICK; t++) { SB.Game.step(g2, SB.TICK); g2.playTime = (g2.playTime || 0) + SB.TICK; } };
+  run2(60);
+  check("nothing is dealt in the first minute after a load", dealt.length === 0, JSON.stringify(dealt));
+  run2(60);
+  check("the storm card comes back first, after the calm gap", dealt.length >= 1 && dealt[0][1] === "storm" && dealt[0][0] >= 85, JSON.stringify(dealt));
+  if (g2.dir.active) SB.Director.end(g2, g2.dir.active, true);
+  check("an answered card is no longer held", !g2.quests.dirHeld);
+  if (pend) SB.Strangers.pending = pend;
+  if (!pod) console.log("  (no pod site on this island; pod part skipped)");
+}
 console.log(failed ? failed + " FAILED" : "all passed");
 process.exit(failed ? 1 : 0);
