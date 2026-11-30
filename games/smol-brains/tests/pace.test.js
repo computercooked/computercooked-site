@@ -152,12 +152,14 @@ console.log("10. the top two tiers wait on the captains");
 seeded(4575, () => {
   const { SB, game } = paced(4575), P = SB.Pace; P.state(game);
   const sp = game.world.T.spawn, mk = () => SB.Game.spawnSmol(game, { x: sp.x, z: sp.z + 3, age: 900, genome: SB.Genome.forTier(game.rng, 6) });
+  const capped = []; SB.bus.on("tierCapped", e => capped.push(e.tier));
   const c0 = mk();
   check("no captain beaten: a smol with ascended genes is a builder at most", c0 && c0.tier === 4 && c0.tierGenes === 6, c0 && c0.tier + " / " + c0.tierGenes);
   const bs = SB.Bosses.state ? SB.Bosses.state(game) : game.quests.boss; const L = SB.Bosses.LIST;
   const beat = i => { const e = (game.quests.boss.list[L[i].id] = game.quests.boss.list[L[i].id] || {}); e.beaten = true; };
   beat(0);
-  check("one captain beaten: thinkers", mk().tier === 5);
+  check("…and the story hears it held (tierCapped, tier 4)", capped[capped.length - 1] === 4);
+  check("one captain beaten: thinkers", mk().tier === 5 && capped[capped.length - 1] === 5);
   beat(1);
   check("two beaten: the ascended", mk().tier === 6);
   const old = paced(4576); old.game.time = 3 * old.SB.DAY_LENGTH; delete old.game.quests.pace; old.SB.Game.current = old.game;
