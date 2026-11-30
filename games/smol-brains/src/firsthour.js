@@ -236,7 +236,7 @@
   // 4.56 (story lane, for pace.js P.tierCap): on a paced island smols can't become thinkers until Gloom falls, or
   // ascended until Murk falls. The story: the grump captains sit on the pieces of the ark's lamp they stole, and a
   // people can only think as bright as the light they have. One line when a smol first meets each cap (pace.js emits
-  // "tierCapped" {c, tier}), and one when the captain that held it falls. Each line once per island (game.fh.capSaid).
+  // "tierCapped" {c, tier}), and one when the captain that held it falls. Each line once per island (game.quests.capSaid).
   FH.CAP = {
     4: { boss: "gloom", meet: "🌑 a smol is ready to think bigger, and can't. Gloom, the first grump captain, sits on a piece of the ark's lamp. until that light comes home, no smol here can become a thinker." },
     5: { boss: "murk", meet: "🌘 the brightest smols are reaching for more than the island's light can give. Murk holds the next piece of the lamp. win it back, and they can rise." }
@@ -247,7 +247,7 @@
   };
   function paced(game) { var p = game && game.quests && game.quests.pace; return !!(p && p.on); }
   function capSay(game, key, text) {
-    var f = fh(game), said = f.capSaid || (f.capSaid = {});
+    var q = game.quests || (game.quests = { ch: 0, done: {}, n: {} }), said = q.capSaid || (q.capSaid = {}); // kept with the quests, so it saves: tierCapped also fires as a save loads
     if (said[key] || !text) return false;
     said[key] = 1;
     if (SB.Game.note && !game.headless) SB.Game.note(game, text);

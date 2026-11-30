@@ -218,7 +218,7 @@ murk:"🌘 Murk is beaten. the second piece of the lamp is home, and the brighte
 };
 function paced(game){var p=game&&game.quests&&game.quests.pace;return!!(p&&p.on);}
 function capSay(game,key,text){
-var f=fh(game),said=f.capSaid||(f.capSaid={});
+var q=game.quests||(game.quests={ch:0,done:{},n:{}}),said=q.capSaid||(q.capSaid={});
 if(said[key]||!text)return false;
 said[key]=1;
 if(SB.Game.note&&!game.headless)SB.Game.note(game,text);
