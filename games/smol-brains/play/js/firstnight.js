@@ -5,13 +5,14 @@ var SB=window.SB=window.SB||{};
 var FN=SB.FirstNight={};
 FN.STICKS=2;
 FN.STICK_TIME=80;
+FN.STICK_WAIT=210;
 FN.SUNSET=18;
 FN.EYES_AT=7;
 FN.FALLBACK=45;
 FN.GRUMP_K=0.9;
 FN.FIRE_SCARE=9;
 FN.BITES=3;
-FN.TOD={wake:0.42,pod:0.52,sticks0:0.56,sticks1:0.74,dusk:0.84};
+FN.TOD={wake:0.42,pod:0.55,sticks0:0.66,sticks1:0.76,dusk:0.84};
 var ui=null;
 function n(game){return game&&game.tutorial&&game.tutorial.night;}
 FN.active=function(game){var s=n(game);return!!s&&!s.done;};
@@ -94,7 +95,9 @@ if(!me&&s.t>FN.FALLBACK)SB.Game.hatch(game,pod);
 }else if(s.s==="sticks"){
 setTod(game,FN.TOD.sticks0+(FN.TOD.sticks1-FN.TOD.sticks0)*Math.min(1,s.t/FN.STICK_TIME));
 gather(game,pip,me);
-if(s.lit||s.t>FN.STICK_TIME){s.tod0=tod(game);go(game,"dusk");}
+if(me&&s.t>FN.STICK_TIME&&!s.lit&&!s.helped){s.helped=true;if(SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("✨ the sun is waiting for you",s.sticks<FN.STICKS?"the sticks are sparkling. follow the marker":"carry the sticks home to the nest",true);}
+if(me&&s.t>FN.STICK_TIME&&(s.pulseT=(s.pulseT||0)-dt)<=0){s.pulseT=1.2;var ns=nearestStick(game,pip);if(ns&&SB.FX)SB.FX.burst("sparkle",ns.x,ns.y,ns.z,6);}
+if(s.lit||s.t>(me?FN.STICK_WAIT:FN.STICK_TIME)){s.tod0=tod(game);go(game,"dusk");}
 }else if(s.s==="dusk"){
 setTod(game,(s.tod0||FN.TOD.sticks1)+(FN.TOD.dusk-(s.tod0||FN.TOD.sticks1))*Math.min(1,s.t/FN.SUNSET));
 gather(game,pip,me);
@@ -347,5 +350,5 @@ var text=row?row.text:id;
 if(id==="sticks")text="gather "+FN.STICKS+" sticks ("+Math.min(s.sticks,FN.STICKS)+"/"+FN.STICKS+")";
 return{id:id,text:text,tip:row?row.tip:""};
 };
-FN.left=function(game){var s=n(game);return!s||s.done?0:s.s==="sticks"?FN.STICK_TIME-s.t+FN.SUNSET:s.s==="dusk"?FN.SUNSET-s.t:0;};
+FN.left=function(game){var s=n(game);return!s||s.done?0:s.s==="sticks"?Math.max(0,(inBody(game)?FN.STICK_WAIT:FN.STICK_TIME)-s.t+FN.SUNSET):s.s==="dusk"?FN.SUNSET-s.t:0;};
 })();

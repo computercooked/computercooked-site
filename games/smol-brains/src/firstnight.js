@@ -17,7 +17,8 @@
   var SB = window.SB = window.SB || {};
   var FN = SB.FirstNight = {};
   FN.STICKS = 2;
-  FN.STICK_TIME = 80;  // seconds on the sticks step before the sun goes down anyway
+  FN.STICK_TIME = 80;  // seconds on the sticks step before the sun goes down anyway (out of Pip's body)
+  FN.STICK_WAIT = 210; // 4.56: in Pip's body the sun waits this long for your fire (sparkles and a beat from STICK_TIME on)
   FN.SUNSET = 18;      // seconds of sunset once it starts
   FN.EYES_AT = 7;      // the grump's eyes show this long before dark
   FN.FALLBACK = 45;    // left alone (you let go of Pip), Pip does a daytime step by itself after this long
@@ -25,7 +26,7 @@
   FN.FIRE_SCARE = 9;   // a grump this close to the lit nest fire turns tail
   FN.BITES = 3;        // three bites and Pip is caught: the founders come running with fire (K-0058: the chase never ended)
   // where the sun is in each step (fraction of the day): the day moves when you do
-  FN.TOD = { wake: 0.42, pod: 0.52, sticks0: 0.56, sticks1: 0.74, dusk: 0.84 };
+  FN.TOD = { wake: 0.42, pod: 0.55, sticks0: 0.66, sticks1: 0.76, dusk: 0.84 }; // 4.56 (QA: "the clock says midday while the goal says the sun is getting low"): the sticks step starts mid-afternoon
 
   var ui = null; // the few things on screen: a hint, the sky timer, the step-into-Pip button
   function n(game) { return game && game.tutorial && game.tutorial.night; }
@@ -119,7 +120,11 @@
     } else if (s.s === "sticks") {
       setTod(game, FN.TOD.sticks0 + (FN.TOD.sticks1 - FN.TOD.sticks0) * Math.min(1, s.t / FN.STICK_TIME));
       gather(game, pip, me);
-      if (s.lit || s.t > FN.STICK_TIME) { s.tod0 = tod(game); go(game, "dusk"); }
+      // 4.56 (QA round 4: "the fire goal completed without lighting anything"): in Pip's body the sun waits for you at late
+      // afternoon until you've lit the fire; past the usual time the sticks glow and a beat says so. Out of the body, as before
+      if (me && s.t > FN.STICK_TIME && !s.lit && !s.helped) { s.helped = true; if (SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("✨ the sun is waiting for you", s.sticks < FN.STICKS ? "the sticks are sparkling. follow the marker" : "carry the sticks home to the nest", true); }
+      if (me && s.t > FN.STICK_TIME && (s.pulseT = (s.pulseT || 0) - dt) <= 0) { s.pulseT = 1.2; var ns = nearestStick(game, pip); if (ns && SB.FX) SB.FX.burst("sparkle", ns.x, ns.y, ns.z, 6); }
+      if (s.lit || s.t > (me ? FN.STICK_WAIT : FN.STICK_TIME)) { s.tod0 = tod(game); go(game, "dusk"); }
     } else if (s.s === "dusk") {
       setTod(game, (s.tod0 || FN.TOD.sticks1) + (FN.TOD.dusk - (s.tod0 || FN.TOD.sticks1)) * Math.min(1, s.t / FN.SUNSET)); // the sun goes down fast
       gather(game, pip, me);
@@ -386,5 +391,5 @@
     if (id === "sticks") text = "gather " + FN.STICKS + " sticks (" + Math.min(s.sticks, FN.STICKS) + "/" + FN.STICKS + ")";
     return { id: id, text: text, tip: row ? row.tip : "" };
   };
-  FN.left = function (game) { var s = n(game); return !s || s.done ? 0 : s.s === "sticks" ? FN.STICK_TIME - s.t + FN.SUNSET : s.s === "dusk" ? FN.SUNSET - s.t : 0; };
+  FN.left = function (game) { var s = n(game); return !s || s.done ? 0 : s.s === "sticks" ? Math.max(0, (inBody(game) ? FN.STICK_WAIT : FN.STICK_TIME) - s.t + FN.SUNSET) : s.s === "dusk" ? FN.SUNSET - s.t : 0; }; // in Pip, the sun waits longer (4.56)
 })();
