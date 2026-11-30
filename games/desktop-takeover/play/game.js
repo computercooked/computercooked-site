@@ -40,7 +40,19 @@
       nodes: [[500, 540, 1, 1, 15], [300, 420, 1, 0, 6], [700, 420, 1, 0, 6], [500, 330, 2, 0, 13], [320, 200, 1, 0, 8], [680, 200, 1, 0, 8], [500, 110, 3, 0, 26], [120, 400, 1, 0, 8], [880, 400, 1, 0, 8], [140, 120, 2, 3, 27], [860, 120, 1, 4, 23]] },
     { name: "the whole desktop", think: 1.3, grow: 0.78, nuke: true, delay: 6, need: 4, // was grow 0.9 / delay 3: the auto-player won 1 in 3, a slower one 1 in 4. now about 1 in 2
       nodes: [[500, 310, 2, 1, 26], [300, 200, 1, 0, 6], [700, 200, 1, 0, 6], [300, 420, 1, 0, 6], [700, 420, 1, 0, 6], [500, 110, 1, 0, 10], [500, 510, 1, 0, 10], [260, 310, 2, 0, 14], [740, 310, 2, 0, 14], [110, 90, 1, 2, 12], [890, 90, 1, 3, 12], [110, 530, 1, 4, 12], [890, 530, 1, 5, 12]] },
+    // v2 chapter 2 (unlocks after level 5). Tuned with the headless auto-player (__dt.sim) to get harder level by level.
+    { name: "cloud sync", think: 1.1, grow: 0.95, nuke: true, delay: 5, need: 4,
+      nodes: [[100, 310, 1, 1, 14], [250, 160, 1, 0, 6], [250, 460, 1, 0, 6], [420, 310, 2, 0, 12], [560, 140, 1, 0, 7], [560, 480, 1, 0, 7], [700, 310, 3, 0, 24], [860, 150, 2, 3, 24], [860, 470, 1, 4, 18]] },
+    { name: "registry editor", think: 1.15, grow: 0.85, nuke: true, delay: 4, need: 4,
+      nodes: [[110, 310, 2, 1, 20], [260, 140, 1, 0, 6], [260, 480, 1, 0, 6], [420, 240, 1, 0, 9], [420, 380, 1, 0, 9], [500, 90, 2, 0, 14], [500, 530, 2, 0, 14], [580, 240, 1, 0, 9], [580, 380, 1, 0, 9], [740, 140, 1, 0, 6], [740, 480, 1, 0, 6], [890, 310, 2, 2, 26]] },
+    { name: "low disk space", think: 1.7, grow: 0.6, nuke: true, delay: 5, need: 4,
+      nodes: [[110, 520, 1, 1, 20], [110, 330, 1, 0, 6], [290, 470, 1, 0, 6], [300, 280, 2, 0, 12], [500, 450, 1, 0, 10], [500, 170, 2, 0, 14], [700, 330, 2, 0, 12], [690, 90, 1, 0, 8], [880, 200, 3, 5, 24], [880, 500, 1, 0, 9]] },
+    { name: "safe mode", think: 1.5, grow: 0.7, nuke: true, delay: 4, need: 4,
+      nodes: [[300, 310, 1, 1, 20], [160, 160, 1, 0, 6], [160, 460, 1, 0, 6], [480, 180, 1, 0, 8], [480, 440, 1, 0, 8], [620, 310, 3, 0, 26], [820, 100, 1, 2, 14], [860, 310, 2, 5, 18], [820, 520, 1, 4, 14]] },
+    { name: "format c:", think: 1.4, grow: 0.7, nuke: true, delay: 4, need: 4,
+      nodes: [[110, 100, 1, 1, 22], [260, 100, 1, 0, 6], [110, 260, 1, 0, 6], [300, 260, 2, 0, 12], [500, 310, 3, 0, 30], [700, 360, 2, 0, 12], [500, 120, 1, 0, 8], [500, 500, 1, 0, 8], [890, 100, 1, 4, 14], [110, 520, 1, 3, 14], [890, 520, 2, 5, 22], [740, 240, 1, 2, 12], [260, 460, 1, 0, 7]] },
   ];
+  const NL = LEVELS.length;
 
   // ---------- rng ----------
   const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -80,13 +92,18 @@
     g.bots = [...new Set(g.nodes.map((n) => n.o).filter((ow) => ow >= 2))].map((ow) => ({ o: ow, next: def.delay + g.rng() * 2, charge: 0, used: false }));
     if (g.auto) g.me = { o: 1, next: 1, charge: 0, used: true };
     g.bin = { charge: 0, need: def.need, used: false };
+    // v2 upgrades (campaign and endless only; the daily desktop is the same for everybody, so it ignores them)
+    const pk = (mode === "campaign" || mode === "endless") && !g.auto ? (o.perks || {}) : {};
+    g.pk = { grow: 1 + 0.05 * (pk.grow || 0), speed: 1 + 0.05 * (pk.speed || 0) };
+    if (pk.start) for (const n of g.nodes) if (n.o === 1) n.n += 3 * pk.start;
+    if (pk.bin) g.bin.charge = Math.min(g.bin.need - 1, pk.bin);
     return g;
   }
 
   function send(g, a, b) {
     if (a === b) return 0;
     const amt = Math.floor(a.n / 2); if (amt < 1) return 0;
-    a.n -= amt; g.streams.push({ from: a.i, to: b.i, o: a.o, left: amt, acc: 0.05 }); if (a.o === 1) g.sent++;
+    a.n -= amt; g.streams.push({ from: a.i, to: b.i, o: a.o, left: amt, acc: 0.05 }); if (a.o === 1) { g.sent++; g.sentN = (g.sentN || 0) + amt; }
     return amt;
   }
 
@@ -152,7 +169,7 @@
     if (g.over) return;
     g.t += dt;
     for (const n of g.nodes) {
-      if (n.o) { const c = capOf(n); if (n.n < c) n.n = Math.min(c, n.n + T[n.t].g * dt * (n.o === 1 ? 1 : g.diff.grow)); n.held += dt; }
+      if (n.o) { const c = capOf(n); if (n.n < c) n.n = Math.min(c, n.n + T[n.t].g * dt * (n.o === 1 ? g.pk.grow : g.diff.grow)); n.held += dt; }
       if (n.pop > 0) n.pop = Math.max(0, n.pop - dt * 2.5); if (n.hit > 0) n.hit -= dt;
     }
     for (let i = g.streams.length - 1; i >= 0; i--) {
@@ -160,7 +177,7 @@
       while (s.acc >= 0.05 && s.left > 0) {
         s.acc -= 0.05; s.left--;
         const a = g.nodes[s.from], b = g.nodes[s.to], L = dist(a, b) || 1, j = (g.rng() - 0.5) * 22, px = -(b.y - a.y) / L * j, py = (b.x - a.x) / L * j;
-        g.units.push({ x: a.x + px, y: a.y + py, tx: b.x + px * 0.3, ty: b.y + py * 0.3, to: b.i, o: s.o, sp: UNIT_SPEED * F[s.o].speed });
+        g.units.push({ x: a.x + px, y: a.y + py, tx: b.x + px * 0.3, ty: b.y + py * 0.3, to: b.i, o: s.o, sp: UNIT_SPEED * F[s.o].speed * (s.o === 1 ? g.pk.speed : 1) });
       }
       if (s.left <= 0) g.streams.splice(i, 1);
     }
@@ -221,7 +238,8 @@
   function bakeWall() {
     wall = document.createElement("canvas"); wall.width = cv.width; wall.height = cv.height;
     const c = wall.getContext("2d"); c.scale(DPR, DPR);
-    const gr = c.createLinearGradient(0, 0, W * 0.4, H); gr.addColorStop(0, "#1d2272"); gr.addColorStop(0.55, "#2a1d6a"); gr.addColorStop(1, "#14143c");
+    const wp = typeof looksOf === "function" && S ? looksOf().w : { a: "#1d2272", b: "#2a1d6a", c: "#14143c" };
+    const gr = c.createLinearGradient(0, 0, W * 0.4, H); gr.addColorStop(0, wp.a); gr.addColorStop(0.55, wp.b); gr.addColorStop(1, wp.c);
     c.fillStyle = gr; c.fillRect(0, 0, W, H);
     const r = mulberry(7);
     c.globalAlpha = 0.07; c.fillStyle = "#b9c2ff";
@@ -437,13 +455,89 @@
     }
   }
 
-  // ---------- save ----------
+  // ---------- save (v2: one progress save that follows the account across devices, games/cc-progress.js) ----------
   const KEY = "dt-save", URL_ = "https://computercooked.com/games/desktop-takeover/";
-  const fresh = () => ({ v: 1, stars: [0, 0, 0, 0, 0], unlocked: 1, bestEndless: 0, daily: null, streak: { last: "", n: 0, best: 0 }, coach: false });
-  let S = fresh();
-  try { if (!(TEST && flag("reset"))) { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && j.v === 1) S = Object.assign(fresh(), j); } } catch (e) {}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const today = () => new Date().toISOString().slice(0, 10), yesterday = () => new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const PERKS = [ // upgrades bought with bytes. campaign and endless only (newMatch ignores them on the daily desktop)
+    { id: "grow", name: "overclock", desc: "your folders grow cursors 5% faster", max: 3 },
+    { id: "start", name: "head start", desc: "your folders start with +3 cursors", max: 3 },
+    { id: "speed", name: "fast cable", desc: "your cursors move 5% faster", max: 3 },
+    { id: "bin", name: "pre-filled bin", desc: "the bin starts 1 folder closer to full", max: 2 },
+  ];
+  const COST = [80, 180, 350];
+  const RANKS = [[0, "new folder"], [80, "shortcut"], [200, "subfolder"], [400, "my documents"], [700, "program files"], [1100, "system32"], [1700, "admin"], [2600, "root"]];
+  const LOOKS = { // folder colours and wallpapers unlock with rank (never sold)
+    folder: [{ id: "lime", name: "lime", col: "#b6ff3c", dark: "#3f6a08", rank: 0 }, { id: "mint", name: "mint", col: "#5cffb0", dark: "#0b6b42", rank: 2 },
+      { id: "violet", name: "violet", col: "#b68cff", dark: "#4a2a8a", rank: 4 }, { id: "chrome", name: "chrome", col: "#f4f4ff", dark: "#6b6f99", rank: 6 }],
+    wall: [{ id: "blue", name: "midnight", a: "#1d2272", b: "#2a1d6a", c: "#14143c", rank: 0 }, { id: "teal", name: "classic teal", a: "#0b5f63", b: "#0a4f55", c: "#06343a", rank: 1 },
+      { id: "sunset", name: "sunset", a: "#4a1640", b: "#6a2338", c: "#22102a", rank: 3 }, { id: "matrix", name: "green screen", a: "#06240f", b: "#0a2e14", c: "#020c05", rank: 5 },
+      { id: "root", name: "root gold", a: "#3a2a06", b: "#4a3608", c: "#1a1204", rank: 7 }],
+  };
+  // daily goals: three a day, the same three for everybody, picked from the date. add(g) = progress from one match.
+  const GOALS = [
+    { id: "win2", text: "win 2 matches", need: 2, bytes: 40, add: (g) => (g.over.won ? 1 : 0) },
+    { id: "pct80", text: "hold 80% of a desktop at the end", need: 1, bytes: 30, add: (g) => (g.over.pct >= 80 ? 1 : 0) },
+    { id: "fast", text: "win a match in under 2:00", need: 1, bytes: 40, add: (g) => (g.over.won && g.over.t < 120 ? 1 : 0) },
+    { id: "bin2", text: "wipe 2+ folders with one bin", need: 1, bytes: 35, add: (g) => (g.nukeHits >= 2 ? 1 : 0) },
+    { id: "clean", text: "win without losing a folder", need: 1, bytes: 45, add: (g) => (g.over.won && !g.lost ? 1 : 0) },
+    { id: "caps", text: "take 15 folders", need: 15, bytes: 30, add: (g) => g.caps },
+    { id: "daily", text: "finish today's daily desktop", need: 1, bytes: 25, add: (g) => (g.mode === "daily" && g.date === today() ? 1 : 0) },
+    { id: "endless", text: "win desktop #3 in one endless run", need: 1, bytes: 40, add: (g) => (g.mode === "endless" && g.over.won && g.wave >= 3 ? 1 : 0) },
+    { id: "stars3", text: "get ★★★ on any level", need: 1, bytes: 45, add: (g) => (g.stars === 3 ? 1 : 0) },
+    { id: "send", text: "send 300 cursors", need: 300, bytes: 25, add: (g) => Math.round(g.sentN || 0) },
+  ];
+  const ALL_GOALS_BONUS = 50;
+  const goalsFor = (date) => { const r = mulberry(hash("dt-goals-" + date)), pool = GOALS.slice(), out = []; while (out.length < 3) out.push(pool.splice(Math.floor(r() * pool.length), 1)[0]); return out.map((q) => ({ id: q.id, p: 0, done: false })); };
+  const fresh = () => ({ v: 2, at: 0, stars: new Array(NL).fill(0), unlocked: 1, bestEndless: 0, daily: null, streak: { last: "", n: 0, best: 0 }, coach: false,
+    earned: 0, perks: { grow: 0, start: 0, speed: 0, bin: 0 }, looks: { folder: "lime", wall: "blue" }, goals: { date: "", list: [], bonus: false },
+    stats: { matches: 0, wins: 0, caps: 0, bins: 0 } });
+  // v1 (Nov 2026: stars for 5 levels, local only) -> v2. Returning players start with bytes for what they already did.
+  const migrate = (o) => {
+    if (o.v === 1) {
+      const n = fresh(); n.stars = (o.stars || []).concat(new Array(NL).fill(0)).slice(0, NL); n.unlocked = Math.max(1, Math.min(NL, o.unlocked || 1));
+      n.bestEndless = o.bestEndless || 0; n.daily = o.daily || null; n.streak = Object.assign(n.streak, o.streak || {}); n.coach = !!o.coach;
+      n.earned = n.stars.reduce((a, b) => a + b, 0) * 20 + (n.unlocked - 1) * 30 + n.bestEndless * 10 + (n.streak.best || 0) * 5; n.migrated = true;
+      return n;
+    }
+    return o;
+  };
+  const later = (a, b) => (String(a || "") >= String(b || "") ? a : b);
+  // a monotonic merge: stars, unlocks, records and bytes earned only go up, so two devices never undo each other
+  const merge = (a, b) => {
+    const m = fresh(), newer = (a.at || 0) >= (b.at || 0) ? a : b;
+    m.at = Math.max(a.at || 0, b.at || 0);
+    m.stars = m.stars.map((_, i) => Math.max((a.stars || [])[i] || 0, (b.stars || [])[i] || 0));
+    m.unlocked = Math.max(a.unlocked || 1, b.unlocked || 1); m.bestEndless = Math.max(a.bestEndless || 0, b.bestEndless || 0); m.coach = !!(a.coach || b.coach);
+    const da = a.daily, db = b.daily; m.daily = !da ? db : !db ? da : da.date !== db.date ? (da.date > db.date ? da : db) : { date: da.date, pct: Math.max(da.pct, db.pct), won: !!(da.won || db.won) };
+    const sa = a.streak || {}, sb = b.streak || {}; m.streak = sa.last === sb.last ? { last: sa.last || "", n: Math.max(sa.n || 0, sb.n || 0), best: 0 } : Object.assign({}, later(sa.last, sb.last) === sa.last ? sa : sb);
+    m.streak.best = Math.max(sa.best || 0, sb.best || 0, m.streak.n || 0);
+    m.earned = Math.max(a.earned || 0, b.earned || 0);
+    for (const k in m.perks) m.perks[k] = Math.max((a.perks || {})[k] || 0, (b.perks || {})[k] || 0);
+    m.looks = Object.assign(m.looks, newer.looks || {});
+    const ga = a.goals || {}, gb = b.goals || {};
+    if (ga.date && ga.date === gb.date) m.goals = { date: ga.date, bonus: !!(ga.bonus || gb.bonus), list: (ga.list || []).map((q) => { const o = (gb.list || []).find((x) => x.id === q.id) || q; return { id: q.id, p: Math.max(q.p, o.p), done: !!(q.done || o.done) }; }) };
+    else m.goals = JSON.parse(JSON.stringify((ga.date || "") > (gb.date || "") ? ga : gb));
+    if (!m.goals.list) m.goals = { date: "", list: [], bonus: false };
+    for (const k in m.stats) m.stats[k] = Math.max((a.stats || {})[k] || 0, (b.stats || {})[k] || 0);
+    if (a.migrated || b.migrated) m.migrated = true; if (a.welcomed || b.welcomed) m.welcomed = true;
+    return m;
+  };
+  const spent = (d) => PERKS.reduce((t, p) => { let c = 0; for (let i = 0; i < (d.perks[p.id] || 0); i++) c += COST[i]; return t + c; }, 0);
+  const bytes = () => Math.max(0, S.earned - spent(S));
+  const rankOf = (e) => { let r = 0; for (let i = 0; i < RANKS.length; i++) if (e >= RANKS[i][0]) r = i; return r; };
+  const looksOf = () => { const f = LOOKS.folder.find((x) => x.id === S.looks.folder && rankOf(S.earned) >= x.rank) || LOOKS.folder[0], w = LOOKS.wall.find((x) => x.id === S.looks.wall && rankOf(S.earned) >= x.rank) || LOOKS.wall[0]; return { f, w }; };
+  function applyLooks() { const { f } = looksOf(); F[1].col = f.col; F[1].dark = f.dark; if (W) bakeWall(); }
+  function goalsToday() { if (S.goals.date !== today()) S.goals = { date: today(), list: goalsFor(today()), bonus: false }; return S.goals; }
+
+  let S = fresh(), P = null;
+  const save = () => { if (P) { P.data = S; P.save(); } else try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // load: the old local save right away (so the title never waits on the network), then the merged account copy
+  try { if (!(TEST && flag("reset"))) { const j = JSON.parse(localStorage.getItem(KEY) || "null"); const m = j && migrate(j); if (m && m.v === 2) S = merge(fresh(), m); } } catch (e) {}
+  const loaded = (TEST && flag("reset")) || !window.ccProgress ? Promise.resolve(null) : window.ccProgress.open({
+    slot: "main", legacyKey: KEY, version: 2, fresh, migrate, merge,
+    onChange: (d) => { S = d; applyLooks(); if (state === "title") showTitle(); },
+    onUser: () => { if (state === "title") showTitle(); },
+  }).then((p) => { P = p; S = p.data; applyLooks(); if (state === "title") showTitle(); return p; }).catch(() => null);
   const untilTomorrow = () => { const d = new Date(), m = Math.ceil(((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - d) / 6e4)); return Math.floor(m / 60) + "h " + (m % 60) + "m"; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
@@ -497,15 +591,21 @@
   cv.addEventListener("contextmenu", (e) => e.preventDefault());
 
   // ---------- what the sim reports -> what you see ----------
-  const INTRO = ["you're New Folder (2). the orange one is do_not_delete. delete it.", "click here!! never stops clicking. don't click back.", "virus nanny thinks YOU are the virus. she's fast.", "stuff i saved hoards, then dumps it all at once.", "everyone at once. you're in the middle. good luck."];
+  const INTRO = ["you're New Folder (2). the orange one is do_not_delete. delete it.", "click here!! never stops clicking. don't click back.", "virus nanny thinks YOU are the virus. she's fast.", "stuff i saved hoards, then dumps it all at once.", "everyone at once. you're in the middle. good luck.",
+    "chapter 2. stuff i saved and click here!! are syncing against you.", "virus nanny found the registry. she's faster in here.", "do_not_delete is everywhere. its folders take more cursors to break.", "three bots, and you start in the middle of them.", "all four bots. one desktop. format c:."];
   const LOSE_TIPS = [
     ["take the grey folders first. they don't fight back.", "only half a folder's cursors go each drag. wait for it to refill."],
     ["click here!! attacks a lot but each hit is small. take the big middle folder early.", "drag across two of your folders on the way to send from both at once."],
     ["virus nanny is fast. grab the folders near you before you go near her.", "when her bin flashes 'incoming', send those cursors to a folder outside the circle."],
     ["take the big folder at the top: it grows cursors twice as fast.", "save the bin for when two bot folders sit close together."],
     ["you start in the middle. take the 4 folders around you in the first 10 seconds.", "let the bots fight each other. hit whoever is weakest.", "the bin wipes a whole corner. use it on the strongest bot."],
-    ["bigger folders grow cursors faster. take them first.", "you need more cursors to land than the folder holds. count before you drag.", "tap one of your folders, then tap a target: same as a drag."],
+    ["two bots on one side: let them trade folders, then take what's left.", "an upgrade in the menu makes your folders grow faster."],
+    ["virus nanny is quicker here. hold the folders near your corner first.", "send to a folder outside her bin circle when it flashes."],
+    ["do_not_delete folders need extra cursors. gang up on one with two drags.", "the start-cursors upgrade gets you moving sooner."],
+    ["you start in the middle. hold one side before you push.", "the bots chase whoever is biggest. stay second until the end."],
+    ["take the corners around you, then use the bin on the biggest bot.", "speed and growth upgrades both help here."],
   ];
+  const GEN_TIPS = ["bigger folders grow cursors faster. take them first.", "you need more cursors to land than the folder holds. count before you drag.", "tap one of your folders, then tap a target: same as a drag."];
   function present(g) {
     for (const e of g.events) {
       if (e.k === "cap") {
@@ -536,7 +636,7 @@
   function start(mode, o) {
     o = o || {}; clearScreen(); paused = false;
     if (mode === "endless" && !o.keep) run = { wave: 1, score: 0, t: 0 };
-    G = newMatch(mode, mode === "campaign" ? { level: o.level } : mode === "daily" ? { date: o.date || today() } : { wave: run.wave });
+    G = newMatch(mode, mode === "campaign" ? { level: o.level, perks: S.perks } : mode === "daily" ? { date: o.date || today() } : { wave: run.wave, perks: S.perks });
     G.coach = mode === "campaign" && G.level === 1 && !S.coach && !(TEST && flag("nuke"));
     if (TEST && flag("nuke")) G.bin.charge = G.bin.need;
     DEMO = null; state = "play"; $("title").hidden = true; $("end").hidden = true; $("menu").hidden = false;
@@ -546,14 +646,28 @@
 
   function endMatch() {
     const g = G, o = g.over, sc = scoreOf(g); let total = sc, dur = o.t; g.stars = 0; g.firstDaily = false;
-    if (g.mode === "campaign") { g.stars = starsOf(g); if (o.won) { S.stars[g.level - 1] = Math.max(S.stars[g.level - 1], g.stars); S.unlocked = Math.max(S.unlocked, Math.min(5, g.level + 1)); if (g.level === 5) sdk((c) => c.achieve && c.achieve("whole_desktop")); } }
-    else if (g.mode === "endless") { run.score += sc; total = run.score; run.t += o.t; dur = run.t; if (o.won) S.bestEndless = Math.max(S.bestEndless, run.wave); }
+    const rw = []; // v2: the bytes this match earned, line by line, for the end card
+    const rankBefore = rankOf(S.earned);
+    if (g.mode === "campaign") { g.stars = starsOf(g); if (o.won) { const had = S.stars[g.level - 1]; if (!had) rw.push(["first clear: level " + g.level, 30]); if (g.stars > had) rw.push(["★".repeat(g.stars - had) + " new star" + (g.stars - had > 1 ? "s" : ""), 20 * (g.stars - had)]);
+      S.stars[g.level - 1] = Math.max(had, g.stars); S.unlocked = Math.max(S.unlocked, Math.min(NL, g.level + 1)); if (g.level === 5) sdk((c) => c.achieve && c.achieve("whole_desktop")); if (g.level === NL) sdk((c) => c.achieve && c.achieve("format_c")); } }
+    else if (g.mode === "endless") { run.score += sc; total = run.score; run.t += o.t; dur = run.t; if (o.won) { if (run.wave > S.bestEndless) rw.push(["new endless record: #" + run.wave, 10 * run.wave]); S.bestEndless = Math.max(S.bestEndless, run.wave); } }
     else if (g.mode === "daily") {
       if (g.date === today()) {
-        if (!S.daily || S.daily.date !== g.date) { g.firstDaily = true; const st = S.streak; st.n = st.last === yesterday() ? st.n + 1 : 1; st.last = g.date; st.best = Math.max(st.best, st.n); S.daily = { date: g.date, pct: o.pct, won: o.won }; }
+        if (!S.daily || S.daily.date !== g.date) { g.firstDaily = true; const st = S.streak; st.n = st.last === yesterday() ? st.n + 1 : 1; st.last = g.date; st.best = Math.max(st.best, st.n); S.daily = { date: g.date, pct: o.pct, won: o.won };
+          rw.push(["today's daily desktop", 30]); if (st.n > 1) rw.push([st.n + "-day streak", Math.min(30, 5 * st.n)]); }
         else if (o.pct > S.daily.pct) S.daily = { date: g.date, pct: o.pct, won: o.won || S.daily.won };
       }
       ev("dt_daily_finish", { date: g.date, pct: o.pct, won: o.won ? 1 : 0, streak: S.streak.n });
+    }
+    if (!g.auto) {
+      rw.unshift(["held " + o.pct + "% of the desktop", Math.round(o.pct / 4)]); if (o.won) rw.splice(1, 0, ["won", 25]);
+      S.stats.matches++; if (o.won) S.stats.wins++; S.stats.caps += g.caps; if (g.nukeHits) S.stats.bins++;
+      const gl = goalsToday(); g.goalsDone = [];
+      for (const q of gl.list) { if (q.done) continue; const def = GOALS.find((x) => x.id === q.id); if (!def) continue; q.p = Math.min(def.need, q.p + (def.add(g) || 0)); if (q.p >= def.need) { q.done = true; g.goalsDone.push(def); rw.push(["goal: " + def.text, def.bytes]); } }
+      if (!gl.bonus && gl.list.length && gl.list.every((q) => q.done)) { gl.bonus = true; rw.push(["all three goals today", ALL_GOALS_BONUS]); }
+      g.rewards = rw.filter((r) => r[1] > 0); g.earned = g.rewards.reduce((a, r) => a + r[1], 0); S.earned += g.earned;
+      g.rankUp = rankOf(S.earned) > rankBefore ? rankOf(S.earned) : 0; if (g.rankUp === RANKS.length - 1) sdk((c) => c.achieve && c.achieve("root_access"));
+      ev("dt_bytes", { mode: g.mode, bytes: g.earned, rank: rankOf(S.earned), goals: g.goalsDone.length });
     }
     g.total = total; save();
     ev(o.won ? "dt_level_win" : "dt_level_lose", { mode: g.mode, level: g.level || g.wave || 0, pct: o.pct, secs: Math.round(o.t), stars: g.stars });
@@ -604,42 +718,87 @@
   // ---------- panels ----------
   function showEnd(g) {
     const o = g.over, won = o.won, camp = g.mode === "campaign";
-    const next = camp ? (won ? (g.level < 5 ? `level ${g.level + 1}: ${LEVELS[g.level].name.replace(/ \(.*\)$/, "")} ▶` : "play endless ▶") : "try again") : g.mode === "endless" ? (won ? "next desktop ▶" : "new run") : "play it again";
+    const next = camp ? (won ? (g.level < NL ? `level ${g.level + 1}: ${LEVELS[g.level].name.replace(/ \(.*\)$/, "")} ▶` : "play endless ▶") : "try again") : g.mode === "endless" ? (won ? "next desktop ▶" : "new run") : "play it again";
     // r5: the card shows the same score the site gets (cc.end), so a dare or the board never disagrees with it
     const scoreLine = `score <b>${Number(g.total).toLocaleString("en-US")}</b>`, dailyOpen = g.mode !== "daily" && !(S.daily && S.daily.date === today());
     const line = camp ? `level ${g.level} · ${g.name} · ${clock(o.t)} · ${scoreLine}` : g.mode === "endless" ? `desktop #${g.wave} · run ${scoreLine}` : `daily desktop ${g.date} · ${scoreLine}` + (S.streak.n && g.date === today() ? ` · streak <b>${S.streak.n}</b> day${S.streak.n > 1 ? "s" : ""}` : "");
     $("endTb").textContent = won ? "takeover_complete.txt" : "deleted.txt";
     $("endIn").innerHTML = `<h2 class="${won ? "" : "lost"}">${won ? `you took over <em>${o.pct}%</em>` : o.pct > 0 ? `<em>deleted.</em> you held ${o.pct}%` : `<em>deleted.</em> you peaked at ${o.peak}%`}</h2>
       ${camp && won ? `<div class="stars">${"★".repeat(g.stars)}<s>${"★".repeat(3 - g.stars)}</s></div>` : ""}
-      <p>${line}</p>${g.mode === "daily" ? `<p class="small">new desktop in ${untilTomorrow()}</p>` : camp && won && g.stars < 3 ? `<p class="small">${g.stars < 2 ? "★★ under 2:50 · " : ""}★★★ under 1:50</p>` : !won ? `<p class="small tip">tip: ${pick(LOSE_TIPS[g.mode === "campaign" ? g.level - 1 : 5] || LOSE_TIPS[5])}</p>` : ""}
+      <p>${line}</p>${g.mode === "daily" ? `<p class="small">new desktop in ${untilTomorrow()}</p>` : camp && won && g.stars < 3 ? `<p class="small">${g.stars < 2 ? "★★ under 2:50 · " : ""}★★★ under 1:50</p>` : !won ? `<p class="small tip">tip: ${pick((camp && LOSE_TIPS[g.level - 1]) || GEN_TIPS)}</p>` : ""}
+      ${g.rewards && g.rewards.length ? `<div class="bytes" id="eBytes"><ul>${g.rewards.map((r) => `<li><span>${r[0]}</span><b>+${r[1]}</b></li>`).join("")}</ul><p class="tot">+<b id="eTot" data-to="${g.earned}">${g.earned}</b> bytes · rank <b>${RANKS[rankOf(S.earned)][1]}</b></p>${g.rankUp ? `<p class="rankup">rank up: ${RANKS[g.rankUp][1]}${unlockLine(g.rankUp)}</p>` : ""}</div>` : ""}
       <img class="share" id="eImg" alt="share card: i took over ${o.pct}% of the desktop">
       <div class="row"><button class="btn go big" id="eNext" type="button">${next}</button><button class="btn big" id="eShare" type="button">share</button></div>
       <div class="row" style="margin-top:6px">${won || g.mode === "daily" ? (g.mode === "daily" ? `<button class="btn" id="eAgain" type="button">endless</button>` : `<button class="btn" id="eAgain" type="button">replay</button>`) : ""}${dailyOpen ? `<button class="btn" id="eDaily" type="button">daily desktop</button>` : ""}<button class="btn" id="eMenu" type="button">menu</button></div>
       <p class="note" id="eNote" role="status" aria-live="polite"></p><div id="tipSlot"></div>`;
     try { $("eImg").src = card(g).toDataURL("image/png"); } catch (e) {}
-    $("eNext").onclick = () => { if (camp) { if (won && g.level === 5) start("endless"); else start("campaign", { level: won ? g.level + 1 : g.level }); } else if (g.mode === "endless") { if (won) { run.wave++; start("endless", { keep: true }); } else start("endless"); } else start("daily", { date: g.date }); };
+    $("eNext").onclick = () => { if (camp) { if (won && g.level === NL) start("endless"); else start("campaign", { level: won ? g.level + 1 : g.level }); } else if (g.mode === "endless") { if (won) { run.wave++; start("endless", { keep: true }); } else start("endless"); } else start("daily", { date: g.date }); };
     $("eShare").onclick = () => share(g);
     if ($("eAgain")) $("eAgain").onclick = () => (camp ? start("campaign", { level: g.level }) : start("endless"));
     if ($("eDaily")) $("eDaily").onclick = () => start("daily");
     $("eMenu").onclick = showTitle;
     $("end").hidden = false; $("end").scrollTop = 0;
+    countUp($("eTot"));
     try { if (window.ccTip) window.ccTip.mount($("tipSlot"), { game: "desktop-takeover", slot: "game-over" }); } catch (e) {}
   }
 
+  // what a rank unlocks, in words (end card + looks tab)
+  function unlockLine(r) { const n = [...LOOKS.folder, ...LOOKS.wall].filter((x) => x.rank === r).map((x) => x.name); return n.length ? " · unlocked " + n.join(", ") : ""; }
+  function countUp(el) { // the bytes total ticks up (skipped under reduced motion)
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return; const to = +el.dataset.to || 0, t0 = performance.now();
+    const tick = (t) => { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  }
+  let tab = "play";
+  function profileBar() {
+    const r = rankOf(S.earned), nx = RANKS[r + 1], lo = RANKS[r][0], k = nx ? (S.earned - lo) / (nx[0] - lo) : 1;
+    const u = P && P.user;
+    return `<div class="prof"><div class="pr-top"><b>${RANKS[r][1]}</b><span><b>${bytes()}</b> bytes</span></div>
+      <div class="bar" role="progressbar" aria-label="rank progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(k * 100)}"><i style="width:${Math.round(k * 100)}%"></i></div>
+      <p class="pr-sub">${nx ? `${nx[0] - S.earned} to ${nx[1]}` : "top rank"} · ${u ? `saved to ${esc(u.name || "your account")}` : "saved on this device. log in to keep it everywhere"}</p></div>`;
+  }
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   function showTitle() {
     state = "title"; G = null; paused = false; clearScreen(); $("end").hidden = true; $("menu").hidden = true;
-    DEMO = newMatch("demo", { auto: true, demo: true, wave: 4 });
-    const d = S.daily && S.daily.date === today() ? S.daily : null, st = S.streak, live = st.n && (st.last === today() || st.last === yesterday()), nextL = Math.min(5, S.unlocked);
-    // r5: one next goal, in words: the next level to beat, else the next missing star, else the endless record
-    const todo = S.stars.findIndex((s, i) => !s && i < S.unlocked), three = S.stars.findIndex((s) => s < 3);
-    const goal = todo >= 0 ? `next: beat level ${todo + 1} · ${LEVELS[todo].name}` : three >= 0 ? `next: ★★★ on level ${three + 1} (win under 1:50)` : `next: reach desktop #${(S.bestEndless || 0) + 1} in endless`;
-    $("titleIn").innerHTML = `<h1>desktop takeover</h1><p class="hide-short">you're a rogue folder. drag from your folders to send cursors. take the whole desktop.</p>
-      <div class="lab">campaign</div><div class="lv">${LEVELS.map((l, i) => `<button class="btn${i + 1 === nextL && !S.stars[i] ? " go" : ""}" type="button" data-l="${i + 1}" ${i + 1 > S.unlocked ? "disabled" : ""} aria-label="level ${i + 1}: ${l.name}">${i + 1}<small>${i + 1 > S.unlocked ? "locked" : S.stars[i] ? "★".repeat(S.stars[i]) : "·"}</small></button>`).join("")}</div>
-      <p class="goal">${goal}</p>
-      <div class="modes"><button class="btn" id="tEndless" type="button">endless<small>${S.bestEndless ? "best: desktop #" + S.bestEndless : "random desktops"}</small></button><button class="btn" id="tDaily" type="button">daily desktop<small>${d ? "today: " + d.pct + "% ✓" : "new today"}</small></button></div>
-      ${live ? `<p class="small">daily streak <b>${st.n}</b> day${st.n > 1 ? "s" : ""}${!d ? ` · <span class="risk">play today to keep it</span>` : ""}</p>` : ""}`;
+    if (!DEMO) DEMO = newMatch("demo", { auto: true, demo: true, wave: 4 });
+    const gl = goalsToday(), left = gl.list.filter((q) => !q.done).length;
+    const tabs = [["play", "play"], ["goals", "goals" + (left ? ` <i class="dot">${left}</i>` : "")], ["upgrades", "upgrades"], ["looks", "looks"]];
+    let body = "";
+    if (tab === "play") {
+      const d = S.daily && S.daily.date === today() ? S.daily : null, st = S.streak, live = st.n && (st.last === today() || st.last === yesterday()), nextL = Math.min(NL, S.unlocked);
+      const todo = S.stars.findIndex((x, i) => !x && i < S.unlocked), three = S.stars.findIndex((x) => x < 3);
+      const goal = todo >= 0 ? `next: beat level ${todo + 1} · ${LEVELS[todo].name}` : three >= 0 ? `next: ★★★ on level ${three + 1} (win under 1:50)` : `next: reach desktop #${(S.bestEndless || 0) + 1} in endless`;
+      const lvBtn = (l, i) => `<button class="btn${i + 1 === nextL && !S.stars[i] ? " go" : ""}" type="button" data-l="${i + 1}" ${i + 1 > S.unlocked ? "disabled" : ""} aria-label="level ${i + 1}: ${l.name}${i + 1 > S.unlocked ? ", locked" : S.stars[i] ? ", " + S.stars[i] + " stars" : ""}">${i + 1}<small>${i + 1 > S.unlocked ? "🔒" : S.stars[i] ? "★".repeat(S.stars[i]) : "·"}</small></button>`;
+      body = `<div class="lab">campaign · ${S.stars.reduce((a, b) => a + b, 0)}/${NL * 3} ★</div><div class="lv">${LEVELS.slice(0, 5).map(lvBtn).join("")}</div>
+        <div class="lab">chapter 2${S.unlocked <= 5 ? " · beat level 5 to open" : ""}</div><div class="lv">${LEVELS.slice(5).map((l, i) => lvBtn(l, i + 5)).join("")}</div>
+        <p class="goal">${goal}</p>
+        <div class="modes"><button class="btn" id="tEndless" type="button">endless<small>${S.bestEndless ? "best: desktop #" + S.bestEndless : "random desktops"}</small></button><button class="btn${d ? "" : " go"}" id="tDaily" type="button">daily desktop<small>${d ? "today: " + d.pct + "% ✓" : "new today · +30"}</small></button></div>
+        ${live ? `<p class="small">daily streak <b>${st.n}</b> day${st.n > 1 ? "s" : ""}${!d ? ` · <span class="risk">play today to keep it</span>` : ""}</p>` : ""}`;
+    } else if (tab === "goals") {
+      body = `<ul class="goals">${gl.list.map((q) => { const def = GOALS.find((x) => x.id === q.id); return def ? `<li class="${q.done ? "done" : ""}"><span>${q.done ? "✓" : "○"} ${def.text}</span><b>${q.done ? "done" : def.need > 1 ? Math.min(q.p, def.need) + "/" + def.need : "+" + def.bytes}</b></li>` : ""; }).join("")}
+        <li class="${gl.bonus ? "done" : ""}"><span>${gl.bonus ? "✓" : "○"} all three today</span><b>${gl.bonus ? "done" : "+" + ALL_GOALS_BONUS}</b></li></ul>
+        <p class="small">new goals in ${untilTomorrow()}. any mode counts.</p>`;
+    } else if (tab === "upgrades") {
+      body = `<ul class="shop">${PERKS.map((pk) => { const lv = S.perks[pk.id] || 0, c = COST[lv]; return `<li><span><b>${pk.name}</b> <i class="pips" aria-label="level ${lv} of ${pk.max}">${"<i class=on></i>".repeat(lv)}${"<i></i>".repeat(pk.max - lv)}</i><small>${pk.desc}</small></span>${lv >= pk.max ? `<button class="btn" type="button" disabled>max</button>` : `<button class="btn${bytes() >= c ? " go" : ""}" type="button" data-buy="${pk.id}" ${bytes() >= c ? "" : "aria-disabled=\"true\""}>${c} bytes</button>`}</li>`; }).join("")}</ul>
+        <p class="small">upgrades work in the campaign and endless. the daily desktop is the same for everybody.</p>`;
+    } else {
+      const r = rankOf(S.earned), row = (kind) => LOOKS[kind].map((x) => { const ok = r >= x.rank, on = S.looks[kind] === x.id;
+        return `<button class="btn sw${on ? " on" : ""}" type="button" data-look="${kind}:${x.id}" ${ok ? "" : "disabled"} aria-pressed="${on}" aria-label="${x.name}${ok ? "" : ", unlocks at " + RANKS[x.rank][1]}"><i style="background:${kind === "folder" ? x.col : `linear-gradient(135deg,${x.a},${x.c})`}"></i><small>${ok ? x.name : "🔒 " + RANKS[x.rank][1]}</small></button>`; }).join("");
+      body = `<div class="lab">your folders</div><div class="looks">${row("folder")}</div><div class="lab">wallpaper</div><div class="looks">${row("wall")}</div><p class="small">new looks unlock as your rank goes up.</p>`;
+    }
+    $("titleIn").innerHTML = `<h1>desktop takeover</h1>${profileBar()}${S.migrated && !S.welcomed ? `<p class="small tip">welcome back. your stars from before are worth <b>${S.earned}</b> bytes.</p>` : ""}
+      <div class="tabs" role="tablist">${tabs.map(([id, l]) => `<button type="button" role="tab" class="tab${tab === id ? " on" : ""}" aria-selected="${tab === id}" data-tab="${id}">${l}</button>`).join("")}</div>
+      <div class="panel" role="tabpanel">${body}</div><p class="note" id="tNote" role="status" aria-live="polite"></p>`;
+    if (S.migrated && !S.welcomed) { S.welcomed = true; save(); }
+    for (const b of $("titleIn").querySelectorAll("[data-tab]")) b.onclick = () => { tab = b.dataset.tab; showTitle(); const f = $("titleIn").querySelector(`[data-tab="${tab}"]`); if (f) f.focus(); };
     for (const b of $("titleIn").querySelectorAll("[data-l]")) b.onclick = () => start("campaign", { level: +b.dataset.l });
-    $("tEndless").onclick = () => start("endless"); $("tDaily").onclick = () => start("daily");
+    for (const b of $("titleIn").querySelectorAll("[data-buy]")) b.onclick = () => {
+      const pk = PERKS.find((x) => x.id === b.dataset.buy), lv = S.perks[pk.id] || 0, c = COST[lv];
+      if (lv >= pk.max || bytes() < c) { b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); const n = $("tNote"); if (n) n.textContent = `need ${c - bytes()} more bytes`; return; }
+      S.perks[pk.id] = lv + 1; save(); ev("dt_upgrade", { perk: pk.id, level: lv + 1 }); showTitle(); const n = $("tNote"); if (n) n.textContent = pk.name + " " + (lv + 1) + " ✓";
+    };
+    for (const b of $("titleIn").querySelectorAll("[data-look]")) b.onclick = () => { const [k, id] = b.dataset.look.split(":"); S.looks[k] = id; save(); applyLooks(); showTitle(); };
+    if ($("tEndless")) $("tEndless").onclick = () => start("endless");
+    if ($("tDaily")) $("tDaily").onclick = () => start("daily");
     $("title").hidden = false;
   }
   // r5: the next match a player is due, no title: the first level without a star, else today's daily, else endless.
@@ -692,14 +851,14 @@
 
   // ---------- boot + test links ----------
   addEventListener("resize", resize); resize();
-  const headless = (mode, o, runs) => { let wins = 0, tt = 0, pp = 0; for (let i = 0; i < runs; i++) { const g = newMatch(mode, Object.assign({ auto: true, salt: i * 7919, seed: i * 104729 + 1 }, o)); while (!g.over) { step(g, STEP); g.events.length = 0; } if (g.over.won) wins++; tt += g.over.t; pp += g.over.pct; } return { wins, runs, avgT: Math.round(tt / runs), avgPct: Math.round(pp / runs) }; };
+  const headless = (mode, o, runs, perks) => { let wins = 0, tt = 0, pp = 0; for (let i = 0; i < runs; i++) { const g = newMatch(mode, Object.assign({ auto: true, salt: i * 7919, seed: i * 104729 + 1 }, o)); if (perks) { g.pk = { grow: 1 + 0.05 * (perks.grow || 0), speed: 1 + 0.05 * (perks.speed || 0) }; if (perks.start) for (const n of g.nodes) if (n.o === 1) n.n += 3 * perks.start; if (perks.bin) g.bin.charge = Math.min(g.bin.need - 1, perks.bin); } while (!g.over) { step(g, STEP); g.events.length = 0; } if (g.over.won) wins++; tt += g.over.t; pp += g.over.pct; } return { wins, runs, avgT: Math.round(tt / runs), avgPct: Math.round(pp / runs) }; };
   if (TEST) window.__dt = {
     state: () => ({ state, paused, hold: !!(G && G.hold), mode: G && G.mode, level: G && G.level, t: G && G.t, over: G && G.over, pct: G ? Math.round(pct(G, 1) * 100) : 0, units: G ? G.units.length : 0, bin: G ? Object.assign({ charge: G.bin.charge, need: G.bin.need, used: G.bin.used }, binPos()) : null, nodes: G ? G.nodes.map((n) => { const [sx, sy] = toS(n.x, n.y); return { i: n.i, o: n.o, n: Math.floor(n.n), sx, sy }; }) : [] }),
     win: () => { if (G) { for (const n of G.nodes) if (n.o >= 2) n.o = 1; G.units = G.units.filter((u) => u.o === 1); G.streams = G.streams.filter((s) => s.o === 1); } },
     lose: () => { if (G) { const b = G.bots[0].o; for (const n of G.nodes) if (n.o === 1) n.o = b; G.units = G.units.filter((u) => u.o !== 1); G.streams = G.streams.filter((s) => s.o !== 1); } },
     auto: (v) => { if (G) { G.auto = v !== false; G.me = G.auto ? { o: 1, next: 0, charge: 0, used: true } : null; } },
     skip: (secs) => { if (G) for (let i = 0; i < secs * 30 && !G.over; i++) step(G, STEP); },
-    sim: (level, runs) => headless("campaign", { level }, runs || 20), simEndless: (wave, runs) => headless("endless", { wave }, runs || 20),
+    sim: (level, runs, perks) => headless("campaign", { level }, runs || 20, perks), simEndless: (wave, runs) => headless("endless", { wave }, runs || 20),
   };
   const lv = parseInt(param("level"), 10), dq = param("daily");
   if (SHOT) { // the cover scene
@@ -707,7 +866,7 @@
   } else if (TEST && flag("win")) { // end card fixture
     $("title").hidden = true; G = newMatch("campaign", { level: 3 }); G.nodes.forEach((n, i) => { n.o = i === 3 ? 0 : 1; n.n = 12 + i; n.held = 40; }); G.bots = []; G.over = { won: true, pct: 87, t: 142 }; G.stars = 2; G.total = 1244; state = "end"; showEnd(G);
   } else if (TEST && dq && /^\d{4}-\d\d-\d\d$/.test(dq)) start("daily", { date: dq });
-  else if (TEST && (lv >= 1 && lv <= 5 || flag("nuke"))) start("campaign", { level: lv >= 1 && lv <= 5 ? lv : 1 });
+  else if (TEST && (lv >= 1 && lv <= NL || flag("nuke"))) start("campaign", { level: lv >= 1 && lv <= NL ? lv : 1 });
   else if ((() => { try { return !!(window.cc && cc.autostart && cc.autostart()); } catch (e) { return false; } })()) quickStart(true);
   else showTitle();
   requestAnimationFrame(frame);

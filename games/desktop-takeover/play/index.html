@@ -57,6 +57,43 @@
   .btn.nope { animation: nope .35s; }
   @keyframes nope { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
   #tipSlot .cc-tipjar { margin-top: 10px; }
+  .btn:focus-visible, .tab:focus-visible { outline: 3px solid var(--lime); outline-offset: 2px; }
+  .prof { margin: 6px 0 4px; text-align: left; }
+  .prof .pr-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .prof .pr-top b { font-weight: 700; }
+  .prof .bar { height: 10px; margin: 3px 0 2px; background: #fff8e0; border: 2px solid var(--ink); }
+  .prof .bar i { display: block; height: 100%; background: var(--lime); transition: width .6s ease; }
+  .prof .pr-sub { margin: 0; font-size: 11px; opacity: .75; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 8px; border-bottom: 2px solid var(--ink); }
+  .tab { padding: 6px 2px; background: var(--beige2); border: 2px solid var(--ink); border-bottom: 0; margin-right: -2px; font-weight: 700; font-size: 13px; }
+  .tab:last-child { margin-right: 0; }
+  .tab.on { background: var(--beige); position: relative; top: 2px; }
+  .tab .dot { font-style: normal; display: inline-block; min-width: 16px; padding: 0 3px; margin-left: 2px; background: var(--red); color: #fff; font-size: 11px; line-height: 16px; border-radius: 8px; }
+  .panel { padding-top: 4px; min-height: 196px; animation: pIn .18s ease-out; }
+  @keyframes pIn { from { opacity: 0; transform: translateY(4px); } }
+  ul.goals, ul.shop { list-style: none; margin: 10px 0 6px; padding: 0; text-align: left; }
+  ul.goals li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 8px; margin-bottom: 4px; background: #fff8e0; border: 1px dashed var(--beige3); font-size: 14px; }
+  ul.goals li.done { opacity: .55; text-decoration: line-through; }
+  ul.goals li b { white-space: nowrap; color: var(--lime2); }
+  ul.shop li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--beige3); }
+  ul.shop li span { font-size: 14px; letter-spacing: .5px; }
+  .pips { display: inline-flex; gap: 2px; margin-left: 4px; vertical-align: middle; }
+  .pips i { width: 8px; height: 10px; border: 2px solid var(--ink); background: #fff8e0; }
+  .pips i.on { background: var(--lime); }
+  ul.shop li small { display: block; font-size: 11px; font-weight: 500; opacity: .75; letter-spacing: 0; }
+  ul.shop .btn { white-space: nowrap; padding: 6px 10px; font-size: 13px; }
+  ul.shop .btn[aria-disabled="true"] { opacity: .55; }
+  .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .btn.sw { padding: 5px 2px 3px; font-size: 11px; }
+  .btn.sw i { display: block; height: 22px; margin: 0 4px 3px; border: 2px solid var(--ink); }
+  .btn.sw.on { background: #d3f59a; outline: 2px solid var(--ink); }
+  .bytes { margin: 8px 0 2px; padding: 6px 10px; background: #fff8e0; border: 1px dashed var(--beige3); text-align: left; }
+  .bytes ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+  .bytes li { display: flex; justify-content: space-between; animation: pIn .3s ease-out both; }
+  .bytes li:nth-child(2) { animation-delay: .1s; } .bytes li:nth-child(3) { animation-delay: .2s; } .bytes li:nth-child(4) { animation-delay: .3s; } .bytes li:nth-child(5) { animation-delay: .4s; } .bytes li:nth-child(6) { animation-delay: .5s; }
+  .bytes li b { color: var(--lime2); }
+  .bytes .tot { margin: 4px 0 0; font-size: 14px; border-top: 1px solid var(--beige3); padding-top: 3px; text-align: right; }
+  .bytes .rankup { margin: 4px 0 0; padding: 3px 6px; background: var(--lime); border: 2px solid var(--ink); font-weight: 700; text-align: center; animation: noteIn .45s cubic-bezier(.2, 1.6, .4, 1); }
   @media (max-height: 640px) {
     .over { padding-top: calc(52px + env(safe-area-inset-top, 0px)); padding-bottom: 14px; }
     #title.over { padding-top: 8px; padding-bottom: 8px; }
@@ -76,9 +113,10 @@
     .lv .btn { font-size: 15px; }
     .card .hide-short { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .card .note.flash, .btn.nope { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .card .note.flash, .btn.nope, .panel, .bytes li, .bytes .rankup { animation: none; } .prof .bar i { transition: none; } }
 </style>
 <script src="/games/cc-sdk.js"></script>
+<script src="/games/cc-progress.js"></script>
 <script src="/assets/tip.js" defer></script>
 </head>
 <body>
