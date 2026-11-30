@@ -451,6 +451,29 @@ if(!game)return;
 var cam=R.camera,t=R.time(),cs=game.creatures,zoom=cam.zoom;
 var showNames=zoom<16;
 ctx.textAlign="center";ctx.textBaseline="middle";
+var blk=null;
+if(cam.pov&&cam.eye){
+blk=[];
+var NKb=SB.NODES,SvB=SB.Surv;
+SB.World.eachNodeNear(game.world,cam.eye[0],cam.eye[2],20,function(n){
+if(n.state==="gone"||!NKb||!NKb[n.kind])return;
+var r=NKb[n.kind].r*(n.s||1),tree=SvB&&SvB.isTree&&SvB.isTree(n)&&n.state!=="stump";
+if(tree)r=Math.min(r,0.35);else if(r<0.45)return;else r*=0.8;
+blk.push(n.x,n.z,r);
+});
+}
+function hidden(x,z){
+if(!blk)return false;
+var ex=cam.eye[0],ez=cam.eye[2],dx=x-ex,dz=z-ez,L2=dx*dx+dz*dz;
+if(L2<0.01)return false;
+for(var k=0;k<blk.length;k+=3){
+var u=((blk[k]-ex)*dx+(blk[k+1]-ez)*dz)/L2;
+if(u<=0||u>=1)continue;
+var px=ex+dx*u-blk[k],pz=ez+dz*u-blk[k+1],r=blk[k+2];
+if(px*px+pz*pz<r*r&&(1-u)*Math.sqrt(L2)>r+0.25)return true;
+}
+return false;
+}
 if(zoom>18&&game.villages){
 ctx.font="800 14px ui-rounded, system-ui, sans-serif";
 game.villages.forEach(function(v){
@@ -465,6 +488,7 @@ for(var i=0;i<cs.length;i++){
 var c=cs[i];
 if(!c.alive||c.far||!SB.World.isSeen(game.world,c.x,c.z))continue;
 if(cam.pov&&(c._pov||SB.dist2(c.x,c.z,cam.eye[0],cam.eye[2])>400))continue;
+if(blk&&hidden(c.x,c.z))continue;
 var Rr=SB.Creature.radius(c),lk=c.look;
 var headH=Rr*(2.3+(lk.legs?0.35+lk.legLen*0.9:0)+(lk.head>0.4?1:0)+(lk.halo?0.6:0));
 if(R.pixel&&c._pxH){R.project(c.x,c.y,c.z,pp);pp.y-=c._pxH;}
