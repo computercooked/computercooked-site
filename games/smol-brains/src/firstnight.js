@@ -24,6 +24,7 @@
   FN.FALLBACK = 45;    // left alone (you let go of Pip), Pip does a daytime step by itself after this long
   FN.GRUMP_K = 0.9;    // the grump runs at 90% of your running speed
   FN.FIRE_SCARE = 9;   // a grump this close to the lit nest fire turns tail
+  FN.WON_HOLD = 6;    // 4.56: seconds by the fire after the grump flees, before the night passes (was 3)
   FN.BITES = 3;        // three bites and Pip is caught: the founders come running with fire (K-0058: the chase never ended)
   // where the sun is in each step (fraction of the day): the day moves when you do
   FN.TOD = { wake: 0.42, pod: 0.55, sticks0: 0.66, sticks1: 0.76, dusk: 0.84 }; // 4.56 (QA: "the clock says midday while the goal says the sun is getting low"): the sticks step starts mid-afternoon
@@ -153,7 +154,15 @@
     } else if (s.s === "dawn") {
       if (s.t > 2 && !(SB.Lantern && (SB.Lantern.running || SB.Lantern.waiting))) finish(game); // loaded mid-dawn: the film is gone, the morning still comes
     } else if (s.s === "won") {
-      if (s.t > 3 && !s.leaving) { s.leaving = true; if (SB.Possess && SB.Possess.active) SB.Possess.leave(); dawn(game); }
+      // 4.56 (QA round 5: Esc after the grump fled "skipped to day 2, 05:00"): the night gets a moment of its own by the fire,
+      // and the jump to morning is said out loud, whether you're in Pip or not
+      if (!s.wonSaid) { s.wonSaid = true; if (inBody(game) && SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("🌙 it ran from the light!", "the others huddle by the fire. morning is coming", true); }
+      if (s.t > (inBody(game) ? FN.WON_HOLD : 2) && !s.leaving) {
+        s.leaving = true;
+        if (SB.Game.note && !game.headless) SB.Game.note(game, "🌙 the grump ran from the light. everyone slept by the fire, and the night passed.");
+        if (SB.Possess && SB.Possess.active) SB.Possess.leave();
+        dawn(game);
+      }
     }
   };
   // sticks: walk over them (your light lends Pip hands it doesn't have yet); two at the nest make the fire

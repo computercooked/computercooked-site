@@ -11,6 +11,7 @@ FN.EYES_AT=7;
 FN.FALLBACK=45;
 FN.GRUMP_K=0.9;
 FN.FIRE_SCARE=9;
+FN.WON_HOLD=6;
 FN.BITES=3;
 FN.TOD={wake:0.42,pod:0.55,sticks0:0.66,sticks1:0.76,dusk:0.84};
 var ui=null;
@@ -126,7 +127,13 @@ if(gr&&gr.alive&&f&&SB.dist(gr.x,gr.z,f.x,f.z)<FN.FIRE_SCARE)gr.chem.fear=1;
 }else if(s.s==="dawn"){
 if(s.t>2&&!(SB.Lantern&&(SB.Lantern.running||SB.Lantern.waiting)))finish(game);
 }else if(s.s==="won"){
-if(s.t>3&&!s.leaving){s.leaving=true;if(SB.Possess&&SB.Possess.active)SB.Possess.leave();dawn(game);}
+if(!s.wonSaid){s.wonSaid=true;if(inBody(game)&&SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🌙 it ran from the light!","the others huddle by the fire. morning is coming",true);}
+if(s.t>(inBody(game)?FN.WON_HOLD:2)&&!s.leaving){
+s.leaving=true;
+if(SB.Game.note&&!game.headless)SB.Game.note(game,"🌙 the grump ran from the light. everyone slept by the fire, and the night passed.");
+if(SB.Possess&&SB.Possess.active)SB.Possess.leave();
+dawn(game);
+}
 }
 };
 function gather(game,pip,me){
