@@ -575,7 +575,8 @@
     var m = hud.qmark, now = performance.now() / 1000, k = (q ? q.i : -1) + ":" + (s.goal ? Math.round(s.goal.x) + "," + Math.round(s.goal.z) : "");
     if (!s.firstNight || (s.game && s.game.settings && s.game.settings.guide === false)) { m.classList.remove("nudge"); return; }
     var st = hud.stall || (hud.stall = {});
-    if (st.k !== k || d < st.best - 1.5) { st.k = k; st.best = d; st.t0 = now; st.next = 0; m.classList.remove("nudge"); return; }
+    var c = s.c, moved = st.x != null && SB.dist(c.x, c.z, st.x, st.z) > 3; /* QA: it fired while the tester walked to the food: walking anywhere counts as not stalled */
+    if (st.k !== k || d < st.best - 1.5 || moved) { st.k = k; st.best = d; st.t0 = now; st.next = 0; st.x = c.x; st.z = c.z; m.classList.remove("nudge"); return; }
     if (now - st.t0 < 12 || now < st.next) return;
     st.next = now + 10; m.classList.remove("nudge"); void m.offsetWidth; m.classList.add("nudge");
     if (SB.PovHud) SB.PovHud.stalls = (SB.PovHud.stalls || 0) + 1;

@@ -607,17 +607,21 @@
     var carryStep = S && S.quest && S.quest.kind === "blob" && P.BLOB_QUEST[S.quest.i] && P.BLOB_QUEST[S.quest.i].id === "share"; /* QA round 7: "pick it up" said the step, "nibble" said the button */
     if (eatOp && c.chem.hunger > 0.3 && !(carryStep && o.pick && !o.pick.locked)) o.ctx = eatOp;
     var hungryNose = tier < 2 && c.chem.hunger > 0.5 && !(o.ctx && o.ctx.verb === V.eat) && !(r && o.ctx && o.ctx.label !== "drink"); // 4.56 (QA round 3): aiming at something (the pod), the button acts on it // a hungry blob's big button is its nose, even by water (K-0027 phone)
-    var fnv = (!o.ctx || hungryNose || o.ctx.verb === V.eat || (r && r.type === "creature" && r.ref.species === "smol")) && S && S.firstNight ? fnVerb(game) : null; /* QA round 7: the taps that opened the pod went on to "ask Shaituk" as the sleepers climbed out */ /* Pip has eaten: the bush it just ate from doesn't take the button back */ /* 4.56 (sprint 1130): after the first meal the big button keeps the step's own verb, never "sniff for food" */
+    var fnv = (!o.ctx || hungryNose || o.ctx.verb === V.eat || (r && r.type === "creature" && r.ref.species === "smol") || (r && r.type === "item" && r.kind === "stick")) && S && S.firstNight ? fnVerb(game) : null; /* QA: "kick the stick" while the goal said walk over them */ /* QA round 7: the taps that opened the pod went on to "ask Shaituk" as the sleepers climbed out */ /* Pip has eaten: the bush it just ate from doesn't take the button back */ /* 4.56 (sprint 1130): after the first meal the big button keeps the step's own verb, never "sniff for food" */
     if (fnv) o.ctx = fnv;
     else if ((!o.ctx || hungryNose) && tier < 2) o.ctx = op(S && S.sniff && !S.auto ? "walk to food" : "sniff for food", function () { return P.sniff(); }, null); // a small body's nose (G)
     return o;
     function fnVerb(game) {
       var FN = SB.FirstNight, fs = FN && FN.state && FN.state(game); if (!fs || fs.done || !FN.goal) return null;
       var g = FN.goal(game), id = g && g.id;
-      var words = { pod: "knock on the pod", sticks: "find the sticks", fire: "take the sticks home" }[id];
+      var words = { pod: "knock on the pod", sticks: "fetch the sticks", fire: "take the sticks home" }[id];
       if (!words) return null;
-      return op(words, function () { /* out of reach: turn to face it, the marker in the middle of the view */
-        var ok = P.faceGoal(); say(id === "pod" ? "the pod is that way. walk up to it and knock" : id === "sticks" ? "a stick, that way. walk over it" : "the nest is that way"); return ok;
+      if (fs.t < 1.2 && id !== "pod") return op(words, function () { return true; }, null, { fnStep: id }); /* QA: the tap that opened the pod landed on the next step */
+      return op(words, function () { /* out of reach: Pip turns and walks there by itself, like the nose does (any move stops it) */
+        var t = P.goalPoint(); if (!t) return false; P.faceGoal();
+        var pod = id === "pod" && FN.pod ? FN.pod(game) : null;
+        S.auto = { x: t.x, z: t.z, t: 30, ref: pod ? { type: "item", id: pod.id } : "fn", reach: id === "pod" ? 1.8 : id === "sticks" ? 0.6 : 1.5 };
+        say(id === "pod" ? "off to the pod… (any move key stops)" : id === "sticks" ? "off to the stick… (any move key stops)" : "off home to the nest… (any move key stops)"); return true;
       }, null, { fnStep: id });
     }
     function tugOpt(n) { return Surv.canTug(game, n) ? op("tug off some leaves", function () { return tug(n); }, V.pickup) : null; }
@@ -1024,10 +1028,12 @@
   P.scout = function () { return S && S.scout != null ? SB.Game.byId(S.game, S.scout) : null; };
   // there: face it and eat it (K-0027: the walk ended next to food and nothing happened)
   function arrive(ref) {
+    if (ref === "fn") return; /* a first-day walk (fnVerb): the step itself takes over when you get there */
     var c = S.c, game = S.game, r = ref ? SB.Creature.resolve(game, ref) : null;
     if (r && r.ref && !r.ref.gone) {
       S.yaw = Math.atan2(-(r.ref.x - c.x), -(r.ref.z - c.z)); S.pitch = -0.25;
       var o = P.options(game, c, ref);
+      if (r.ref.data && r.ref.data.pod) { knockPod(r.ref); return; } /* sprint 1130: "knock on the pod" walks you there and knocks */
       var k = ["place", "use", "pick"].filter(function (w) { return o[w] && !o[w].locked && o[w].verb === V.eat; })[0];
       if (k && P.act(k, ref)) return;
     }
