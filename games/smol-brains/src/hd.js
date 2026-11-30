@@ -115,7 +115,7 @@
     var warm = SB.clamp01((env.sun[0] - env.sun[2]) * 1.4 - 0.2); // how golden the hour already is (dawn, dusk)
     env.fog = SB.mixC(env.fog, HD.POV_HAZE, mid * 0.55 * (1 - warm * 0.6));
     env.gnd = SB.mixC(env.gnd, [0.3, 0.34, 0.2], day * 0.45); // bounce off the meadow
-    env.sky = SB.mixC(env.sky, [0.55, 0.63, 0.78], day * 0.25);
+    env.sky = SB.mixC(env.sky, [0.6, 0.62, 0.66], day * 0.4); // a soft daylight fill: shaded hill sides stay stone and green, not indigo
     env.sun = [env.sun[0] * (1 + 0.05 * day), env.sun[1] * (1 + 0.03 * day), env.sun[2] * (1 - 0.04 * day)];
   };
 
