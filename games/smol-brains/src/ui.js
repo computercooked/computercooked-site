@@ -2669,7 +2669,7 @@
     });
     on("trickForgot", function (d) { toast("💭 " + esc(d.c.name) + " forgot how to " + esc(d.trick.name) + ". lessons can undo each other."); });
     on("questDone", function (d) { toast("✅ <b>" + esc(d.q.t) + "</b> · +" + d.q.pay + " ✨", "ach", 4500); if (SB.Audio && SB.Audio.play) SB.Audio.play("chime"); goalKey = ""; });
-    on("chapterDone", function (d) { moment("📖", "chapter " + (d.ch.i + 1) + (d.outgrown ? " is behind you" : " done!"), (d.next ? "next: " + d.next.name : "every chapter finished") + (d.outgrown ? " · your smols outgrew it" : " · +" + d.ch.bonus + " ✨"), "", true); goalKey = ""; });
+    on("chapterDone", function (d) { moment("📖", "chapter " + (d.ch.i + 1) + (d.outgrown ? " is behind you" : " done!"), (d.next ? "next: " + d.next.name + (d.next.line ? ". " + d.next.line : "") : "every chapter finished") + (d.outgrown ? " · your smols outgrew it" : " · +" + d.ch.bonus + " ✨"), "", true); goalKey = ""; });
     on("learnWord", function (d) {
       if (d.c.species !== "smol") return;
       if (game.stats.wordsTaught === 1) moment("💬", "first word!", "“" + d.word + "!” " + d.c.name + " learned a word. you did that.");
