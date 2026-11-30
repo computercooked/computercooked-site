@@ -37,6 +37,8 @@
     { n: "the deep", a: 24, b: 36, col: [7, 28, 60] },
     { n: "under the deep", a: 36, b: BOTTOM, col: [4, 14, 36] }
   ];
+  // 1.7: "the" + a layer name ("the the deep" on the end card); names that already read right are left alone
+  const theL = (i) => (/^(the|under) /.test(LAYERS[i].n) ? LAYERS[i].n : "the " + LAYERS[i].n);
   const layerOf = (m) => { for (let i = LAYERS.length - 1; i >= 0; i--) if (m >= LAYERS[i].a) return i; return 0; };
   const depthY = (m) => ICE + m * MPX;
 
@@ -123,6 +125,8 @@
   try { if (localStorage.getItem("thinice-mute") === "1") muted = true; } catch (e) { /* fine */ }
   muteBtn.textContent = muted ? "sound off" : "sound on";
   muteBtn.onclick = () => setMute(!muted);
+  // 1.7: no sound files yet, so a "sound on" button that does nothing just confuses people. It comes back with the audio.
+  if (!Object.values(FILES).some(Boolean)) muteBtn.hidden = true;
 
   // ---------- save ----------
   const KEY = TEST ? "thinice-test" : "thinice-1";
@@ -132,6 +136,25 @@
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.v === 1) return s; } catch (e) { /* fine */ }
     return null;
+  }
+  // 1.7: progress follows the account. save() already writes cc.save("main"), but only this device's copy was ever
+  // read back, so a second device started at night 1. On the title screen the cloud copy is read and merged in.
+  // The merge only ever goes up (nights, log, records, upgrades, achievements, story), so a fresh device can never
+  // wipe a longer save; cash comes with whichever save is further along.
+  function further(a, b) { // the save that is further along
+    const sc = (x) => (x.night || 1) * 1e6 + Object.keys(x.log || {}).length * 1e3 + Object.values(x.up || {}).reduce((t, v) => t + (v || 0), 0);
+    return sc(b) > sc(a) || (sc(b) === sc(a) && (b.seen || 0) > (a.seen || 0)) ? b : a;
+  }
+  function mergeS(a, b) {
+    if (!a) return b; if (!b) return a;
+    const base = further(a, b), other = base === a ? b : a, m = JSON.parse(JSON.stringify(base));
+    m.night = Math.max(a.night || 1, b.night || 1);
+    m.best = Math.max(a.best || 0, b.best || 0);
+    m.up = m.up || {}; for (const k in other.up || {}) m.up[k] = Math.max(m.up[k] || 0, other.up[k] || 0);
+    m.log = m.log || {}; for (const k in other.log || {}) { const o = other.log[k], e = m.log[k]; m.log[k] = e ? { n: Math.max(e.n || 0, o.n || 0), best: Math.max(e.best || 0, o.best || 0) } : o; }
+    for (const f of ["ach", "arc", "tut"]) { m[f] = m[f] || {}; for (const k in other[f] || {}) if (other[f][k]) m[f][k] = m[f][k] || other[f][k]; }
+    if (other.daily && (!m.daily || other.daily.last > m.daily.last || (other.daily.last === m.daily.last && (other.daily.streak || 0) > (m.daily.streak || 0)))) m.daily = other.daily;
+    return m;
   }
   S = (!TEST && load()) || freshS();
   if (qs.get("fresh") === "1") S = freshS();
@@ -489,7 +512,7 @@
     N.drill = null; N.c = 0; N.scar = 0; N.warned = 0; N.cracks = newCracks((R() * 1e5) | 0);
     N.thick = Math.round(rr(17, 34));
     N.hot = (R() * 5) | 0;
-    toast(`fresh hole. ${N.thick >= 28 ? "thick ice here." : N.thick <= 21 ? "thin ice here. careful." : "the ice feels ok."} the ${LAYERS[N.hot].n} is busy at this spot.`);
+    toast(`fresh hole. ${N.thick >= 28 ? "thick ice here." : N.thick <= 21 ? "thin ice here. careful." : "the ice feels ok."} ${theL(N.hot)} is busy at this spot.`);
   }
   function stepOtters(dt) {
     for (let k = 0; k < N.otT.length; k++) {
@@ -569,7 +592,7 @@
     const line = open.find((o) => o.u.id === "line");
     const want = line && (S.cash >= line.c || !open.some((o) => o.c <= S.cash)) ? line : open.filter((o) => o.c <= S.cash).sort((p, q) => p.c - q.c)[0] || open.sort((p, q) => p.c - q.c)[0];
     if (want) {
-      const what = want.u.id === "line" ? `longer line (reach ${LINE_M[lv("line") + 1]} m: the ${LAYERS[layerOf(LINE_M[lv("line") + 1] - 0.1)].n})` : want.u.n;
+      const what = want.u.id === "line" ? `longer line (reach ${LINE_M[lv("line") + 1]} m: ${theL(layerOf(LINE_M[lv("line") + 1] - 0.1))})` : want.u.n;
       out.push(S.cash >= want.c ? `next: you can buy the ${what} for $${want.c}` : `next: $${want.c - Math.floor(S.cash)} more for the ${what}`);
     }
     if (!dailyDone()) out.push(`today's fish: ${DAILY.n} (bonus + streak)`);
@@ -1060,10 +1083,12 @@
     // nothing from the night shows through a panel (K-0062: a fading catch card sat behind the tip button)
     $("catch").hidden = true; clearTimeout(catchT); toastBox.textContent = "";
     const p = $(id); p.querySelector(".box").innerHTML = html; p.hidden = false;
+    // 1.7: keyboard and screen-reader focus moves into the panel (its main button)
+    setTimeout(() => { const b = p.querySelector(".go"); if (b && !p.hidden) try { b.focus({ preventScroll: true }); } catch (e) { /* fine */ } }, 0);
   }
 
   // the coach: three one-time cards (first cast, first bite, first creak). The night waits while one is up.
-  let coachOn = null;
+  let coachOn = null, coachAt = 0;
   // r5d: the cast and fight cards are gone (the lake shows HOLD / LET GO itself); only the ice card is left, short
   const COACH = {
     ice: ["the ice is talking", `every lb in your 🪣 loads the <b>ice</b> meter (top right). if it breaks, <b class="r">the bucket sinks</b>.<br><b>🛷 haul to shore</b> sells it and the ice settles. or push your luck.`]
@@ -1071,14 +1096,15 @@
   function coach(k) {
     if (coachOn || S.tut[k]) return;
     S.tut[k] = 1; save();
-    coachOn = k; hold = false; holdPtr = null; keyHold = false;
+    coachOn = k; coachAt = performance.now(); hold = false; holdPtr = null; keyHold = false;
     const [t, body] = COACH[k];
     $("coachBox").innerHTML = `<div class="ct">${t}</div><p>${body}</p><button class="go" id="cGo" type="button">got it</button>`;
     $("coach").hidden = false; document.body.classList.add("coaching");
-    $("cGo").onclick = coachDone;
+    $("cGo").onclick = () => coachDone();
     try { $("cGo").focus({ preventScroll: true }); } catch (e) { /* fine */ }
   }
-  function coachDone() { if (!coachOn) return; coachOn = null; $("coach").hidden = true; document.body.classList.remove("coaching"); hold = false; }
+  // 1.7: the card pops up mid-reel; for 400 ms a lifted finger or a held key can't close it before it's been read
+  function coachDone(force) { if (!coachOn || (force !== true && performance.now() - coachAt < 400)) return; coachOn = null; $("coach").hidden = true; document.body.classList.remove("coaching"); hold = false; }
   function fishCanvasHTML(f, len) { return `<canvas class="pf" data-id="${f.id}" data-len="${len}" width="96" height="40" style="width:192px;height:80px;image-rendering:pixelated"></canvas>`; }
   function drawPanelFish() {
     document.querySelectorAll("canvas.pf").forEach((c) => {
@@ -1156,11 +1182,17 @@
   let holdPtr = null;
   cv.addEventListener("pointerdown", (e) => {
     if (state !== "night" || e.button > 0) return;
-    holdPtr = e.pointerId; hold = true;
+    holdPtr = e.pointerId; hold = true; downAt = performance.now();
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
     loopsOn();
   });
-  const release = (e) => { if (e.pointerId === holdPtr) { holdPtr = null; hold = false; } };
+  // 1.7: a quick tap on the lake did nothing and said nothing. The first few say how it works.
+  let downAt = 0, tapHints = 0;
+  const release = (e) => {
+    if (e.pointerId !== holdPtr) return;
+    holdPtr = null; hold = false;
+    if (state === "night" && N && !N.haul && !N.drill && performance.now() - downAt < 180 && N.lure.m < 0.6 && tapHints < 2) { tapHints++; toast(FINE ? "hold the mouse down to drop your line. let go to wait." : "hold your finger down to drop your line. let go to wait."); }
+  };
   cv.addEventListener("pointerup", release);
   cv.addEventListener("pointercancel", release);
   cv.addEventListener("lostpointercapture", release);
@@ -1192,7 +1224,7 @@
   function restartRun() {
     if (SHOT) return;
     hold = false; holdPtr = null; keyHold = false;
-    if (coachOn) coachDone();
+    if (coachOn) coachDone(true);
     ["log", "shop"].forEach((id) => ($(id).hidden = true));
     if (state === "dunk") endNight("ice");
     $("end").hidden = true;
@@ -1227,12 +1259,35 @@
   }
   $("start").onclick = begin;
   // r5d: a returning player sees where they stand on the title: the night, the record to beat, today's fish
-  try {
-    const sub = [];
-    if (S.best || S.night > 1) sub.push(`night ${S.night} · record ${S.best ? S.best.toFixed(1) + " lb" : "none yet"} · log ${Object.keys(S.log).length}/${FISH.length + WEIRD.length + 1}`);
-    sub.push(dailyDone() ? `today's fish is in · streak ${S.daily.streak}` : `today's fish: ${DAILY.n}${dailyStreak() ? ` · streak ${dailyStreak()}` : ""}`);
-    $("tSub").innerHTML = sub.join("<br>");
-  } catch (e) { /* fine */ }
+  function titleSub() {
+    try {
+      const sub = [];
+      if (S.best || S.night > 1) sub.push(`night ${S.night} · record ${S.best ? S.best.toFixed(1) + " lb" : "none yet"} · log ${Object.keys(S.log).length}/${FISH.length + WEIRD.length + 1}`);
+      // 1.7: a first-time player doesn't know what "today's fish" means yet, so it waits until they've caught something
+      if (Object.keys(S.log).length) sub.push(dailyDone() ? `today's fish is in · streak ${S.daily.streak}` : `today's fish: ${DAILY.n}${dailyStreak() ? ` · streak ${dailyStreak()}` : ""}`);
+      $("tSub").innerHTML = sub.join("<br>");
+    } catch (e) { /* fine */ }
+  }
+  titleSub();
+  // 1.7: pull in the account copy while the title is up (and again on login); never mid-night
+  function pullCloud() {
+    if (TEST || SHOT || qs.get("fresh") === "1") return;
+    // cc.load gives only the newer of this device's copy and the account's, so a fresh device that saved first would
+    // hide the account copy. When signed in, the account copy is also read directly and merged (read-only request).
+    sdk((c) => {
+      if (!c.load) return;
+      const acct = c.user ? Promise.resolve(c.user()).then((u) => (u ? fetch("/api/saves/thin-ice/main", { credentials: "same-origin" }).then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.save ? j.save.data : null)) : null)).catch(() => null) : Promise.resolve(null);
+      Promise.all([c.load("main").catch(() => null), acct]).then((ds) => {
+        if (state !== "title") return;
+        let m = S;
+        for (const d of ds) if (d && d.v === 1) m = mergeS(m, d);
+        if (JSON.stringify(m) === JSON.stringify(S)) return;
+        S = m; if (!S.tut) S.tut = {}; save(); titleSub();
+      });
+    });
+  }
+  pullCloud();
+  sdk((c) => c.onUser && c.onUser(pullCloud));
   addEventListener("resize", resize);
   resize();
   camY = surfCam();

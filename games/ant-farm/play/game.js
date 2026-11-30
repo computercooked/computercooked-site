@@ -12,6 +12,8 @@
   const $ = (id) => document.getElementById(id);
   const cv = $("c"), cx = cv.getContext("2d", { alpha: false });
   const qs = new URLSearchParams(location.search);
+  // 1.6: respect reduced motion (no screen shake; CSS drops the banner pop and pings)
+  const RM = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
 
   // ---------- world ----------
   const COLS = 36, SKY = 10, DEPTH = 100, ROWS = SKY + DEPTH, N = COLS * ROWS, SURF = SKY - 1;
@@ -896,6 +898,8 @@
       cx.stroke();
     }
     if (lens) drawLens();
+    // 1.6: the keyboard dig cursor (shown with the dig tool once an arrow key has been used)
+    if (kc && tool === "dig") { const x = wx + kc.x * ts, y = kc.y * ts - camY; cx.lineWidth = 2; cx.strokeStyle = "#c5ff49"; cx.setLineDash([3, 2]); cx.strokeRect(x + 1, y + 1, ts - 2, ts - 2); cx.setLineDash([]); }
     // speech bubbles
     for (let k = bubbles.length - 1; k >= 0; k--) {
       const b = bubbles[k]; b.life -= dt;
@@ -986,7 +990,7 @@
     cx.fillStyle = "#3d7bf0"; cx.fillRect(hx + r * 1.0, hy - r * 2.9, r * 1.2, r * 0.9); // sleeve
     cx.fillStyle = "rgba(190,230,255,.38)"; cx.strokeStyle = "#2b2b2b"; cx.lineWidth = Math.max(3, ts * 0.45); cx.beginPath(); cx.arc(x, y, r, 0, 6.3); cx.fill(); cx.stroke();
     cx.fillStyle = "rgba(255,255,255,.7)"; cx.fillRect(x - r * 0.55, y - r * 0.5, r * 0.3, r * 0.14);
-    label(`tap the glass! ${"●".repeat(Math.max(0, lens.hp))}`, x, y - r - 10, 0.6 + 0.4 * Math.sin(simT * 8), "#fff");
+    label(`${phone ? "tap the glass!" : "click the glass (or k)!"} ${"●".repeat(Math.max(0, lens.hp))}`, x, y - r - 10, 0.6 + 0.4 * Math.sin(simT * 8), "#fff");
     if (lens.shake > 0) lens.shake = Math.max(0, lens.shake - 0.05);
   }
   function label(s, x, y, a, col) {
@@ -1121,7 +1125,7 @@
   let hudH = 0;
   goalEl.onclick = () => { const g = goalNow(); if (g && goalLocked()) coach(`that's today's ${GOALS_A_DAY} goals. the colony keeps digging marked tiles while you're away. next: ${g.s}.`); else if (g) coach(`${g.s}: ${g.hint}`); else coach("that's every goal. now beat your best colony."); };
   let shakeT = 0;
-  function shake(a) { shakeT = Math.max(shakeT, a); }
+  function shake(a) { if (!RM) shakeT = Math.max(shakeT, a); }
   function sprURL(spr) { const c = document.createElement("canvas"); c.width = c.height = 8; const g = c.getContext("2d"); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const ch = spr[y][x]; if (ch !== ".") { g.fillStyle = PAL[ch]; g.fillRect(x, y, 1, 1); } } return c.toDataURL(); }
   function banner(a, b, c, spr) {
     bannerEl.innerHTML = `${spr ? `<img alt="" src="${sprURL(spr)}">` : ""}<small>${a}</small><b>${b}</b><span>${c}</span>`;
@@ -1136,8 +1140,8 @@
   // colony sheet
   const sheet = $("sheet"), pane = $("pane");
   let tab = "up";
-  function openSheet(t) { if (t) tab = t; sheet.hidden = false; renderPane(); nudgeT = simT; if (G.tut === 4) { G.tut = 5; } }
-  function closeSheet() { sheet.hidden = true; }
+  function openSheet(t) { if (t) tab = t; const was = sheet.hidden; sheet.hidden = false; renderPane(); nudgeT = simT; if (G.tut === 4) { G.tut = 5; } if (was) { const b = sheet.querySelector("[data-tab].on") || $("close"); if (b) b.focus({ preventScroll: true }); } } // 1.6: focus moves into the sheet
+  function closeSheet() { if (sheet.hidden) return; const back = sheet.contains(document.activeElement); sheet.hidden = true; if (back) $("tColony").focus({ preventScroll: true }); }
   $("close").onclick = closeSheet;
   sheet.addEventListener("pointerdown", (e) => { if (e.target === sheet) closeSheet(); });
   sheet.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; renderPane(); }));
@@ -1218,6 +1222,7 @@
   function cellAt(sx, sy) { return { x: Math.floor((sx - offX) / ts), y: Math.floor((sy + camY) / ts) }; }
   function inMini(sx, sy) { const m = miniRect(), pad = phone ? 18 : 10; return sx >= m.x - pad && sx <= m.x + m.w + 6 && sy >= m.y - 6 && sy <= m.y + m.h + 6; }
   function miniScroll(sy) { const m = miniRect(); camY = clampCam(((sy - m.y) / m.h) * ROWS * ts - H / 2); }
+  function shoo() { if (!lens || lens.hp <= 0) return; lens.hp--; lens.shake = RM ? 0 : 1; sfx("shoo"); sparkle(lens.x, SURF - 4.5); fx.push({ k: "txt", x: lens.x, y: SURF - 5.5, s: pick(["hey!", "stop it", "go away kid", "shoo!"]), life: 0.9 }); }
   function hitLens(sx, sy) { if (!lens) return false; const p = lensPos(); return Math.hypot(sx - p.x, sy - p.y) < lensR() * 1.35; }
   function paint(sx, sy, erase) {
     const c = cellAt(sx, sy);
@@ -1242,9 +1247,9 @@
     if (ptrs.size === 2) { const m = mid2(); drag = { k: "pinch", d0: Math.max(20, m.d), z0: zoom, wx: (m.x - offX) / ts, wy: (m.y + camY) / ts }; camGo = offGo = null; return; }
     const sx = e.clientX, sy = e.clientY;
     camGo = offGo = null;
-    if (hitLens(sx, sy)) { lens.hp--; lens.shake = 1; sfx("shoo"); sparkle(lens.x, SURF - 4.5); fx.push({ k: "txt", x: lens.x, y: SURF - 5.5, s: pick(["hey!", "stop it", "go away kid", "shoo!"]), life: 0.9 }); drag = { k: "none" }; return; }
+    if (hitLens(sx, sy)) { shoo(); drag = { k: "none" }; return; }
     if (inMini(sx, sy)) { drag = { k: "mini" }; miniScroll(sy); return; }
-    if (tool === "dig") { const c = cellAt(sx, sy); const i = c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS ? ix(c.x, c.y) : -1; const erase = i >= 0 && !!mark[i]; drag = { k: "paint", erase }; paint(sx, sy, erase); return; }
+    if (tool === "dig") { const c = cellAt(sx, sy); const i = c.x >= 0 && c.x < COLS && c.y >= 0 && c.y < ROWS ? ix(c.x, c.y) : -1; const erase = i >= 0 && !!mark[i]; drag = { k: "paint", erase, lx: sx, ly: sy }; paint(sx, sy, erase); return; }
     drag = { k: "tap", sx, sy, cam: camY, ox: offX, moved: false };
   });
   function mid2() { const [a, b] = [...ptrs.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }; }
@@ -1260,7 +1265,12 @@
       return;
     }
     if (drag.k === "mini") { miniScroll(e.clientY); return; }
-    if (drag.k === "paint") { paint(e.clientX, e.clientY, drag.erase); return; }
+    if (drag.k === "paint") {
+      // 1.6: fill the line between pointer samples, so a quick swipe plans every tile it crosses
+      const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly, n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(2, ts * 0.4)));
+      for (let k = 1; k <= n; k++) paint(drag.lx + dx * k / n, drag.ly + dy * k / n, drag.erase);
+      drag.lx = e.clientX; drag.ly = e.clientY; return;
+    }
     if (drag.k === "tap") {
       const dy = e.clientY - drag.sy;
       if (Math.abs(dy) > 8 || Math.abs(e.clientX - drag.sx) > 8) drag.moved = true;
@@ -1301,9 +1311,33 @@
       } else if (Math.abs(c.x - QX) <= 2 && Math.abs(c.y - QY) <= 1) toast(`the queen · laying every ${eggEvery().toFixed(1)}s when there's food and room · health ${Math.ceil(G.qhp)}/12`);
     }
   }
+  let kc = null, kcT = 0;
+  function moveKc(k, paintOn) {
+    if (!kc) { const c = cellAt(W / 2, H / 2); kc = { x: clamp(c.x, 0, COLS - 1), y: clamp(c.y, SKY, ROWS - 2) }; }
+    else if (k === "arrowup") kc.y = Math.max(SKY, kc.y - 1); else if (k === "arrowdown") kc.y = Math.min(ROWS - 2, kc.y + 1);
+    else if (k === "arrowleft") kc.x = Math.max(0, kc.x - 1); else if (k === "arrowright") kc.x = Math.min(COLS - 1, kc.x + 1);
+    kcT = simT;
+    // keep the cursor on screen
+    const sy = kc.y * ts - camY; if (sy < H * 0.2 || sy > H * 0.7) camY = clampCam(kc.y * ts - H / 2);
+    const sx = offX + kc.x * ts; if (sx < 0 || sx > W - ts) { offX -= sx - W / 2; clampView(); }
+    if (paintOn) markKc(true);
+  }
+  function markKc(only) {
+    if (!kc) return;
+    const i = ix(kc.x, kc.y);
+    if (type[i] === T_TUN || type[i] === T_BED) return;
+    if (mark[i] && !only) { mark[i] = 0; } else if (!mark[i]) { mark[i] = 1; marksPainted++; if (type[i] === T_ROCK && !G.up.drill) rockHint(); }
+    dirty.dig = true; kcT = simT;
+  }
   addEventListener("keydown", (e) => {
     if (!started) { if (e.key === "Enter" || e.key === " ") begin(); return; }
     const k = e.key.toLowerCase();
+    if (!sheet.hidden && k !== "escape" && k !== "c") return; // keys belong to the open sheet
+    // 1.6: keyboard play for the parts that were pointer-only. k (or enter while he's there) shoos the kid;
+    // with the dig tool, arrows move a dig cursor, enter or space marks/unmarks its tile, shift+arrows paint as they move
+    if (lens && (k === "k" || k === "enter")) { shoo(); e.preventDefault(); return; }
+    if (tool === "dig" && /^arrow/.test(k)) { e.preventDefault(); moveKc(k, e.shiftKey); return; }
+    if (tool === "dig" && (k === "enter" || k === " ")) { e.preventDefault(); if (!kc) moveKc("", false); else markKc(); return; }
     if (k === "1") setTool("feed"); else if (k === "2") setTool("dig"); else if (k === "3") setTool("look");
     else if (k === "m") setMute(!muted);
     else if (k === "c") sheet.hidden ? openSheet() : closeSheet();
@@ -1418,11 +1452,11 @@
       while (G.lay !== false && net >= EGG_COST && ants.length + eggs.length < capacity() && born < 200) { net -= EGG_COST; born++; const a = newAnt(QX + Math.round((R() - 0.5) * 6), QY); a.cx = clamp(a.cx, QX - 3, QX + 3); a.x = a.cx + 0.5; }
       G.food += net;
       awayS = `while you were away (${away > 3600 ? (away / 3600).toFixed(1) + "h" : Math.round(away / 60) + "m"}): +${fmt(Math.max(0, gain - eat))} food, ${born} new ants${dugAway ? `, ${dugAway} tiles dug` : ""}`;
-      setTimeout(() => { toast(awayS); if (!dugAway && !mark.some((m) => m)) setTimeout(() => coach("tip: paint ⛏ dig marks before you leave. the ants dig them while you're away."), 4000); }, 600);
+      afterStart(() => { toast(awayS); if (!dugAway && !mark.some((m) => m)) setTimeout(() => coach("tip: paint ⛏ dig marks before you leave. the ants dig them while you're away."), 4000); }, 600); // 1.6: shown once the player is in, not behind the title
     }
     // r5: a new day, a donut on the grass
     const today = new Date().toDateString();
-    if (G.day && G.day !== today) { spawnPile("donut", QX + (R() < 0.5 ? -7 : 7), 40); setTimeout(() => toast("a new day. someone dropped a donut on the grass (+40). see you tomorrow?"), 1400); }
+    if (G.day && G.day !== today) { spawnPile("donut", QX + (R() < 0.5 ? -7 : 7), 40); afterStart(() => toast("a new day. someone dropped a donut on the grass (+40). see you tomorrow?"), 1400); }
     G.day = today;
     for (const a of ants) assign(a);
     if (ants.length > G.gs.peak) G.gs.peak = ants.length; // ants born while away count toward the best
@@ -1503,10 +1537,18 @@
   addEventListener("pagehide", goneOut);
   addEventListener("resize", resize);
 
+  // 1.6: messages that would land behind the title screen wait until the player starts
+  const waiting = [];
+  function afterStart(fn, ms) { if (started) setTimeout(fn, ms); else waiting.push([fn, ms]); }
+  // 1.6: the HUD and tool bar sit behind the title screen: keep them out of the Tab order until then
+  function setInert(on) { for (const id of ["hud", "bar"]) { const el = $(id); if (!el) continue; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } }
+  setInert(true);
   function begin() {
     if (started) return;
     started = true;
     $("title").hidden = true;
+    setInert(false);
+    for (const [fn, ms] of waiting.splice(0)) setTimeout(fn, ms);
     ac();
     startSession();
   }
@@ -1542,7 +1584,7 @@
     if (qs.get("shot") === "1") setTimeout(() => {
       // thumbnail mode: a grown colony with no chrome
       ["hud", "bar", "title", "toast", "banner"].forEach((id) => ($(id).style.display = "none"));
-      started = true; muted = true; G.tut = 9; G.food = 2000; setZoom(1, W / 2, H / 2, true);
+      started = true; setInert(false); muted = true; G.tut = 9; G.food = 2000; setZoom(1, W / 2, H / 2, true);
       [[8, 17, 28, 17], [8, 18, 8, 26], [28, 18, 28, 30], [9, 26, 20, 26], [20, 27, 20, 34], [21, 30, 27, 30]].forEach((r) => window.__af.mark(...r));
       window.__af.ff(240);
       for (let i = 0; i < 6; i++) dropCrumb(4 + i * 6);

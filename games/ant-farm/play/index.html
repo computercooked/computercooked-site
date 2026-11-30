@@ -40,6 +40,8 @@
   #upN { position: absolute; top: -7px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #c5ff49; color: #101114; font: 800 11px/18px ui-monospace, Menlo, Consolas, monospace; font-style: normal; }
   #upN[hidden] { display: none; }
   @keyframes ping { 50% { border-color: #c5ff49; } }
+  /* 1.6: reduced motion: no banner pop, no pulsing buttons, no toast slide */
+  @media (prefers-reduced-motion: reduce) { #banner.go { animation: none; } #bar button.ping { animation: none; border-color: #c5ff49; } #toast div { animation: none; } }
   #toast { position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); justify-content: flex-end; transform: translateX(-50%); z-index: 3; display: flex; flex-direction: column; gap: 4px; align-items: center; pointer-events: none; width: min(92vw, 440px); }
   #toast div { background: #101114ee; border: 1px solid #c5ff4966; border-radius: 8px; padding: 6px 10px; text-align: center; animation: tin .25s ease-out; }
   #toast div.bad { border-color: #ff5a4a; }
