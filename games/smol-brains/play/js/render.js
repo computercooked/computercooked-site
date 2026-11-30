@@ -34,6 +34,7 @@ var LIGHT_GLSL=[
 "  float n = texture2D(uCloud, w.xz * 0.035 + uCloudP.xy * 0.6).r;",
 "  vec3 fc = mix(vec3(0.20, 0.19, 0.29), vec3(0.42, 0.40, 0.55), smoothstep(0.3, 0.75, n));",
 "  fc *= 0.55 + 0.45 * (1.0 - uNight * 0.7);",
+"  if (uFog.w > 0.5) fc = uFogCol * (0.9 + 0.12 * smoothstep(0.3, 0.75, n));",
 "  return mix(fc, c, s);",
 "}",
 "uniform sampler2D uShadow; uniform mat4 uShadowM; uniform vec4 uShadowK;",
@@ -123,12 +124,13 @@ var VS_TERRAIN=[
 var FS_TERRAIN=[
 PREC,
 LIGHT_GLSL,
-"uniform float uSnow; uniform float uWet; uniform sampler2D uDetail; uniform vec2 uDetailK;",
+"uniform float uSnow; uniform float uWet; uniform sampler2D uDetail; uniform vec2 uDetailK; uniform float uRockWarm;",
 "varying vec3 vCol; varying vec3 vN; varying vec3 vW; varying float vFog; varying vec4 vMisc;",
 HD_GLSL,
 "void main() {",
 "  vec3 n = normalize(vN);",
 "  vec3 col = vCol;",
+"  if (uRockWarm > 0.0) { float lil = smoothstep(0.0, 0.03, col.b - col.g) * smoothstep(-0.01, 0.02, col.r - col.g); col = mix(col, vec3(dot(col, vec3(0.333))) * vec3(1.08, 1.0, 0.84), lil * uRockWarm); }",
 "#ifdef HD",
 "  if (uHdK.x > 0.0) {",
 "    vec3 an = abs(n); vec2 uvr = (an.y > 0.75 ? vW.xz : an.x > an.z ? vW.zy : vW.xy) * uHdK.z;",
@@ -1260,7 +1262,7 @@ gl.uniform3fv(p.u.uGndCol,env.gnd);gl.uniform3fv(p.u.uFogCol,env.fog);
 var fogFar=cam.halfH*2.6/Math.sin(cam.pitch);
 if(cam.pov){
 var pf=cam.pov.far||80;
-if(p.u.uFog)gl.uniform4f(p.u.uFog,pf*(0.3-env.rain*0.12),pf*(0.98-env.rain*0.3),1,0);
+if(p.u.uFog)gl.uniform4f(p.u.uFog,pf*(0.3-env.rain*0.12),pf*(0.98-env.rain*0.3),1,1);
 if(p.u.uCam)gl.uniform4f(p.u.uCam,cam.eye[0],cam.eye[2],cam.fwdXZ[0],cam.fwdXZ[1]);
 }else if(p.u.uFog)gl.uniform4f(p.u.uFog,cam.halfH*0.4,fogFar,SB.clamp01(0.15+env.cloud*0.2+env.rain*0.25)*SB.clamp01((cam.zoom-8)/40),0);
 if(p.u.uCam&&!cam.pov){
@@ -1368,6 +1370,7 @@ gl.useProgram(p.prog);
 setLightUniforms(p);
 gl.uniform1f(p.u.uSnow,env.snow);
 gl.uniform1f(p.u.uWet,env.wet);
+if(p.u.uRockWarm)gl.uniform1f(p.u.uRockWarm,cam.pov?0.85:0);
 var gtex=art.tex.ground;
 if(p.u.uDetail){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,gtex||art.blank);gl.uniform1i(p.u.uDetail,5);gl.activeTexture(gl.TEXTURE0);}
 if(p.u.uDetailK)gl.uniform2f(p.u.uDetailK,gtex?(art.opts.ground&&art.opts.ground.k)||0.6:0,(art.opts.ground&&art.opts.ground.scale)||0.125);
