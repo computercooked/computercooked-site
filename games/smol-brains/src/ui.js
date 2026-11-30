@@ -2153,8 +2153,17 @@
     return null;
   }
   UI.tutTarget = tutTarget;
+  // 4.56 (QA first look: the sky view had no quest marker): on the first day, the arrow stands over Pip, since that day's goals are done from inside Pip
+  function fnTarget() {
+    var FN = SB.FirstNight;
+    if (!FN || !FN.active || !FN.active(game) || (SB.Possess && SB.Possess.active) || el.modal || !el.coach) return null;
+    var st = FN.state(game), pip = FN.pip(game);
+    if (!pip || !pip.alive || !st || st.s === "dawn" || st.s === "won") return null;
+    return { x: pip.x, y: (pip.y || SB.World.groundY(game.world, pip.x, pip.z)) + 1.7, z: pip.z };
+  }
   function tutPoint() {
-    var t = tutTarget();
+    var t = tutTarget() || fnTarget();
+    if (SB.Render) SB.Render.focus = t ? { x: t.x, z: t.z, r: 3 } : null; // art 4.56: trees over the guide's target go see-through
     if (!t || !R.project) { if (el.tutpt) el.tutpt.classList.remove("on"); return; }
     if (!el.tutpt) { el.tutpt = h("div", { class: "tutpt" }, "▼"); root.appendChild(el.tutpt); }
     var p = R.project(t.x, t.y, t.z), W = window.innerWidth, H = window.innerHeight;
