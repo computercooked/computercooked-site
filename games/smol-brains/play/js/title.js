@@ -354,6 +354,21 @@ btn("🌱 custom island","pick the size, shape, climate, grumps…","small",func
 btn("📂 load game",ws.length?ws.length+" island"+(ws.length===1?"":"s")+" saved":"nothing saved yet",ws.length?"":"dim",function(){loadGame();}),
 btn("⚙ settings","text size · sound","small",function(){settings();})
 ],"menu");
+cloudOffer();
+}
+var menuN=0;
+function cloudOffer(){
+var n=++menuN,S=SB.Save;
+if(!S||typeof S.peekCloud!=="function"||typeof S.adoptCloud!=="function")return;
+S.peekCloud().then(function(m){
+var p=TI.pane;
+if(!m||n!==menuN||!p||!/\bmenu\b/.test(p.className))return;
+var sub=esc(m.name||"your island")+" · day "+(m.day||1)+" · "+(m.pop?m.pop+" smol"+(m.pop===1?"":"s"):"still in the pod")+(m.same?" · newer than this device's copy":" · from your account");
+var b=btn("☁ continue your account island",sub,"go big",function(){b.disabled=true;if(!S.adoptCloud()){b.disabled=false;}});
+b.classList.add("ts-cloud");
+p.insertBefore(b,p.firstChild);
+TR.sweep(p);
+},function(){});
 }
 function play(id){
 setPane([h("div",{class:"ts-wait",text:"waking the island…"})]);
