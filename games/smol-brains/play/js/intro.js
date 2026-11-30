@@ -197,6 +197,7 @@ for(var j=0;j<9;j++)smolDot(150+j*6,HZ-2,["#c5ff49","#ffd84a","#8fd3ff","#ff9fb6
 if(lt2>6){var a=Math.min(1,(lt2-6)*0.7);ctx.fillStyle="rgba(20,16,30,"+a+")";ctx.fillRect(0,0,W,H);if(a>0.6){ctx.fillStyle="rgba(255,216,74,"+(a-0.6)*2.5+")";ctx.font="bold 16px monospace";ctx.textAlign="center";ctx.fillText("the end",W/2,H/2-20);ctx.font="9px monospace";ctx.fillStyle="rgba(232,228,240,"+(a-0.6)*2.5+")";ctx.fillText("(of the beginning)",W/2,H/2-6);}}
 }
 }
+var podPuff=false;
 function drawPod(t){
 sky("#8fc3e6","#fde2b8",70);
 sun(60,40,10,"#fff3c4",70);
@@ -205,8 +206,9 @@ var sandTop=100;
 for(var x=0;x<W;x++){var wv=Math.round(Math.sin(x*0.04+t*1.8)*3+Math.sin(x*0.11)*1.5);px(x,sandTop+wv,1,H-sandTop-wv,x%5<3?"#ecd39e":"#e2c58c");px(x,sandTop+wv,1,1,"#f8f1df");}
 var k=ease(t/3.2),x0=80+k*110,y0=84+k*26+Math.sin(t*5)*(1-k)*3;
 pod(x0,y0,t>3?Math.min(1,(t-3)*2):0);
+if(t>3.2&&!podPuff){podPuff=true;boom(x0,y0,14,22,GLOW);}
 if(t>3.2)once("podland","pop",0.6,0);
-if(t>3.7){ctx.fillStyle="rgba(255,255,255,"+Math.min(1,(t-3.7)*1.4)+")";ctx.fillRect(0,0,W,H);}
+if(t>3.9){ctx.fillStyle="rgba(7,6,13,"+Math.min(1,(t-3.9)*1.6)+")";ctx.fillRect(0,0,W,H);}
 }
 var FIRE=["#ffffff","#ffd84a","#ff9f43","#ff4f5e","#8fe6dc","#3a2a33"],GLOW=["#ffffff","#ffd84a","#c5ff49","#e6dcff"];
 function boom(x,y,n,sz,pal){
