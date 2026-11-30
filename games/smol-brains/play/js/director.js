@@ -596,6 +596,13 @@ for(var i=0;i<8;i++){var a=game.rng()*6.28,d=1+game.rng()*4,x=c.x+Math.sin(a)*d,
 return{icon:"🍓",title:"a bumper crop",x:c.x,z:c.z,note:"the bushes near "+c.name+" are bursting with berries! 🍓"};
 }
 });
+D.PACE_STAGE={storm:1,sick:1,raid:2};
+DECK.forEach(function(c){c.core=true;});
+D.paceOk=function(game,c){
+var P=SB.Pace;if(!P||!P.on||!P.on(game))return true;
+var need=c.pace!=null?c.pace:D.PACE_STAGE[c.id]!=null?D.PACE_STAGE[c.id]:c.core?0:3;
+return P.stage(game)>=need;
+};
 var acc=0;
 D.danger=function(game){
 var s=game&&game.settings&&game.settings.chase;
@@ -631,6 +638,7 @@ var lastBad=d.lastBad&&game.time-d.lastBad<600;
 var hand=DECK.filter(function(c){
 if(id)return c.id===id;
 if(!c.w)return false;
+if(!D.paceOk(game,c))return false;
 if(tier<c.minTier||(c.maxTier!=null&&tier>c.maxTier))return false;
 if(d.last[c.id]!=null&&game.time-d.last[c.id]<c.gap)return false;
 if(c.bad&&lastBad)return false;

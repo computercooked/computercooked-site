@@ -638,6 +638,17 @@
 
   /* ---------------- running it ---------------- */
 
+  // 4.56: on a paced island (pace.js) a card waits for its stage (0-based: day 1 is 0). The storyteller's own cards come
+  // early; a raid from day 3; every card another system adds (the dark's weather and events, the sky's threats) from
+  // day 4. A card can set its own `pace`. An island that is not paced (every save before 4.56) deals as it did
+  D.PACE_STAGE = { storm: 1, sick: 1, raid: 2 };
+  DECK.forEach(function (c) { c.core = true; });
+  D.paceOk = function (game, c) {
+    var P = SB.Pace; if (!P || !P.on || !P.on(game)) return true;
+    var need = c.pace != null ? c.pace : D.PACE_STAGE[c.id] != null ? D.PACE_STAGE[c.id] : c.core ? 0 : 3;
+    return P.stage(game) >= need;
+  };
+
   var acc = 0;
   // danger (K-0060): a night chase being offered, run or just over, or a grump on your heels. No new
   // card is dealt then, and one already asking waits (its clock stops), so a dream never pops up over "lend your light"
@@ -682,6 +693,7 @@
     var hand = DECK.filter(function (c) {
       if (id) return c.id === id;
       if (!c.w) return false;
+      if (!D.paceOk(game, c)) return false;
       if (tier < c.minTier || (c.maxTier != null && tier > c.maxTier)) return false;
       if (d.last[c.id] != null && game.time - d.last[c.id] < c.gap) return false;
       if (c.bad && lastBad) return false;
