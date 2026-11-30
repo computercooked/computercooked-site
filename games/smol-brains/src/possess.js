@@ -1498,15 +1498,18 @@
   }
   P.view = function (yaw, pitch) { if (!S) return; if (yaw != null) S.yaw = yaw; if (pitch != null) S.pitch = pitch; };
   P.faceTo = function (x, z, pitch) { if (!S) return; S.yaw = Math.atan2(-(x - S.c.x), -(z - S.c.z)); if (pitch != null) S.pitch = pitch; };
-  P.look2 = function (dx, dy) { if (!S) return; S.yaw -= dx * 0.0032; S.pitch = SB.clamp(S.pitch - dy * 0.0032, -1.25, P.PITCH_UP); if (dx || dy) S.lookT = 0; };
+  P.look2 = function (dx, dy) { if (!S) return; S.yaw -= dx * 0.0032; S.pitch = SB.clamp(S.pitch - dy * 0.0032, -1.25, P.PITCH_UP); if (Math.abs(dy) > 1.5) S.lookT = 0; }; // a sideways turn doesn't hold the tilt (QA round 2)
   // 4.56 (QA first look: a phone player was stuck staring at the sky for two minutes): the view can't tip as far up,
   // and on a touch screen, a view left tipped far up or down eases back toward level after a few seconds without a look drag
   P.PITCH_UP = 0.95;
   function levelOut(dt) {
     S.lookT = (S.lookT || 0) + dt;
     var phone = !P.headless && SB.PovHud && SB.PovHud.phone && SB.PovHud.phone();
-    if (!phone || S.lookT < 2.5 || S.m3lock != null) return;
-    if (S.pitch > 0.45 || S.pitch < -0.75) S.pitch += (-0.12 - S.pitch) * Math.min(1, dt * 1.5);
+    if (!phone || S.lookT < 1.8 || S.m3lock != null) return;
+    if (S.pitch > 0.35 || S.pitch < -0.6) {
+      S.pitch += (-0.12 - S.pitch) * Math.min(1, dt * 1.5);
+      if (!P.levelHinted && H()) { P.levelHinted = true; H().say("👆👆 tip: double-tap the right side of the screen to level your view"); }
+    }
   }
   P.recenter = function () { if (S) { S.pitch = -0.12; S.lookT = 0; } };
 

@@ -307,13 +307,18 @@ hud.lookZone=tz.appendChild(el("div","lookzone"));
 var btns=tz.appendChild(el("div","pbtns"));
 function btn(txt,cls,fn,hold){
 var b=btns.appendChild(el("button",cls||"",txt));
-b.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();fn(true,b);});
+var dn=null;
+b.addEventListener("pointerdown",function(e){e.preventDefault();e.stopPropagation();if(hold)fn(true,b);else dn={x:e.clientX,y:e.clientY,id:e.pointerId};});
+if(!hold){
+b.addEventListener("pointerup",function(e){e.preventDefault();var d0=dn;dn=null;if(d0&&d0.id===e.pointerId&&Math.hypot(e.clientX-d0.x,e.clientY-d0.y)<18)fn(true,b);});
+b.addEventListener("pointercancel",function(){dn=null;});
+}
 if(hold){b.addEventListener("pointerup",function(e){e.preventDefault();fn(false,b);});b.addEventListener("pointercancel",function(){fn(false,b);});}
 return b;
 }
 hud.bUse=btn("use","",function(on){if(on)P().act("use");P().input.use=on;},true);
 hud.bPlace=btn("place","",function(){P().act("place");});
-hud.bAct=btn("act","act",function(){P().act("ctx");});
+hud.bAct=btn("act","act",function(){var nw=performance.now(),lk=hud.actLock;if(lk&&nw<lk.until&&hud.bAct._t!==lk.label)return;hud.actLock={label:hud.bAct._t,until:nw+700};P().act("ctx");});
 btn("🎒<br>bag","",function(){HUD.openBag();});
 hud.bJump=btn("hop","",function(){P().input.jump=true;});
 if(isPhone){
@@ -930,7 +935,7 @@ return cv;
 }catch(e){return null;}
 }
 function clockCompass(c,s,w,game){
-var tday=(w.time/SB.DAY_LENGTH)%1,hh=Math.floor(tday*24),mm=Math.floor((tday*24-hh)*6)*10;
+var tday=(w.time/SB.DAY_LENGTH)%1,ck=SB.World.clock?SB.World.clock(w):null,hh=ck?ck.hour:Math.floor(tday*24),mm=ck?Math.floor(ck.min/10)*10:Math.floor((tday*24-hh)*6)*10;
 var part=w.night?"night 🌙":tday<0.27?"dawn 🌅":tday<0.45?"morning ☀️":tday<0.58?"midday ☀️":tday<0.74?"afternoon 🌤":"dusk 🌇";
 var wx=w.weather.rain>0.3?(w.weather.snow||SB.World.tempAt(w,c.x,c.z)<0.25?" · snowing ❄️":" · raining 🌧"):w.weather.wind>0.7?" · windy 💨":"";
 var pf=SB.Render&&SB.Render.perf,ct=("0"+hh).slice(-2)+":"+("0"+mm).slice(-2)+" · "+part+wx+(pf&&pf.show&&pf.ft?" · "+Math.round(1000/pf.ft)+" fps":"");
@@ -991,7 +996,7 @@ if(!need.length)nh+="<div class='ok'>ready: "+(hud.phone?"hold use":"hold left c
 if(hud.needsKey!==nh){hud.needsKey=nh;hud.needs.innerHTML=nh;}
 if(hud.phone){
 var ctx=o.ctx,pl=o.place&&!o.place.locked?short(o.place.label):null,said=!!(pl&&((ctx&&pl===short(ctx.label))||(o.use&&!o.use.locked&&pl===short(o.use.label))));
-setBtn(hud.bAct,ctx?ctx.label:"…",!ctx);
+if(!(hud.actLock&&performance.now()<hud.actLock.until))setBtn(hud.bAct,ctx?ctx.label:"…",!ctx);
 setBtn(hud.bUse,o.use&&!o.use.locked?short(o.use.label):"use",!o.use||o.use.locked);
 setBtn(hud.bPlace,o.place&&!o.place.locked&&!said?short(o.place.label):"place",!o.place||o.place.locked||said);
 if(hud.bTurn)hud.bTurn.classList.toggle("off",!(P().state()&&P().state().ghost));
