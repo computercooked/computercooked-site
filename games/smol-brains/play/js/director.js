@@ -634,7 +634,8 @@ D.fire(game);
 };
 D.fire=function(game,id){
 var d=D.state(game),tier=topTier(game),r=game.rng;
-var lastBad=d.lastBad&&game.time-d.lastBad<600;
+var P=SB.Pace,early=P&&P.on&&P.on(game)&&P.stage(game)<3;
+var lastBad=d.lastBad&&game.time-d.lastBad<(early?SB.DAY_LENGTH:600);
 var hand=DECK.filter(function(c){
 if(id)return c.id===id;
 if(!c.w)return false;
