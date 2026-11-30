@@ -1169,7 +1169,8 @@
       stickUp: function (e) { if (!stick || e.pointerId !== stick.id) return; stick = null; hud.knob.style.transform = ""; P().input.side = P().input.fwd = 0; P().input.run = false; },
       lookDown: function (e) { e.preventDefault(); lookP = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 }; try { hud.lookZone.setPointerCapture(e.pointerId); } catch (er) {} },
       lookMove: function (e) { if (!lookP || e.pointerId !== lookP.id) return; var dx = e.clientX - lookP.x, dy = e.clientY - lookP.y; lookP.x = e.clientX; lookP.y = e.clientY; lookP.moved += Math.abs(dx) + Math.abs(dy); P().look2(dx * 1.6, dy * 1.6); },
-      lookUp: function (e) { if (!lookP || e.pointerId !== lookP.id) return; if (lookP.moved < 8 && performance.now() - lookP.t < 300) P().act("ctx"); lookP = null; }
+      // 4.56: a quick double tap on the look side levels the view (QA first look: a phone view stuck facing the sky)
+      lookUp: function (e) { if (!lookP || e.pointerId !== lookP.id) return; if (lookP.moved < 8 && performance.now() - lookP.t < 300) { var nw = performance.now(); if (nw - (h.lastTap || 0) < 350) { h.lastTap = 0; P().recenter(); } else { h.lastTap = nw; P().act("ctx"); } } lookP = null; }
     };
     function press(button, click) {
       if (button === 0) { var r = P().act("use"); if (!click) P().input.use = true; return r; }

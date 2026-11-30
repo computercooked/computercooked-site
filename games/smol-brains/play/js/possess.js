@@ -508,6 +508,8 @@ if(!o.use&&!r&&held&&K[hk]&&K[hk].tool)o.use=op("swing your "+kl(hk),function(){
 if(SB.Ext)SB.Ext.options(game,c,r,o,{op:op,no:no,say:say,audio:audio,held:held,hk:hk,kl:kl,swing:swingAnim,openBag:function(tab){if(H())H().openBag(tab);},state:S});
 o.ctx=o.pick&&!o.pick.locked?o.pick:o.use&&!o.use.locked&&o.use.label!=="cancel"?o.use:o.place&&!o.place.locked?o.place:null;
 if(o.use&&o.use.nestLine)o.ctx=o.use;
+var eatOp=[o.pick,o.use,o.place].filter(function(x){return x&&!x.locked&&x.verb===V.eat&&x.label!=="drink";})[0];
+if(eatOp&&c.chem.hunger>0.3)o.ctx=eatOp;
 var hungryNose=tier<2&&c.chem.hunger>0.5&&!(o.ctx&&o.ctx.verb===V.eat);
 if((!o.ctx||hungryNose)&&tier<2)o.ctx=op(S&&S.sniff&&!S.auto?"walk to food":"sniff for food",function(){return P.sniff();},null);
 return o;
@@ -1352,6 +1354,7 @@ function frame(game,alpha,dt){
 var c=S.c,cm=cam();
 if(SB.Game.current&&SB.Game.current!==S.game){P.leave("swap");return;}
 if(!cm||!cm.pov)return;
+levelOut(dt);
 if(c.asleep&&!S.dead&&(Math.abs(P.input.fwd)+Math.abs(P.input.side)>0.1||P.input.jump)){c.asleep=false;c.inBed=false;c.action=null;}
 var x=c.px+(c.x-c.px)*alpha,z=c.pz+(c.z-c.pz)*alpha;
 var y=c.py!=null&&Math.abs(c.y-c.py)<2?c.py+(c.y-c.py)*alpha:c.y;
@@ -1383,7 +1386,15 @@ if(H())H().frame(dt);
 }
 P.view=function(yaw,pitch){if(!S)return;if(yaw!=null)S.yaw=yaw;if(pitch!=null)S.pitch=pitch;};
 P.faceTo=function(x,z,pitch){if(!S)return;S.yaw=Math.atan2(-(x-S.c.x),-(z-S.c.z));if(pitch!=null)S.pitch=pitch;};
-P.look2=function(dx,dy){if(!S)return;S.yaw-=dx*0.0032;S.pitch=SB.clamp(S.pitch-dy*0.0032,-1.25,1.2);};
+P.look2=function(dx,dy){if(!S)return;S.yaw-=dx*0.0032;S.pitch=SB.clamp(S.pitch-dy*0.0032,-1.25,P.PITCH_UP);if(dx||dy)S.lookT=0;};
+P.PITCH_UP=0.95;
+function levelOut(dt){
+S.lookT=(S.lookT||0)+dt;
+var phone=!P.headless&&SB.PovHud&&SB.PovHud.phone&&SB.PovHud.phone();
+if(!phone||S.lookT<2.5||S.m3lock!=null)return;
+if(S.pitch>0.45||S.pitch<-0.75)S.pitch+=(-0.12-S.pitch)*Math.min(1,dt*1.5);
+}
+P.recenter=function(){if(S){S.pitch=-0.12;S.lookT=0;}};
 var busHooked=false;
 P.CAUSE={starved:"starved",sick:"got too sick",hurt:"was hurt too badly",old:"grew old",cold:"froze to death",drowned:"drowned"};
 P.CAUSE_WHY={
