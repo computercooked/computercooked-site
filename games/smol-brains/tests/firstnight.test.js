@@ -79,7 +79,7 @@ seeded(4230, () => {
   check("Pip wasn't touched", pip.alive && pip.chem.health > 0.9, pip.chem.health.toFixed(2));
 
   console.log("5. dawn: the first ember, and the sky");
-  run(5, () => st(game).done);
+  run(FN.WON_HOLD + 3, () => st(game).done); // 4.56: a moment by the fire first
   check("the night is done, and you're back in the sky", st(game).done && !P.active);
   run(0.3);
   check("it's the morning of day 2", game.world.time / SB.DAY_LENGTH > 1.2 && game.world.time / SB.DAY_LENGTH < 1.3 && !game.world.night, (game.world.time / SB.DAY_LENGTH).toFixed(2));
