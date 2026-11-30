@@ -79,7 +79,7 @@ growup:{dur:13,name:"Pip grows up",lines:[
 {at:4.5,smol:"",sub:"isn't so little anymore."},
 {at:8,smol:"pip vesh lumi.",sub:"Pip has a little one now, and tells it about the light in the sky."}]},
 wake:{dur:42,name:"the Lantern is whole",lines:[
-{at:0.5,smol:"lumi… LUMI!",sub:"fifty memories. you burn as bright as you did among the stars."},
+{at:0.5,smol:"lumi… LUMI!",sub:"fifty memories. you burn as bright as you did at the top of the ark's mast."},
 {at:7,smol:"",sub:"your light runs down the hill and over the whole island…"},
 {at:14,smol:"hollo…?",sub:"…and in the wreck of the ark, the great lamp opens."},
 {at:22,smol:"grumpa… mo?",sub:"the grumps can't stand it. they go back to the dark."},

@@ -16,22 +16,22 @@ E.stage=function(game){var l=game&&game.lantern;return l?l.stage:0;};
 E.nightLight=function(game){return Math.min(0.5,E.stage(game)*E.NIGHT_LIGHT);};
 E.next=function(game){var l=L(game);return l&&l.stage<E.STAGES.length?E.STAGES[l.stage]:null;};
 E.LORE=[
-[1,"waking","a hum. warmth. a light somewhere above. that's all there is, at first. you don't know your own name yet, but the little ones stop walking when they hear the hum."],
-[3,"the Lantern","you are the Lantern. not a lamp: a ship. the ark's light, the voice that sang the sleepers through the dark. the ship is in pieces at the foot of the hill, but the light is still on. the light is you."],
-[5,"the sleepers","smols are small because sleeping takes less room. the ark carried every one of them that was left, curled up in pods, dreaming. you promised to wake them when you found somewhere green."],
+[1,"waking","a crackle. warmth. a little light, low down in the grass. that's all there is, at first. you don't know your own name yet, but the little ones stop and look up when you flicker."],
+[3,"the Lantern","you are the Lantern. not a lamp you carry: the great lamp at the top of the ark's mast, the light the sleepers sailed by. the ark is in pieces on the rocks below the hill, but one small flame of you is still burning."],
+[5,"the sleepers","smols are small because sleeping takes less room. the ark carried every one of them that was left, curled up in pods below deck, dreaming. you promised to wake them when you found somewhere green."],
 [7,"why brains are smol","the long sleep took nearly everything. they woke as blobs with room for one thought at a time. but each one raised in your light keeps a little more, and hands it on to its children. brains grow back."],
-[10,"the dark","between the stars it's dark for a very long way, and things live in that dark that have never seen a morning. the old crew called them grumps, because that was the nicest word they had."],
-[12,"what grumps want","grumps hate light. it hurts their eyes, and it shows them to each other. the ark was the brightest thing in the sky, so they came to put it out. they're still trying. to a grump, a campfire is a very small ark."],
-[15,"the old home","there was a first home, with two suns and rivers the colour of tea. it's in the log, but the pictures are gone. the smols left it when the grumps came, and they've been looking for the next one ever since."],
-[18,"the night it broke","the grumps caught the ark right above this island. you couldn't outrun them and you couldn't fight. so you did the last thing an ark can do: you let go of every pod at once, and hoped."],
-[21,"the pods","an ark breaks into pods so that somebody makes it. each one holds sleepers and a little of your light to steer by. most came down hard, far apart. they're still out there, waiting for a knock."],
-[24,"Pip","Pip was the last one tucked in and the first one thrown clear. Pip woke up alone in the grass before you'd even found your own voice, and went looking for breakfast anyway. keep an eye on Pip."],
-[27,"the island","the island isn't on any chart. it has four seasons, soft ground and berries. the last line in the log before the crash reads: “green. finally.” you were trying to land here all along."],
-[30,"the beacon","an ark can't be rebuilt out of sticks. a light can. the old crew drew up a spire, taller than any tree, to carry your light high enough that every lost pod could see it. the plan is still in the log."],
-[35,"names","every ember is something a smol got back: a word for water, a friend's face, how fire works. each one comes back to you too. you are their memory, and they are yours."],
-[40,"the others","on clear nights there are lights moving, far off in the sky. other arks. one of them has been slowing down. it's looking for something, and it can't see an island with no light on it."],
-[45,"hands","you can't touch the island. a light has no hands. but you can lend yourself to a smol for a while and see through its eyes, and it remembers everything the two of you did. that's how you teach."],
-[50,"somewhere green","the Lantern is whole. your light reaches the edge of the island and past it, and the grumps go back to the dark, where it doesn't hurt. this is the somewhere green. you kept your promise."]
+[10,"the dark","out past the edge of every map the sea goes dark for a very long way, and things live in that dark that have never seen a morning. the old crew called them grumps, because that was the nicest word they had."],
+[12,"what grumps want","grumps hate a warm light. it stings their eyes, and it shows them to each other. the ark's lamp was the brightest thing on the sea, so they came with a storm to put it out. to a grump, a campfire is a very small ark."],
+[15,"the old home","there was a first home, a valley of orchards with rivers the colour of tea. it's in the ship's log, but the pictures have run in the rain. the smols left it when the grumps came, and they've been looking for the next one ever since."],
+[18,"the night it broke","the storm caught the ark in sight of this island. the sails tore, the lamp went out, and the hull struck the rocks. you did the last thing a ship's lamp can do: you held on to one little flame, and hoped."],
+[21,"the pods","the sleepers' pods are made to float. when the ark broke they spilled into the surf, and the tide carried them where it liked. most are still out there, on far beaches and in tide pools, waiting for a knock."],
+[24,"Pip","Pip was the last one tucked in and the first one thrown clear. Pip woke up alone on the sand before you'd even found your own voice, and went looking for breakfast anyway. keep an eye on Pip."],
+[27,"the island","the island isn't on any chart. it has four seasons, soft ground, berries and good dirt for planting. the last line in the log before the storm reads: “green. finally.” you were trying to land here all along."],
+[30,"the beacon","an ark can't be rebuilt out of sticks. a light can. the old crew drew up a lighthouse, a beacon taller than any tree, to carry your light far enough over the sea that every lost pod, and every other ark, could see it. the plan is still in the log."],
+[35,"names","every ember is something a smol got back: a word for water, a friend's face, how fire works, when to plant. each one comes back to you too. you are their memory, and they are yours."],
+[40,"the others","on clear nights there are lights far out on the sea. other arks, still sailing. one of them has been coming closer. it's looking for something, and it can't see an island with no light on it."],
+[45,"hands","you can't pick anything up. a flame has no hands. but you can lend yourself to a smol for a while and see through its eyes, and it remembers everything the two of you did. that's how you teach."],
+[50,"somewhere green","the Lantern is whole. your light reaches the edge of the island and far out over the water, and the grumps go back to the dark, where it doesn't sting. this is the somewhere green. you kept your promise."]
 ];
 E.pages=function(game){var n=E.count(game);return E.LORE.filter(function(p){return n>=p[0];});};
 E.nextPage=function(game){var n=E.count(game);for(var i=0;i<E.LORE.length;i++)if(E.LORE[i][0]>n)return E.LORE[i];return null;};
