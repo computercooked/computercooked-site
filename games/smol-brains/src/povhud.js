@@ -580,7 +580,7 @@
     var lo = R.project(goal.x, gy, goal.z), hi = R.project(goal.x, gy + 12, goal.z);
     // K-0068: anywhere in front of you it stays on the screen, pinned to the side it's on (Chef: "often off the edge");
     // further round, the arrow takes over
-    if (Math.abs(SB.angDiff(s.yaw, bearing)) > 1.1 || SB.dist(goal.x, goal.z, c.x, c.z) < 2.5) { b.classList.remove("on"); return; }
+    if (Math.abs(SB.angDiff(s.yaw, bearing)) > 1.1 || SB.dist(goal.x, goal.z, c.x, c.z) < 2.5 || lo.on === false || hi.on === false || !isFinite(lo.y + hi.y + lo.x)) { b.classList.remove("on"); return; } // 4.56: a projection from behind the eye made a screen-wide yellow wedge
     var W = window.innerWidth, H = window.innerHeight, top = SB.clamp(Math.min(lo.y, hi.y), -40, H - 60), bot = SB.clamp(Math.max(lo.y, hi.y), top + 60, H);
     b.style.left = SB.clamp(lo.x, 18, W - 18) + "px"; b.style.top = top + "px"; b.style.height = (bot - top) + "px";
     b.classList.toggle("fire", !!goal.fire);

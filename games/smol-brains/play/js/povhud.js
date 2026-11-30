@@ -522,7 +522,7 @@ var R=SB.Render,b=hud.beam;
 if(!goal||!R.project){b.classList.remove("on");return;}
 var c=s.c,gy=SB.World.groundY(s.game.world,goal.x,goal.z),bearing=Math.atan2(-(goal.x-c.x),-(goal.z-c.z));
 var lo=R.project(goal.x,gy,goal.z),hi=R.project(goal.x,gy+12,goal.z);
-if(Math.abs(SB.angDiff(s.yaw,bearing))>1.1||SB.dist(goal.x,goal.z,c.x,c.z)<2.5){b.classList.remove("on");return;}
+if(Math.abs(SB.angDiff(s.yaw,bearing))>1.1||SB.dist(goal.x,goal.z,c.x,c.z)<2.5||lo.on===false||hi.on===false||!isFinite(lo.y+hi.y+lo.x)){b.classList.remove("on");return;}
 var W=window.innerWidth,H=window.innerHeight,top=SB.clamp(Math.min(lo.y,hi.y),-40,H-60),bot=SB.clamp(Math.max(lo.y,hi.y),top+60,H);
 b.style.left=SB.clamp(lo.x,18,W-18)+"px";b.style.top=top+"px";b.style.height=(bot-top)+"px";
 b.classList.toggle("fire",!!goal.fire);
