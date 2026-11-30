@@ -538,7 +538,8 @@ o.ctx=o.pick&&!o.pick.locked?o.pick:o.use&&!o.use.locked&&o.use.label!=="cancel"
 if(o.use&&o.use.nestLine)o.ctx=o.use;
 if(o.place&&!o.place.locked&&o.place.verb===V.give&&r&&r.type==="creature")o.ctx=o.place;
 var eatOp=[o.pick,o.use,o.place].filter(function(x){return x&&!x.locked&&x.verb===V.eat&&x.label!=="drink"&&!/^eat your /.test(x.label);})[0];
-if(eatOp&&c.chem.hunger>0.3)o.ctx=eatOp;
+var carryStep=S&&S.quest&&S.quest.kind==="blob"&&P.BLOB_QUEST[S.quest.i]&&P.BLOB_QUEST[S.quest.i].id==="share";
+if(eatOp&&c.chem.hunger>0.3&&!(carryStep&&o.pick&&!o.pick.locked))o.ctx=eatOp;
 var hungryNose=tier<2&&c.chem.hunger>0.5&&!(o.ctx&&o.ctx.verb===V.eat)&&!(r&&o.ctx&&o.ctx.label!=="drink");
 var fnv=(!o.ctx||hungryNose||o.ctx.verb===V.eat||(r&&r.type==="creature"&&r.ref.species==="smol"))&&S&&S.firstNight?fnVerb(game):null;
 if(fnv)o.ctx=fnv;
