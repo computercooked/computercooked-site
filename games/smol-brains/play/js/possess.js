@@ -1369,6 +1369,7 @@ if(!S||d.c!==S.c)return;
 felledHook(d.node);
 if(S.quest){S.quest.flags.chop=1;questTick();}
 });
+SB.bus.on("firstNightFire",function(d){if(S&&!S.dead&&d&&d.st){P.faceTo(d.st.x,d.st.z,-0.2);S.lookT=0;}});
 SB.bus.on("skillUp",function(d){
 if(!S||!d||d.c!==S.c||!SB.Body)return;
 var sk=SB.Body.BY_ID[d.id];
