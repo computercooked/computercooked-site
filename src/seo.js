@@ -51,7 +51,7 @@ export function faqOf(g) {
   const t = g.title, tags = tagsOf(g), c = String(g.controls || "").toLowerCase();
   const ours = g.made_by === "computer-cooked";
   const daily = tags.includes("daily"), board = !!g.max_score_per_sec;
-  const out = [{ q: `is ${t} free?`, a: "yes. free to play in your browser: no download, no sign-up." }];
+  const out = [{ q: `do i need to download ${t}?`, a: "no. it runs in your browser." }];
   const touch = TOUCH.filter(([, re]) => re.test(c)).map(([w]) => w);
   if (/touch buttons|on-screen buttons/.test(c)) touch.push("on-screen buttons");
   out.push({ q: `can i play ${t} on my phone?`, a: touch.length
@@ -63,7 +63,7 @@ export function faqOf(g) {
   else if (daily) out.push({ q: `is there a daily ${t}?`, a: "yes. a new daily round at midnight, the same for everyone." });
   // the results card's button reads "share score" only for a scored run, so only games with a board get this one
   if (ours && board && !tags.some((x) => NO_CARD.includes(x))) out.push({ q: `how do i challenge a friend at ${t}?`, a: "finish a run, then tap share score on the results card. it sends your score and a link, and they get dared to beat it." });
-  if (ours) out.push({ q: `who made ${t}?`, a: "Computer Cooked. we make free, silly browser games. more about us on the about page.", link: ["about page", "/about/"] });
+  if (ours) out.push({ q: `who made ${t}?`, a: "Computer Cooked. we make short, weird browser games. more about us on the about page.", link: ["about page", "/about/"] });
   out.push({ q: `can i play ${t} full screen?`, a: "yes. tap fullscreen in the bar under the game, and exit fullscreen to come back." });
   return out.slice(0, 6);
 }
@@ -86,7 +86,7 @@ function jsonLd(g, faq = []) {
         name: g.title,
         url,
         description: g.pitch,
-        image: `${url}og.png?v=5`,
+        image: `${url}og.png?v=6`,
         thumbnailUrl: g.thumbnail && g.thumbnail.startsWith("/") ? SITE + g.thumbnail : undefined,
         genre: (g.tags || []).filter((t) => t !== "halloween"),
         gamePlatform: ["Web browser", "Mobile web browser"],
@@ -133,7 +133,7 @@ export function gamesItemList(list, name = "Computer Cooked games") {
       "@type": "ListItem", position: i + 1,
       item: {
         "@type": "VideoGame", name: g.title, description: g.pitch, url: `${SITE}/games/${g.slug}/`,
-        image: g.thumbnail && g.thumbnail.startsWith("/") ? SITE + g.thumbnail : `${SITE}/games/${g.slug}/og.png?v=5`,
+        image: g.thumbnail && g.thumbnail.startsWith("/") ? SITE + g.thumbnail : `${SITE}/games/${g.slug}/og.png?v=6`,
         genre: (g.tags || []).filter((t) => t !== "halloween").slice(0, 3), gamePlatform: "Web browser", applicationCategory: "Game",
         operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       },
@@ -164,7 +164,7 @@ export function imageMeta(rw, alt) {
 function howTo(g) {
   const steps = String(g.controls || "").split(/\.\s+/).map((s) => s.replace(/\.$/, "").trim()).filter(Boolean);
   const tips = (g.how_to || []).filter(Boolean);
-  const facts = ["free", "no download", g.size_kb && `${g.size_kb} KB`, "phone, tablet or computer"];
+  const facts = [g.size_kb && `${g.size_kb} KB`, "phone, tablet or computer"];
   if (tagsOf(g).includes("daily")) facts.push("a new daily round at midnight, the same for everyone");
   // K-0031: one list; the first 5 bullets show, the rest fold under "more tips"
   const all = [...steps, ...tips].map((s) => `<li>${esc(s)}</li>`);
@@ -230,22 +230,22 @@ export async function gamePage(req, env, url, slug) {
   if (dare) {
     const title = `can you beat ${dare.score} on ${g.title}?${dare.from ? ` from ${dare.from}` : ""}`;
     const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
-    const alt = `dare card: ${title}. ${g.title}, a free browser game from Computer Cooked.`;
+    const alt = `dare card: ${title}. ${g.title}, a browser game from Computer Cooked.`;
     rw.on("title", { element(e) { e.setInnerContent(title + " — Computer Cooked Games"); } })
       .on('meta[property="og:title"], meta[name="twitter:title"]', set(title))
-      .on('meta[property="og:description"], meta[name="twitter:description"]', set("a friend dared you. free browser game: no download, plays on your phone."))
+      .on('meta[property="og:description"], meta[name="twitter:description"]', set("a friend dared you. beat their score in your browser."))
       // a stored dare gets its own card with the score and name on it (src/darecard.js); a URL-only dare keeps the game's og-vs.png
-      .on('meta[property="og:image"], meta[name="twitter:image"]', set(dare.id ? `${url.origin}/games/${slug}/dare/${dare.id}.png` : `${url.origin}/games/${slug}/og-vs.png?v=5`))
+      .on('meta[property="og:image"], meta[name="twitter:image"]', set(dare.id ? `${url.origin}/games/${slug}/dare/${dare.id}.png` : `${url.origin}/games/${slug}/og-vs.png?v=6`))
       .on('meta[property="og:image:alt"], meta[name="twitter:image:alt"]', set(alt));
     imageMeta(rw, alt);
     cache = "public, max-age=300";
   } else if ((ch = await challengeTags(env, url, slug))) {
     // a weekly challenge link (/games/<slug>/?wc=<week>, shared from the challenge line): its own card (src/darecard.js)
     const title = `weekly challenge: score ${ch.target.toLocaleString("en-US")}+ on ${g.title} in one run`;
-    const desc = ch.over ? "that week's challenge has ended. a new one every monday. free browser game: no download, plays on your phone."
-      : `+${ch.xp} xp for the run that does it, until sunday. free browser game: no download, plays on your phone.`;
+    const desc = ch.over ? "that week's challenge has ended. a new one starts every monday."
+      : `+${ch.xp} xp for the run that does it, until sunday.`;
     const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
-    const alt = `challenge card: ${title}. ${g.title}, a free browser game from Computer Cooked.`;
+    const alt = `challenge card: ${title}. ${g.title}, a browser game from Computer Cooked.`;
     rw.on("title", { element(e) { e.setInnerContent(title + " — Computer Cooked Games"); } })
       .on('meta[property="og:title"], meta[name="twitter:title"]', set(title))
       .on('meta[property="og:description"], meta[name="twitter:description"]', set(desc))
@@ -254,9 +254,12 @@ export async function gamePage(req, env, url, slug) {
     imageMeta(rw, alt);
     cache = "public, max-age=300";
   } else {
-    // search-intent title: what people type ("<game> online free no download")
-    rw.on("title", { element(e) { e.setInnerContent(`${g.title}: play online free, no download — Computer Cooked`); } });
-    imageMeta(rw, `${g.title}: ${String(g.pitch || "").replace(/[.!?\s]+$/, "")}. a free browser game from Computer Cooked.`);
+    // search-intent title: what people type ("<game> online")
+    rw.on("title", { element(e) { e.setInnerContent(`${g.title}: play online — Computer Cooked`); } });
+    // search results cut descriptions near 160 characters: keep whole sentences of the pitch that fit
+    const meta = shortPitch(`${g.title}: ${g.pitch || ""}`);
+    rw.on('meta[name="description"]', { element(e) { e.setAttribute("content", meta); } });
+    imageMeta(rw, `${g.title}: ${String(g.pitch || "").replace(/[.!?\s]+$/, "")}. a browser game from Computer Cooked.`);
   }
   const headers = new Headers(page.headers);
   headers.delete("content-length");
@@ -274,4 +277,14 @@ async function challengeTags(env, url, slug) {
     if (!c || c.game !== slug || !(c.target > 0)) return null;
     return { week, target: c.target, xp: c.xp, over: Date.now() >= weekEndOf(week) };
   } catch (e) { return null; }
+}
+
+// whole sentences up to `max` characters (at least the first one, cut at a word if it alone is too long)
+export function shortPitch(text, max = 160) {
+  const parts = String(text).trim().match(/[^.!?]+[.!?]*\s*/g) || [String(text)];
+  let out = "";
+  for (const p of parts) { if ((out + p).trim().length > max) break; out += p; }
+  out = out.trim();
+  if (!out) { out = String(text).slice(0, max - 1); out = out.slice(0, out.lastIndexOf(" ")) + "…"; }
+  return out;
 }

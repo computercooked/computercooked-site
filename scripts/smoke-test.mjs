@@ -361,9 +361,9 @@ page = await (await get("/games/crash/?vs=99999&from=liar&d=" + dare.id)).text()
 ok(/property="og:title" content="can you beat 40 on crash?\? from smokey"/.test(page) && page.includes("/games/crash/dare/" + dare.id + ".png\""), "dare link preview uses the verified score (and the dare's own card)", page.match(/og:title" content="[^"]*"/));
 // filter links: /games/?vibe=puzzle arrives filtered, with its own title and link preview
 page = await (await get("/games/?vibe=puzzle")).text();
-ok(/<title>puzzle games: free online/.test(page) && /property="og:title" content="\d+ free puzzle games/.test(page) && /<li class="game-card" hidden><a class="game-card-inner game-link" href="\/games\/crash\/"/.test(page) && /<li class="game-card"><a class="game-card-inner game-link" href="\/games\/fathom\/"/.test(page), "hub filter link is filtered on the server");
+ok(/<title>puzzle games: play online/.test(page) && /property="og:title" content="\d+ puzzle games/.test(page) && /<li class="game-card" hidden><a class="game-card-inner game-link" href="\/games\/crash\/"/.test(page) && /<li class="game-card"><a class="game-card-inner game-link" href="\/games\/fathom\/"/.test(page), "hub filter link is filtered on the server");
 page = await (await get("/games/?vibe=nope")).text();
-ok(/<title>free online games/.test(page) && !/<li class="game-card" hidden>/.test(page), "unknown vibe serves the plain hub");
+ok(/<title>online games, no download/.test(page) && !/<li class="game-card" hidden>/.test(page), "unknown vibe serves the plain hub");
 // search: every game page carries VideoGame JSON-LD, a how-to-play card and a "games like X" row of links
 page = await (await get("/games/fathom/")).text();
 const ld = JSON.parse((page.match(/<script type="application\/ld\+json">(.*?)<\/script>/) || [, "{}"])[1]);
@@ -373,7 +373,7 @@ ok(/how to play fathom/.test(page) && /class="vibe-link" href="\/games\/puzzle\/
 const faqLd = (ld["@graph"] || []).find((x) => x["@type"] === "FAQPage");
 const faqBox = (page.match(/<section class="about-card game-faq"[\s\S]*?<\/section>/) || [""])[0];
 const faqN = (faqBox.match(/<details/g) || []).length;
-ok(/questions about fathom/.test(faqBox) && faqN >= 4 && faqLd?.mainEntity?.length === faqN && /is fathom free\?/.test(faqBox), "game page has a questions block matching its FAQPage JSON-LD", faqN + "/" + faqLd?.mainEntity?.length);
+ok(/questions about fathom/.test(faqBox) && faqN >= 4 && faqLd?.mainEntity?.length === faqN && /do i need to download fathom\?/.test(faqBox), "game page has a questions block matching its FAQPage JSON-LD", faqN + "/" + faqLd?.mainEntity?.length);
 // the breadcrumb names the game (not its slug), and the "new" chip shows exactly when games.json's added date says so
 {
   const mp = await (await get("/games/microwave-panic/")).text();
@@ -404,7 +404,7 @@ ok(/property="og:image:alt" content="fathom: /.test(page) && /name="twitter:imag
     ok(list && list.itemListElement.length === ours.length && list.itemListElement.every((x) => x.item?.["@type"] === "VideoGame" && x.item.url.startsWith("https://computercooked.com/games/")), u + " has an ItemList of every game", list && list.itemListElement.length);
   }
   const lacking = [];
-  for (const u of ["/", "/games/", "/games/daily/", "/lab/", "/log/", "/champs/", "/about/", "/support/", "/merch/", "/surf/", "/privacy/", "/terms/"]) {
+  for (const u of ["/", "/games/", "/games/daily/", "/lab/", "/log/", "/champs/", "/about/", "/contact/", "/support/", "/merch/", "/surf/", "/privacy/", "/terms/"]) {
     const html = await (await get(u)).text();
     if (!/property="og:image" content="https:\/\//.test(html) || !/name="twitter:card" content="summary_large_image"/.test(html) || !/rel="canonical"/.test(html) || !/property="og:image:alt"/.test(html)) lacking.push(u);
   }
@@ -419,7 +419,7 @@ for (const v of ["arcade", "puzzle", "chill", "quick", "rage"]) {
   const list = lds.find((d) => d && d["@type"] === "ItemList"), crumbs = lds.find((d) => d && d["@type"] === "BreadcrumbList");
   const cards = (html.match(/<li class="game-card" data-slug="[a-z0-9-]+"/g) || []).length;
   ok(r.status === 200 && html.includes(`<link rel="canonical" href="https://computercooked.com/games/${v}/">`) && list && list.itemListElement.length >= 2 && list.itemListElement.length === cards &&
-    crumbs?.itemListElement?.[2]?.item === `https://computercooked.com/games/${v}/` && /<title>free [a-z]+ games online/.test(html) && /property="og:image:alt"/.test(html) && html.includes("ccPreview.attach"),
+    crumbs?.itemListElement?.[2]?.item === `https://computercooked.com/games/${v}/` && /<title>[a-z]+ games online/.test(html) && /property="og:image:alt"/.test(html) && html.includes("ccPreview.attach"),
     `/games/${v}/ is a mood page: 200, canonical, ItemList of 2+ games, breadcrumbs`, { status: r.status, games: list && list.itemListElement.length, cards });
 }
 r = await fetch(base + "/games/arcade", { redirect: "manual" });
@@ -445,7 +445,7 @@ ok(r.status === 404, "an unknown /games/<word>/ is still a 404", r.status);
 }
 
 // embed kit: a bare player any site can frame, with a credit link; the game page carries the snippet
-ok(/class="embed-code"[^>]*>&lt;iframe src=&quot;https:\/\/computercooked\.com\/games\/fathom\/embed\/&quot;/.test(page) && /Play fathom&lt;\/a&gt; free on/.test(page), "game page has the embed snippet with a credit link");
+ok(/class="embed-code"[^>]*>&lt;iframe src=&quot;https:\/\/computercooked\.com\/games\/fathom\/embed\/&quot;/.test(page) && /Play fathom&lt;\/a&gt; on/.test(page), "game page has the embed snippet with a credit link");
 r = await get("/games/fathom/embed/");
 page = await r.text();
 ok(r.ok && r.headers.get("content-security-policy") === "frame-ancestors *" && !r.headers.get("x-frame-options") && page.includes('src="/games/fathom/play/"') && page.includes('href="https://computercooked.com/games/fathom/"') && page.includes('name="robots" content="noindex"'), "embed player: frameable anywhere, credit link, noindex");
@@ -1124,8 +1124,8 @@ if (admin) {
   ok(/id="desk-snd" aria-pressed="false" hidden/.test(home), "home taskbar has the sounds switch (hidden until home.js allows it, off by default)");
   ok(/id="desk-reel" href="\/games\/[a-z0-9-]+\/\?ref=reel"/.test(home) && home.includes('id="reel-clip"'), "home hero has the reel, linked to a game");
   ok(/id="menu-saver" hidden><button type="button" data-act="saver"/.test(home), "start menu has the screensaver (hidden until home.js allows it)");
-  ok(/id="home-play" href="\/games\/[a-z0-9-]+\/\?ref=landing">play [^<]+</.test(home) && home.includes('class="feature-card') && home.includes('class="lab-item"') && home.includes('id="desk-icons"') && home.includes('id="desk-dice"') && /class="mood mood-quick" href="\/games\/quick\/\?ref=mood"/.test(home) && /class="mood-n">\d+ games? /.test(home) && home.includes('id="desk-menu"') && /id="home-ch" href="\/games\/[a-z0-9-]+\/\?ref=now"/.test(home) && home.includes('id="home-daily"') && home.includes('id="home-crown-list"') && home.includes('class="card2') && !home.includes("gary-entry"),
-    "homepage: one play button, featured game, lab strip, cooked desktop with dock and start menu, happening now, no gary");
+  ok(/id="home-play" href="\/games\/[a-z0-9-]+\/\?ref=landing">play [^<]+</.test(home) && !home.includes('class="feature-card') && !home.includes('class="lab-item"') && home.includes('id="desk-icons"') && home.includes('id="desk-dice"') && /class="mood mood-quick" href="\/games\/quick\/\?ref=mood"/.test(home) && /class="mood-n">\d+ games? /.test(home) && home.includes('id="desk-menu"') && /id="home-ch" href="\/games\/[a-z0-9-]+\/\?ref=now"/.test(home) && home.includes('id="home-daily"') && home.includes('id="home-crown-list"') && home.includes('class="card2') && !home.includes("gary-entry"),
+    "homepage: one play button, no featured-game or lab sections (launch-1130), cooked desktop with dock and start menu, happening now, no gary");
   const labHtml = await (await get("/lab/")).text();
   ok((labHtml.match(/class="poll-opt" data-option="/g) || []).length >= 2 && labHtml.includes('class="lab-item"'), "/lab shows the pipeline and the vote");
   // "what should we cook next?" (round 17): the vote card on home and the hub, with the four in-house posters

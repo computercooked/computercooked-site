@@ -562,7 +562,7 @@
     var playId = e.detail.playId, out = box.querySelector(".cc-dare-say");
     // what gets sent: a dare for this exact run, or (no score) just the game
     var make = !scored
-      ? function () { return Promise.resolve({ ok: true, text: "come play " + info.title + " with me. free, no download.", url: location.origin + "/games/" + game + "/?utm_source=share&utm_medium=player&utm_campaign=" + game }); }
+      ? function () { return Promise.resolve({ ok: true, text: "come play " + info.title + " with me. no download.", url: location.origin + "/games/" + game + "/?utm_source=share&utm_medium=player&utm_campaign=" + game }); }
       : function () { return api("/api/dare", { play_id: playId, anon: cc._anon, source: best ? "best" : "button" }); };
     var ready = best || !scored ? make() : null, dare = null;
     if (ready) ready.then(function (d) { if (d && d.ok) dare = d; });
@@ -749,7 +749,7 @@
   // tip jar (off until TIP_URL is a buy.stripe.com Payment Link): a plain link out, no payment here. A click is
   // counted as tip_click (slot post-run, this game) via assets/deck.js → POST /api/hit.
   function tipLine(url) {
-    return '<p class="cc-tip"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-tip="post-run">keep the games free: tip the computer ↗</a> <small>18+ / ask a parent</small></p>';
+    return '<p class="cc-tip"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-tip="post-run">keep the computer running: tip it ↗</a> <small>18+ / ask a parent</small></p>';
   }
   // after a new personal best (the happiest moment of a run): a small coffee chip under the dare, once per visit.
   // Non-blocking, a plain link out; a click is tip_click slot post-best.

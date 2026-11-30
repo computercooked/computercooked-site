@@ -96,7 +96,7 @@
       g.fillStyle = C.lilac; var url = o.link || "computercooked.com/games/" + (o.slug || "");
       fit(g, url, 40, W - 160); g.fillText(url, W / 2, 1730);
       g.fillStyle = C.dim; g.font = "800 30px " + MONO;
-      g.fillText("@computercooked · free · plays on your phone", W / 2, 1800);
+      g.fillText("@computercooked · plays on your phone", W / 2, 1800);
 
       return new Promise(function (ok, bad) { cv.toBlob(function (b) { b ? ok(b) : bad(new Error("no image")); }, "image/png"); });
     });

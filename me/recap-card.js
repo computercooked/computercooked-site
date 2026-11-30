@@ -109,7 +109,7 @@
       g.fillStyle = C.paper; g.font = "800 84px " + MONO; g.fillText("your turn.", W / 2, 1660);
       g.fillStyle = C.lilac; g.font = "800 40px " + MONO; g.fillText("computercooked.com/games", W / 2, 1740);
       g.fillStyle = C.dim; g.font = "800 30px " + MONO;
-      g.fillText("@computercooked · free · plays on your phone", W / 2, 1806);
+      g.fillText("@computercooked · plays on your phone", W / 2, 1806);
 
       return new Promise(function (ok, bad) { cv.toBlob(function (bl) { bl ? ok(bl) : bad(new Error("no image")); }, "image/png"); });
     });

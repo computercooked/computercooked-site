@@ -1,5 +1,5 @@
 // Mood collection pages: /games/arcade/, /games/puzzle/, /games/chill/, /games/quick/, /games/rage/.
-// One server-rendered page per mood, so each one can rank on its own ("free arcade games online") instead of
+// One server-rendered page per mood, so each one can rank on its own ("arcade games online") instead of
 // hiding behind the hub's ?vibe= filter (which still works: src/hub.js + assets/fx.js). The games in each come from
 // games.json through vibesOf() in src/seo.js, the same VIBES/FALLBACK tag map the hub chips and home mood tiles use,
 // so a game added with add-game.ps1 lands in the right collections with no extra step.
@@ -16,38 +16,35 @@ const OG_ALT = "Computer Cooked: a tired beige pixel computer melting lime goo, 
 export const MOODS = {
   arcade: {
     label: "fast hands", search: "arcade games",
-    title: "free arcade games online, no download — Computer Cooked",
+    title: "arcade games online, no download — Computer Cooked",
     heading: "fast hands. dodge things. panic a little.",
     intro: [
       "games for your thumbs, not your brain.",
       "dodge falling tasks in {crash}, or bowl garden gnomes with a granny's purse in {handbag-havoc}.",
-      "free, no download, fine on a phone.",
     ],
   },
   puzzle: {
     label: "big brain", search: "puzzle games",
-    title: "free puzzle games online, no download — Computer Cooked",
+    title: "puzzle games online, no download — Computer Cooked",
     heading: "big brain. think hard. the computer won't.",
     intro: [
       "think first, click second.",
       "hunt a submarine that lies about its decoys in {fathom}, or sweep a minesweeper board that fights back in {cooked-sweeper}.",
       "{crash-test-daily} adds one new sliding puzzle every day, the same for everyone.",
-      "free, no download, no account.",
     ],
   },
   chill: {
     label: "low power mode", search: "relaxing games",
-    title: "free chill games online, no download — Computer Cooked",
+    title: "chill games online, no download — Computer Cooked",
     heading: "low power mode. nothing chases you here.",
     intro: [
       "low-key games for when your brain is at 4% battery.",
       "buy one cowbell, then 200 more, in {bellchain}, or go ice fishing under the aurora in {thin-ice}.",
-      "low stakes, no download, works on your phone.",
     ],
   },
   quick: {
     label: "got 60 seconds?", search: "quick games",
-    title: "free quick games online, 60 seconds or less — Computer Cooked",
+    title: "quick games online, 60 seconds or less — Computer Cooked",
     heading: "got 60 seconds? that's a whole game.",
     intro: [
       "short runs. most of these are over in about a minute.",
@@ -57,7 +54,7 @@ export const MOODS = {
   },
   rage: {
     label: "feeling brave?", search: "rage games",
-    title: "free rage games online, no download — Computer Cooked",
+    title: "rage games online, no download — Computer Cooked",
     heading: "feeling brave? unfair on purpose. you'll retry.",
     intro: [
       "games that are rigged, and know it.",
@@ -104,8 +101,8 @@ export function moodGames(catalog, vibe) {
 export function collectionHtml(vibe, list) {
   const m = MOODS[vibe], name = VIBE_NAMES[vibe], url = `${SITE}/games/${vibe}/`;
   const names = list.slice(0, 4).map((g) => g.title).join(", ") + (list.length > 4 ? " and more" : "");
-  const desc = `${list.length} free ${m.search} you can play in your browser: ${names}. no download, no account, works on your phone.`;
-  const ogTitle = `${list.length} free ${name} — Computer Cooked`;
+  const desc = `${list.length} ${m.search} you can play in your browser: ${names}.`;
+  const ogTitle = `${list.length} ${name} — Computer Cooked`;
   const crumbs = ld({
     "@context": "https://schema.org", "@type": "BreadcrumbList",
     itemListElement: [
@@ -132,7 +129,7 @@ export function collectionHtml(vibe, list) {
   <meta property="og:title" content="${esc(ogTitle)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE}/assets/og.png?v=4">
+  <meta property="og:image" content="${SITE}/assets/og.png?v=6">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="${esc(OG_ALT)}">
@@ -140,7 +137,7 @@ export function collectionHtml(vibe, list) {
   <meta name="twitter:site" content="@computercooked">
   <meta name="twitter:title" content="${esc(ogTitle)}">
   <meta name="twitter:description" content="${esc(desc)}">
-  <meta name="twitter:image" content="${SITE}/assets/og.png?v=4">
+  <meta name="twitter:image" content="${SITE}/assets/og.png?v=6">
   <meta name="twitter:image:alt" content="${esc(OG_ALT)}">
 
   <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -155,14 +152,14 @@ export function collectionHtml(vibe, list) {
   <link rel="stylesheet" href="/assets/deck.css">
   <link rel="stylesheet" href="/games/games.css">
   <link rel="stylesheet" href="/assets/collections.css">
-  ${gamesItemList(list, `free ${name} — Computer Cooked`)}
+  ${gamesItemList(list, `${name} — Computer Cooked`)}
   ${crumbs}
 </head>
 <body>
   <main class="games-page mood-page mood-page-${vibe}">
     <nav class="mood-crumbs" aria-label="breadcrumb"><a href="/games/">games</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
     <header class="mood-hero">
-      <p class="mood-eyebrow">free ${esc(name)} · no download</p>
+      <p class="mood-eyebrow">${esc(name)}</p>
       <h1 class="mood-title">${esc(m.heading)}</h1>
       <p class="games-sub">${intro(m, list)}</p>
     </header>
@@ -181,7 +178,7 @@ export function collectionHtml(vibe, list) {
 
   <footer class="footer">
     <p>© 2026 Computer Cooked · <span class="made-by">made by <a href="https://bushgrowth.com/projects">Bush Development &amp; Growth</a></span></p>
-    <p><a href="mailto:hello@computercooked.com">hello@computercooked.com</a> · <a href="/about/">about</a> · <a href="/support/">support</a> · <a href="/merch/">merch</a> · <a href="/terms/">terms</a> · <a href="/privacy/">privacy</a></p>
+    <p><a href="mailto:hello@computercooked.com">hello@computercooked.com</a> · <a href="/about/">about</a> · <a href="/support/">support</a> · <a href="/merch/">merch</a> · <a href="/contact/">contact</a> · <a href="/terms/">terms</a> · <a href="/privacy/">privacy</a></p>
   </footer>
 
   <script src="/assets/preview.js" defer></script>

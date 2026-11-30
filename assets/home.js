@@ -94,7 +94,7 @@
   if (clear) clear.addEventListener("click", function () {
     if (!demo) { set("cc-history", "{}"); set("cc-recent", null); }
     off();
-    var h = document.getElementById("feat-heading");
+    var h = document.getElementById("now-heading");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
   });
 })();
@@ -154,7 +154,7 @@
   var CRIT = ["CRITICAL. i can see the bios.", "please. i have a family. (a printer.)", "my pixels are sliding off.", "this is how the toaster went."];
   var MILES = { 10: "10 cooks. that's a habit now.", 25: "25. i've joined a support group.", 50: "50 cooks. achievement unlocked: microwave.", 100: "100. you need a hobby. play a game.",
     250: "250 cooks. i'm legally soup.", 500: "500. i've made peace with it.", 1000: "1000 cooks. you win. nothing. you win nothing." };
-  var IDLE = ["hover a game. i'll show you.", "press surprise me. i dare you.", "click a game. it takes 3 seconds.", "is it hot in here or is it me. it's me."];
+  var IDLE = ["hover a game. i'll show you.", "press surprise me. i dare you.", "click a game. any game.", "is it hot in here or is it me. it's me."];
   var cooked = +ls("cc-cooked") || 0, cookedEl = $("#desk-cooked"), streak = 0, streakT = 0, melting = false;
   if (cookedEl) cookedEl.textContent = cooked;
   function pick(a, n) { return a[n % a.length]; }
