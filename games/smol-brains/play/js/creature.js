@@ -66,7 +66,7 @@ function freshAnim(){return{walk:0,blink:0,blinkT:1+Math.random()*3,squash:0,emo
 function derive(c){
 c.look=SB.Genome.look(c.genome);
 c.tier=c.species==="grump"?1:SB.Genome.tierOf(c.genome);
-if(c.species==="smol"&&SB.Pace&&SB.Pace.tierCap){var cap=SB.Pace.tierCap(SB.Game&&SB.Game.current);if(c.tier>cap){c.tierGenes=c.tier;c.tier=cap;}}
+if(c.species==="smol"&&SB.Pace&&SB.Pace.tierCap){var cap=SB.Pace.tierCap(SB.Game&&SB.Game.current);if(c.tier>cap){c.tierGenes=c.tier;c.tier=cap;if(SB.bus)SB.bus.emit("tierCapped",{c:c,tier:cap,want:c.tierGenes});}}
 c.viewR=7+gene(c.genome,"senses",0.2)*9+gene(c.genome,"curiosity",0.5)*2+(c.tier>=1?2:0);
 c.searchR=c.viewR*(1.3+SB.Genome.planDepth(c.genome)*0.4);
 }
