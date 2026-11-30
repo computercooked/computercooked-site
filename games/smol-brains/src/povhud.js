@@ -380,8 +380,9 @@
     else {
     var fnStep = s.firstNight && SB.FirstNight && SB.FirstNight.state(s.game), introP = s.firstNight && fnStep && fnStep.s !== "wake" ? "back in Pip. the list on the right says what's next." : s.firstNight ? "you've lent your light to <b>Pip</b>, the first sleeper out of the pod. Pip slept longer than anyone can count, and is starving. <b>follow the marker.</b>"
       : "no miracles down here. keep your hearts and drumsticks up, stay warm, and be somewhere safe when night comes.";
-    hud.intro = root.appendChild(el("div", "intro", "<h2>" + (s.firstNight ? "you are the Lantern" : "you are " + esc(c.name)) + "</h2><p>" + introP + "</p><p style='font-size:13px;line-height:2.1'>" + intro + "</p>"));
-    hud.intro.addEventListener("pointerdown", function () { fadeIntro(); });
+    var ist = s.game && (s.game.settings || (s.game.settings = {})), seen = ist && ist.povIntro; if (ist) ist.povIntro = 1; /* 4.56 (QA rounds 7-9: "you are Pip" on every body entry): the big panel once per island */
+    if (!seen) hud.intro = root.appendChild(el("div", "intro", "<h2>" + (s.firstNight ? "you are the Lantern" : "you are " + esc(c.name)) + "</h2><p>" + introP + "</p><p style='font-size:13px;line-height:2.1'>" + intro + "</p>"));
+    if (hud.intro) hud.intro.addEventListener("pointerdown", function () { fadeIntro(); });
     }
     setTimeout(fadeIntro, 4000);
     var fade = root.appendChild(el("div", "fadein")); setTimeout(function () { fade.remove(); }, (P().FADE_IN || 2) * 1000 + 100);
