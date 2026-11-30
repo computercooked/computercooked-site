@@ -554,11 +554,11 @@
         icon: "🛸", title: "an escape pod came down!", x: s.x, z: s.z, site: s.id, warn: 0,
         text: ["another of the ark's pods crashed " + dist + " steps " + dirOf(s.x - hm.x, s.z - hm.z) + " of the village. something inside is knocking.",
           able ? "survivors aren't related to anyone in your tribe, so they can start new families. pods also hold supplies, and sometimes one of the ark's logs." : "nobody's grown up and well enough to go yet. a smol who wanders past will open it, or the survivors will climb out in about " + left + " min."],
-        choices: [
-          { key: "rescue", label: "🧭 send a rescue party", hint: able ? "your " + Math.min(3, able) + " fittest grown-ups go and pry it open" : "nobody can go right now" },
+        // 4.56 (QA round 7): with nobody grown up, "send a rescue party" failed at once and the card came straight back. leave it off
+        choices: (able ? [{ key: "rescue", label: "🧭 send a rescue party", hint: "your " + Math.min(3, able) + " fittest grown-ups go and pry it open" }] : []).concat([
           { key: "magic", label: "✨ lift them home", cost: 12, hint: "a gentle wind carries the survivors straight to the village" },
           { key: "later", label: "later", hint: "it'll wait. if nobody comes, the survivors climb out in about " + left + " min" }
-        ]
+        ])
       };
     },
     begin: function (game, inc) {
@@ -590,6 +590,7 @@
       return res.survivors.length ? res.survivors.map(function (c) { return c.name; }).join(" and ") + (res.survivors.length > 1 ? " are" : " is") + " safe and heading home! 🛸" : "the pod was empty, but full of supplies.";
     }
   });
+  D.canRescue = function (game, s) { return rescuers(game, s).length > 0; }; // ui.js: the "send rescue" tip only when someone can go
   function rescuers(game, s) {
     return smols(game).filter(function (c) { return c.stage >= 2 && c.chem.pain < 0.5 && c.chem.sick < 0.4 && c.chem.health > 0.4 && !c.heldBy; })
       .sort(function (a, b) { return SB.dist(a.x, a.z, s.x, s.z) - SB.dist(b.x, b.z, s.x, s.z) + ((b.genome.genes.bravery || 0) - (a.genome.genes.bravery || 0)) * 10; });
