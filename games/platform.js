@@ -249,7 +249,8 @@
     if (!e) { if (champ) champ.hidden = true; return; }
     if (!champ) { champ = el('<span class="cc-epic-champ"></span>'); crumbs.appendChild(champ); }
     var who = e.me ? "you" : esc(e.name);
-    champ.innerHTML = EPIC + " " + (e.u && !e.me ? '<a href="/u/' + encodeURIComponent(e.u) + '">' + who + "</a>" : "<b>" + who + "</b>");
+    // catalog review 1130: a bare "EPIC GAMER guest-1234" next to the breadcrumb read as the viewer's own name
+    champ.innerHTML = EPIC + ' <span class="cc-epic-who">#1 all time:</span> ' + (e.u && !e.me ? '<a href="/u/' + encodeURIComponent(e.u) + '">' + who + "</a>" : "<b>" + who + "</b>");
     champ.title = (e.me ? "you are" : e.name + " is") + " #1 all time on this game with " + fmt(e.score);
     champ.hidden = false;
   }
@@ -307,8 +308,43 @@
     api("/api/me/favorite", { game: game, on: on });
   });
 
+  /* catalog review 1130: a guest's xp is worked out in the page when the run's end comes back. A session that ends in
+     a reload or a closed tab (long idle games: bellchain, overdue notice) never got that far, so 4 minutes earned 0 xp.
+     While a run is going, "cc-guest-run" holds {g, t0, seen}; if the page goes away before the run's end comes back,
+     the next game page a guest opens awards it then (no score part: the board result never arrived). */
+  var PEND = "cc-guest-run", pendT = null, pendOld = null;
+  try { pendOld = JSON.parse(localStorage.getItem(PEND) || "null"); } catch (e) {} // the last page's unfinished run, read before this page starts one
+  function pendSet(v) { try { if (v) localStorage.setItem(PEND, JSON.stringify(v)); else localStorage.removeItem(PEND); } catch (e) {} }
+  function pendSeen() { try { var p = JSON.parse(localStorage.getItem(PEND) || "null"); if (p && p.g === game) { p.seen = Date.now(); pendSet(p); } } catch (e) {} }
+  document.addEventListener("cc:start", function (e) { pendSet({ g: game, id: (e.detail || {}).playId, t0: Date.now(), seen: Date.now() }); clearInterval(pendT); pendT = setInterval(pendSeen, 15000); });
+  var leaving = false; // the SDK ends an open run as not completed when the page goes away: keep it for the next page then
+  document.addEventListener("cc:end", function (e) {
+    var d = e.detail || {};
+    // a reload unloads the game frame before this page's pagehide, so a not-completed end waits a moment: if the page
+    // is still here after that, it was a real quit and the run is dropped
+    if (d.completed === false) { pendSeen(); if (!leaving) setTimeout(function () { if (!leaving) clearPend(d.playId); }, 2000); return; }
+    clearPend(d.playId);
+  });
+  function clearPend(id) {
+    try { var p = JSON.parse(localStorage.getItem(PEND) || "null"); if (p && p.id && id && p.id !== id) return; } catch (x) {} // a restart's late end for the last run
+    clearInterval(pendT); pendSet(null);
+  }
+  addEventListener("beforeunload", function () { leaving = true; pendSeen(); });
+  addEventListener("pagehide", function () { leaving = true; pendSeen(); });
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") pendSeen(); });
+  function replayPending() {
+    var p = pendOld; pendOld = null;
+    if (!p || !p.g || !p.t0) return;
+    try { var cur = JSON.parse(localStorage.getItem(PEND) || "null"); if (cur && cur.t0 === p.t0) pendSet(null); } catch (e) {}
+    if (me || Date.now() - p.seen > 36 * 3600000) return; // accounts get theirs on the server; very old runs are dropped
+    var x = guestAward({ game: p.g, durationMs: Math.max(0, p.seen - p.t0), completed: true, result: null });
+    if (x && x.gained > 0 && window.ccToast) window.ccToast("+" + x.gained + " xp from your last run");
+    if (x && x.level) showLevel(x, true);
+  }
+
   api("/api/me").then(function (r) {
     me = r && r.user;
+    replayPending();
     if (me) {
       chip.textContent = me.username;
       chip.classList.add("is-in");

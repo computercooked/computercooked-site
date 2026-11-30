@@ -33,6 +33,16 @@
   font-display: swap;
   src: url("/assets/fonts/jetbrains-mono-latin-800-normal.woff2") format("woff2");
 }
+/* catalog review 1130: Pixelify's 2 and 8 read alike at small sizes. "CC Digits" swaps in JetBrains Mono for 0-9 only,
+   for places that show levels and counts in the display face (the level widget). */
+@font-face {
+  font-family: "CC Digits";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0030-0039;
+  src: url("/assets/fonts/jetbrains-mono-latin-800-normal.woff2") format("woff2");
+}
 /* Courier New has JetBrains Mono's advance (0.6em), so mono text laid out before the font arrives keeps its line
    breaks when it swaps in. Without it Windows used Consolas (0.55em) and dates in the cooked log re-wrapped (CLS). */
 @font-face {

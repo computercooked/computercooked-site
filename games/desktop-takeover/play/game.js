@@ -212,7 +212,7 @@
 
   // ---------- screen ----------
   const cv = $("cv"), cx = cv.getContext("2d");
-  const FONT = '"Pixelify", ui-monospace, Menlo, Consolas, monospace'; const NUM = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
+  const FONT = '"DT Digits", "Pixelify", ui-monospace, Menlo, Consolas, monospace'; const NUM = 'ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace';
   let W = 0, H = 0, DPR = 1, PX = 0, PY = 0, PW = 1, PH = 1, TB = 46, PORT = false, KR = 1, wall = null;
   let G = null, DEMO = null, state = "title", now = 0, paused = false;
   let drag = null, sel = [], ptr = { x: 0, y: 0 };

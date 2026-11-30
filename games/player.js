@@ -49,6 +49,19 @@
   }
 
   frame.addEventListener("load", function () { send({ type: "cc-mute", muted: muted }); });
+  // catalog review 1130: on a desktop, keys did nothing until you clicked into the game (worst in level devil, where
+  // level 1 is already running). When the game loads and nothing else on the page has focus, the game gets it.
+  // Not on touch screens (no keyboard; and it could pop a keyboard) and not if the player has scrolled away.
+  frame.addEventListener("load", function () {
+    try {
+      if (!window.matchMedia || !matchMedia("(pointer: fine)").matches) return;
+      var a = document.activeElement;
+      if (a && a !== document.body && a !== frame) return;
+      var r = player.getBoundingClientRect();
+      if (r.bottom < 80 || r.top > innerHeight * 0.6) return;
+      frame.focus({ preventScroll: true }); frame.contentWindow.focus();
+    } catch (e) {}
+  });
   btnMute.addEventListener("click", function () { setMuted(!muted); });
   document.getElementById("btn-restart").addEventListener("click", function () {
     send({ type: "cc-restart" });
