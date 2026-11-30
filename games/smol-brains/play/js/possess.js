@@ -5,6 +5,7 @@ var SB=window.SB;
 var P=(SB.Possess={});
 var V=SB.V;
 var K=SB.KINDS,NK=SB.NODES,SK=SB.STRUCTS;
+var SOLID={boulder:0.9,flintrock:0.9,orevein:0.9,basalt:0.9,redrock:0.9,crystals:0.9,glowstone:0.9,claybank:0.7,bush:0.85,redshrub:0.85,gourds:0.7,cactus:0.9,oak:0.55,pine:0.55,palm:0.5,birch:0.5,giant:0.6,deadtree:0.55,shroomtree:0.5,sakura:0.55,maple:0.55,mangrove:0.5};
 P.COST=3;
 P.FOV=70*Math.PI/180;
 P.BOSS_REACH=0.9;
@@ -146,6 +147,12 @@ S.yaw+=SB.angDiff(S.yaw,Math.atan2(-ux,-uz))*Math.min(1,dt*5);f=1;sd=0;mag=1;
 if(!st.data||!st.data.lit||(st.kind!=="campfire"&&st.kind!=="kiln"))return;
 var rx=c.x-st.x,rz=c.z-st.z,rd=Math.hypot(rx,rz),keep=0.85;
 if(rd<keep){if(rd<0.01){rx=1;rz=0;rd=1;}c.x=st.x+rx/rd*keep;c.z=st.z+rz/rd*keep;}
+});
+SB.World.eachNodeNear(game.world,c.x,c.z,2,function(n){
+if(n.state==="gone"||n.state==="burning"||!SOLID[n.kind])return;
+var keep=NK[n.kind].r*(n.s||1)*SOLID[n.kind],rx=c.x-n.x,rz=c.z-n.z,rd=Math.hypot(rx,rz);
+if(n.state==="stump")keep=Math.min(keep,0.3);
+if(rd<keep){if(rd<0.01){rx=1;rz=0;rd=1;}c.x=n.x+rx/rd*keep;c.z=n.z+rz/rd*keep;}
 });
 var lh=S.lastHun;
 if(S.meal!=null){ch.hunger=Math.min(ch.hunger,Math.max(0,S.meal-P.MEAL));S.meal=null;}
