@@ -2130,7 +2130,7 @@ autoFly(c.x,c.z,6,1.0);
 var t=SB.TIERS[c.tier],s=c.stranger,idea=s.brings&&SB.Ideas.BY_ID[s.brings],guest=s.kind==="guest"&&!s.asked,role=s.role&&SB.Strangers.cond(s.role);
 var lines=[
 h("div",{class:"row"},[avatar(c.look,c.tier),h("div",{style:"flex:1;min-width:0"},[h("div",{class:"nm"},(c.sex==="f"?"♀ ":"♂ ")+c.name),h("div",{class:"sub2",html:'<span class="tierpill" style="color:'+t.color+'">'+t.icon+" "+t.name+"</span> · "+esc(s.trait)})])]),
-h("p",null,s.imported?"a smol "+esc(s.trait)+(s.gate?" has stepped out of the sky gate":" has walked in from the edge")+", and waits to be let in.":guest?"a traveller, worn out. "+(c.sex==="f"?"she":"he")+" isn't looking for a tribe, only a few days' rest by your fire.":role?role.name+" "+role.why+", and has walked a long way to offer "+(c.sex==="f"?"her":"his")+" paws.":s.asked?"your guest liked it here, and asks to stay for good.":"a survivor from another escape pod has been living wild. now "+(c.sex==="f"?"she":"he")+"'s at the edge of your village, waiting."),
+h("p",null,s.imported?"a smol "+esc(s.trait)+(s.gate?" has stepped out of the sky gate":" has walked in from the edge")+", and waits to be let in.":guest?"a traveller, worn out. "+(c.sex==="f"?"she":"he")+" isn't looking for a tribe, only a few days' rest by your fire.":role?role.name+" "+role.why+", and has come across the island to offer "+(c.sex==="f"?"her":"his")+" paws.":s.asked?"your guest liked it here, and asks to stay for good.":"a sleeper from another of the ark's pods washed up further along the shore and has been living wild. now "+(c.sex==="f"?"she":"he")+"'s at the edge of your village, waiting."),
 s.look?h("p",{class:"note"},"look closer: "+s.look+"."):null,
 idea?h("p",{html:"they know something your smols don't: <b class='lime'>"+idea.icon+" "+esc(idea.name)+"</b>."}):null,
 h("p",{class:"note"},"not related to anyone in your tribe, so they could start a family. "+(s.trait==="grumpy"?"a bit grumpy, though.":s.trait==="hungry"?"they look hungry: one more mouth to feed.":"")),
@@ -2406,6 +2406,7 @@ setTimeout(function(){namePrompt(d.c,tw);},2200);
 }
 if(SB.FX)SB.FX.burst("sparkle",d.c.x,d.c.y+0.4,d.c.z,18);
 });
+on("handDrop",function(d){var it=d.ref,me=tutIs("food")&&tutSmol();if(!me||!it||it.type==="creature"||!(SB.KINDS[it.kind]&&SB.KINDS[it.kind].food))return;if(SB.dist(it.x,it.z,me.x,me.z)<1.8){if(me.chem.hunger<0.45)me.chem.hunger=0.45;me.thinkT=0.2;tutDone("food");}});
 on("eat",function(d){if(d.c.species==="smol")tutDone("food");if(SB.FX&&!d.c.far)SB.FX.burst("crumbs",d.c.x,d.c.y+0.3,d.c.z,5);});
 on("tickle",function(){tutDone("tickle");});
 on("trickLearned",function(d){

@@ -1173,7 +1173,7 @@ P.BLOB_QUEST=[
 {id:"nest",text:"line the nest",tip:"carry leaves to the nest (follow the marker) and left click it. a cosy nest hatches eggs faster"},
 ];
 P.OPEN_QUEST=[
-{id:"eat",text:"find something to eat",tip:"you slept a very long time and you're starving. follow the marker to the berry bush and click it"},
+{id:"eat",text:"find something to eat",tip:"you slept a very long time and you're starving. follow the marker to the berries, or eat any food you find"},
 {id:"pod",text:"wake the others",tip:"two more sleepers are still curled up in the pod. walk back and knock on it (click) until it opens"},
 {id:"sticks",text:"gather 2 sticks",tip:"the sun is getting low, and grumps come out after dark. walk over 2 sticks (follow the markers)"},
 {id:"fire",text:"light a fire at the nest",tip:"carry the sticks home to the nest. grumps hate a warm light"},
@@ -1286,6 +1286,7 @@ var q=S&&S.quest;
 if(!q)return null;
 var st=P.questList()[q.i];
 if(q.kind==="blob"&&st.id==="nest")return{id:st.id,text:"line the nest ("+Math.min(3,q.flags.lined||0)+"/3)",tip:st.tip};
+if(q.kind==="open"&&SB.FirstNight&&SB.FirstNight.goal){var fg=SB.FirstNight.goal(S.game);if(fg&&fg.id===st.id)return{id:st.id,text:fg.text,tip:st.tip};}
 if(st.id==="fire"&&q.fireFirst)return{text:"make fire",tip:"you need fire first: in your bag, put 2 sticks and some leaves together (leaves come from a felled tree)"};
 return st;
 };
