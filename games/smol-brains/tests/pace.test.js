@@ -136,5 +136,17 @@ seeded(4571, () => {
   check("an island that is not paced is dealt as before", old.SB.Director.DECK.every(c => old.SB.Director.paceOk(old.game, c)));
 });
 
+console.log("9. trouble ramps in rather than piling up");
+seeded(4573, () => {
+  const { SB, game } = paced(4573), D = SB.Dark; SB.Pace.state(game);
+  const caps = []; for (const d of [3, 4, 5]) { day(SB, game, d); caps.push(D.cap(game)); }
+  check("beasts out at once: 1 on day 4, 2 on days 5 and 6", caps[0] === 1 && caps[1] === 2 && caps[2] === 2, caps.join(","));
+  day(SB, game, 6); check("…the full count from day 7", D.cap(game) === D.cap0(game));
+  const src = fs.readFileSync(path.join(__dirname, "..", "src", "director.js"), "utf8");
+  check("the storyteller keeps a whole day between bad cards on days 1 to 3 of a paced island", /early \? SB\.DAY_LENGTH : 600/.test(src));
+  const old = paced(4574); old.game.time = 3 * old.SB.DAY_LENGTH; delete old.game.quests.pace;
+  check("an unpaced island keeps its full cap", old.SB.Dark.cap(old.game) === old.SB.Dark.cap0(old.game));
+});
+
 console.log(failed ? "\n" + failed + " failed" : "\nall passed");
 process.exit(failed ? 1 : 0);

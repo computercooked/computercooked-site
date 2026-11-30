@@ -1452,7 +1452,10 @@
   // the ones that count toward the cap: roamers, not children, not the big ones, not a wave's
   D.beastsOut = function (game) { return beastPosts(game).filter(function (p) { var d = D.BEAST_BY[p.bid]; return d && !d.child && !d.big && !p.wave && !p.guard; }); };
   D.CAP = 3;
-  D.cap = function (game) { var x = X2(game); return Math.max(0, D.CAP + (D.skyIs(game, "grumpmoon") || D.skyIs(game, "deepnight") ? 2 : 0) + (x.mono >= 2 ? 1 : 0) - (x.ends.void === "seal" ? 1 : 0) - (D.skyIs(game, "lanternnight") ? 9 : 0)); };
+  // 4.56: on a paced island the beasts ramp in: one out at a time on day 4, two on days 5 and 6, the full count from day 7
+  D.PACE_CAP = [0, 0, 0, 1, 2, 2]; // by day (0-based), on a paced island
+  D.cap = function (game) { var P = SB.Pace, on = P && P.on && P.on(game), di = Math.max(game.world.dayIndex || 0, on ? P.stage(game) : 0), pc = on && di < D.PACE_CAP.length ? D.PACE_CAP[di] : 99; return Math.min(pc, D.cap0(game)); };
+  D.cap0 = function (game) { var x = X2(game); return Math.max(0, D.CAP + (D.skyIs(game, "grumpmoon") || D.skyIs(game, "deepnight") ? 2 : 0) + (x.mono >= 2 ? 1 : 0) - (x.ends.void === "seal" ? 1 : 0) - (D.skyIs(game, "lanternnight") ? 9 : 0)); };
   // danger: rings out from the nest, 0 (home) to 4. beasts out there are tougher and leave more behind
   D.danger = function (game, x, z) { var hm = home(game); return Math.min(4, Math.floor(SB.dist(x, z, hm.x, hm.z) / 25)); };
   // 4.49: the grump with a grudge says what it is. It used to turn up beside whichever body you were in with no word
