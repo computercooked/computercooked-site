@@ -540,8 +540,19 @@ if(o.place&&!o.place.locked&&o.place.verb===V.give&&r&&r.type==="creature")o.ctx
 var eatOp=[o.pick,o.use,o.place].filter(function(x){return x&&!x.locked&&x.verb===V.eat&&x.label!=="drink"&&!/^eat your /.test(x.label);})[0];
 if(eatOp&&c.chem.hunger>0.3)o.ctx=eatOp;
 var hungryNose=tier<2&&c.chem.hunger>0.5&&!(o.ctx&&o.ctx.verb===V.eat)&&!(r&&o.ctx&&o.ctx.label!=="drink");
-if((!o.ctx||hungryNose)&&tier<2)o.ctx=op(S&&S.sniff&&!S.auto?"walk to food":"sniff for food",function(){return P.sniff();},null);
+var fnv=(!o.ctx||hungryNose||o.ctx.verb===V.eat||(r&&r.type==="creature"&&r.ref.species==="smol"))&&S&&S.firstNight?fnVerb(game):null;
+if(fnv)o.ctx=fnv;
+else if((!o.ctx||hungryNose)&&tier<2)o.ctx=op(S&&S.sniff&&!S.auto?"walk to food":"sniff for food",function(){return P.sniff();},null);
 return o;
+function fnVerb(game){
+var FN=SB.FirstNight,fs=FN&&FN.state&&FN.state(game);if(!fs||fs.done||!FN.goal)return null;
+var g=FN.goal(game),id=g&&g.id;
+var words={pod:"knock on the pod",sticks:"find the sticks",fire:"take the sticks home"}[id];
+if(!words)return null;
+return op(words,function(){
+var ok=P.faceGoal();say(id==="pod"?"the pod is that way. walk up to it and knock":id==="sticks"?"a stick, that way. walk over it":"the nest is that way");return ok;
+},null,{fnStep:id});
+}
 function tugOpt(n){return Surv.canTug(game,n)?op("tug off some leaves",function(){return tug(n);},V.pickup):null;}
 };
 P.act=function(which,t,repeat){
@@ -1195,9 +1206,9 @@ P.BLOB_QUEST=[
 ];
 P.OPEN_QUEST=[
 {id:"eat",text:"find something to eat",tip:"you slept a very long time and you're starving. follow the marker to the berries, or eat any food you find"},
-{id:"pod",text:"wake the others",tip:"two more sleepers are still curled up in the pod. walk back and knock on it (click) until it opens"},
+{id:"pod",text:"knock on the pod",tip:"two more sleepers are still curled up inside. walk back to the pod and knock on it until it opens"},
 {id:"sticks",text:"gather 2 sticks",tip:"the sun is getting low, and grumps come out after dark. walk over 2 sticks (follow the markers)"},
-{id:"fire",text:"light a fire at the nest",tip:"carry the sticks home to the nest. grumps hate a warm light"},
+{id:"fire",text:"bring the sticks to the nest",tip:"walk into the nest with your 2 sticks and they catch light. grumps hate a warm light"},
 {id:"night",text:"make it to morning",tip:"stay by the fire. if a grump comes for you, lead it into the light"}
 ];
 function openStart(){

@@ -606,8 +606,19 @@
     var eatOp = [o.pick, o.use, o.place].filter(function (x) { return x && !x.locked && x.verb === V.eat && x.label !== "drink" && !/^eat your /.test(x.label); })[0]; // food in the world, never what you carry (QA round 3: a gift got eaten)
     if (eatOp && c.chem.hunger > 0.3) o.ctx = eatOp;
     var hungryNose = tier < 2 && c.chem.hunger > 0.5 && !(o.ctx && o.ctx.verb === V.eat) && !(r && o.ctx && o.ctx.label !== "drink"); // 4.56 (QA round 3): aiming at something (the pod), the button acts on it // a hungry blob's big button is its nose, even by water (K-0027 phone)
-    if ((!o.ctx || hungryNose) && tier < 2) o.ctx = op(S && S.sniff && !S.auto ? "walk to food" : "sniff for food", function () { return P.sniff(); }, null); // a small body's nose (G)
+    var fnv = (!o.ctx || hungryNose || o.ctx.verb === V.eat || (r && r.type === "creature" && r.ref.species === "smol")) && S && S.firstNight ? fnVerb(game) : null; /* QA round 7: the taps that opened the pod went on to "ask Shaituk" as the sleepers climbed out */ /* Pip has eaten: the bush it just ate from doesn't take the button back */ /* 4.56 (sprint 1130): after the first meal the big button keeps the step's own verb, never "sniff for food" */
+    if (fnv) o.ctx = fnv;
+    else if ((!o.ctx || hungryNose) && tier < 2) o.ctx = op(S && S.sniff && !S.auto ? "walk to food" : "sniff for food", function () { return P.sniff(); }, null); // a small body's nose (G)
     return o;
+    function fnVerb(game) {
+      var FN = SB.FirstNight, fs = FN && FN.state && FN.state(game); if (!fs || fs.done || !FN.goal) return null;
+      var g = FN.goal(game), id = g && g.id;
+      var words = { pod: "knock on the pod", sticks: "find the sticks", fire: "take the sticks home" }[id];
+      if (!words) return null;
+      return op(words, function () { /* out of reach: turn to face it, the marker in the middle of the view */
+        var ok = P.faceGoal(); say(id === "pod" ? "the pod is that way. walk up to it and knock" : id === "sticks" ? "a stick, that way. walk over it" : "the nest is that way"); return ok;
+      }, null, { fnStep: id });
+    }
     function tugOpt(n) { return Surv.canTug(game, n) ? op("tug off some leaves", function () { return tug(n); }, V.pickup) : null; }
   };
 
@@ -1303,9 +1314,9 @@
   // 4.23: the first day, played in Pip's eyes (firstnight.js drives it; this is the list on screen)
   P.OPEN_QUEST = [
     { id: "eat", text: "find something to eat", tip: "you slept a very long time and you're starving. follow the marker to the berries, or eat any food you find" },
-    { id: "pod", text: "wake the others", tip: "two more sleepers are still curled up in the pod. walk back and knock on it (click) until it opens" },
+    { id: "pod", text: "knock on the pod", tip: "two more sleepers are still curled up inside. walk back to the pod and knock on it until it opens" },
     { id: "sticks", text: "gather 2 sticks", tip: "the sun is getting low, and grumps come out after dark. walk over 2 sticks (follow the markers)" },
-    { id: "fire", text: "light a fire at the nest", tip: "carry the sticks home to the nest. grumps hate a warm light" },
+    { id: "fire", text: "bring the sticks to the nest", tip: "walk into the nest with your 2 sticks and they catch light. grumps hate a warm light" },
     { id: "night", text: "make it to morning", tip: "stay by the fire. if a grump comes for you, lead it into the light" }
   ];
   function openStart() {
