@@ -20,8 +20,9 @@ check("a slash in a character class does not end it", body("r = /[/ ]+ x/.test(a
 check("division is not taken for a regular expression", body("a = b / c / d;\ne = (f + g) / 2; // h / i\nk = m[0] / n;\n") === "a=b/c/d;\ne=(f+g)/2;\nk=m[0]/n;\n");
 check("a template string is copied exactly, over lines too", body("t = `a  ${ b + 1 }  // c\n   d`;\nu = 1;\n") === "t=`a  ${ b + 1 }  // c\n   d`;\nu=1;\n");
 check("what it writes still parses, and it says so when it would not", T.parses(T.strip("var a = 1; // x\nfunction f(b) { return b / 2; }\n", "x.js"), "x.js") === "" && T.parses("var = ;", "x.js") !== "");
+const lf = s => s.replace(/\r\n/g, "\n");
 const srcs = fs.readdirSync(T.SRC).filter(f => /\.js$/.test(f)), stale = [], missing = [], orphan = [];
-srcs.forEach(f => { const to = path.join(T.OUT, f); if (!fs.existsSync(to)) { missing.push(f); return; } if (fs.readFileSync(to, "utf8") !== T.strip(fs.readFileSync(path.join(T.SRC, f), "utf8"), f)) stale.push(f); });
+srcs.forEach(f => { const to = path.join(T.OUT, f); if (!fs.existsSync(to)) { missing.push(f); return; } if (lf(fs.readFileSync(to, "utf8")) !== lf(T.strip(fs.readFileSync(path.join(T.SRC, f), "utf8"), f))) stale.push(f); }); // line endings aside: git stores LF, strip writes CRLF
 fs.readdirSync(T.OUT).filter(f => /\.js$/.test(f)).forEach(f => { if (srcs.indexOf(f) < 0) orphan.push(f); });
 check("every source has its copy in the game (" + srcs.length + " files)", !missing.length, missing.join(" "));
 check("every copy is exactly what its source strips to (run tools/strip.js)", !stale.length, stale.join(" "));
