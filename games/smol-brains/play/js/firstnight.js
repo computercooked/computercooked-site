@@ -145,7 +145,7 @@ if(!it||it.gone||s.sticks>=FN.STICKS)return;
 if(SB.dist(it.x,it.z,pip.x,pip.z)<1.4){W().remove(w,it);s.sticks++;if(SB.PovHud&&SB.PovHud.gain)SB.PovHud.gain("stick",1);if(SB.Audio&&SB.Audio.play)SB.Audio.play("pop",{vol:0.6});if(P.questPoke)P.questPoke();}
 });
 if(me&&s.sticks>=FN.STICKS&&SB.dist(pip.x,pip.z,nest.x,nest.z)<2.8){light(game,pip);if(P.setGoal)P.setGoal(null);if(P.questPoke)P.questPoke();return;}
-if(me&&P.setGoal)P.setGoal(s.sticks<FN.STICKS?nearestStick(game,pip):{x:nest.x,z:nest.z,y:W().groundY(w,nest.x,nest.z)+1,label:"🔥 light the nest"});
+if(me&&P.setGoal)P.setGoal(s.sticks<FN.STICKS?nearestStick(game,pip):{x:nest.x,z:nest.z,y:W().groundY(w,nest.x,nest.z)+1,label:"🔥 bring the sticks to the nest"});
 }
 function bush(game,pip){
 var s=n(game),b=s.bush!=null?W().nearestNode(game.world,s.bush.x,s.bush.z,0.5,function(){return true;}):null;
@@ -252,7 +252,7 @@ if(!s||s.done||s.s!=="wake"||!d||!d.c||d.c.id!==s.pip)return;
 d.c.chem.hunger=Math.min(d.c.chem.hunger,0.4);
 if(SB.FX)SB.FX.burst("sparkle",d.c.x,(d.c.y||W().groundY(game.world,d.c.x,d.c.z))+0.7,d.c.z,18);
 if(SB.Audio&&SB.Audio.play&&!game.headless)SB.Audio.play("achievement",{vol:0.5});
-if(inBody(game)&&SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🍓 that's better!","Pip's tummy is full. now wake the others in the pod",true);
+if(inBody(game)&&SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🍓 that's better!","Pip's tummy is full. now knock on the pod to wake the others",true);
 else d.c.speech={text:"yum!",t:2,kind:"say"};
 go(game,"pod");
 }
