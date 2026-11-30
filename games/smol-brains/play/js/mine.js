@@ -82,7 +82,7 @@ M.roll=function(game){
 var top=(game.stats&&game.stats.maxTier)||0,d=day(game),prev=jobs(game),r=SB.rng(((game.seed>>>0)^(d*2654435761))>>>0);
 var was=prev?prev.list.map(function(j){return j.id;}):[];
 var list=["hands","teach","island"].map(function(kind){
-var pool=M.JOBS.filter(function(j){return j.kind===kind&&j.tier<=top;});
+var pool=M.JOBS.filter(function(j){return j.kind===kind&&j.tier<=top&&!(j.id==="poveat"&&!prev);});
 var fresh=pool.filter(function(j){return was.indexOf(j.id)<0;});
 if(fresh.length)pool=fresh;
 var j=pool[Math.floor(r()*pool.length)]||pool[0];

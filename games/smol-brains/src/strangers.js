@@ -243,7 +243,7 @@
   };
   // each comes once per island, the first time its condition holds; welcomed, it brings its gift
   ST.CONDS = [
-    { id: "cook", name: "a cook", icon: "🍲", why: "saw your campfire", when: function (g) { return built(g, "campfire"); }, gift: ["berry", "berry", "apple"] },
+    { id: "cook", name: "a cook", icon: "🍲", why: "saw the smoke from your fire", when: function (g) { return built(g, "campfire"); }, gift: ["berry", "berry", "apple"] },
     { id: "mason", name: "a mason", icon: "🧱", why: "saw your first hut", when: function (g) { return built(g, "hut"); }, gift: ["stone", "stone", "stone"] },
     { id: "healer", name: "a healer", icon: "🌿", why: "heard someone was ill", when: function (g) { return smols(g).some(function (c) { return c.chem.sick > 0.5; }); }, gift: ["herb", "herb"] },
     { id: "piper", name: "a piper", icon: "🎶", why: "saw your story pole", when: function (g) { return built(g, "totem"); }, cheer: 1 },
