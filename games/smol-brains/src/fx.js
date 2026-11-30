@@ -123,7 +123,7 @@
       var k = ((t * fall / H) + ph) % 1, sw = Math.sin(t * (1.3 + ph) + ph * 40);
       var x = cam.x + bx + sw * (s === 2 ? 0.9 : 0.5) + wind * k * 2, z = cam.z + bz + Math.cos(t * 0.9 + ph * 30) * 0.3;
       var gy = SB.World.groundY(w, x, z), a = Math.min(1, Math.min(k, 1 - k) * 6);
-      if (s === 0) addPoint(x, gy + H * (1 - k), z, 0.17, 1, 0.72 + pick * 0.12, 0.86, 0.85 * a);
+      if (s === 0) addPoint(x, gy + H * (1 - k), z, cam.pov ? 0.06 : 0.17, 1, 0.72 + pick * 0.12, 0.86, 0.85 * a);
       else if (s === 1) addPoint(x, gy + 0.4 + H * k, z, 0.1, 1, 1, 0.88, 0.7 * a); // fluff rises on the warm air
       else if (s === 2) { var c = LEAF[Math.floor(pick * 4)], fl = 0.75 + 0.25 * Math.abs(sw); addPoint(x, gy + H * (1 - k), z, 0.21, c[0] * fl, c[1] * fl, c[2] * fl, 0.95 * a); }
       else addPoint(x, gy + H * (1 - k), z, 0.13, 0.95, 0.97, 1, 0.85 * a);
@@ -182,6 +182,7 @@
         gl2.useProgram(p.prog);
         gl2.uniformMatrix4fv(p.u.uVP, false, VP);
         gl2.uniform1f(p.u.uPx, cam.pxPerUnit * (SB.Render.canvasScale ? SB.Render.canvasScale() : 1));
+        if (p.u.uPovPx) gl2.uniform1f(p.u.uPovPx, cam.pov ? cam.povK || 0 : 0); // art-1130: in first person, near flakes big and far ones small (they were all one size: pink balls across the sky)
         gl2.enable(gl2.BLEND); gl2.blendFunc(gl2.SRC_ALPHA, gl2.ONE_MINUS_SRC_ALPHA);
         gl2.depthMask(false);
         GL.stream(ctx, ptHold, ptBuf, ptN * 8);
