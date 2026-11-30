@@ -2633,6 +2633,7 @@
       var g = SB.Game.current; if (!g || g.offline || g.showcase || (UI.isQuiet && UI.isQuiet())) return;
       var ww = g.world || {}, sky = ww.season === 3 ? ["❄️", "a frosty winter morning"] : ww.kind === "storm" ? ["⛈", "a stormy morning"] : ww.rain > 0.5 ? ["🌧", "a rainy " + SB.SEASONS[ww.season || 0] + " morning"] : ww.cloud > 0.6 ? ["⛅", "a grey " + SB.SEASONS[ww.season || 0] + " morning"] : ["☀️", "a bright " + SB.SEASONS[ww.season || 0] + " morning"];
       var html = sky[0] + " <b>day " + (SB.Days && SB.Days.day ? SB.Days.day(g) : r.day + 1) + "</b> · <span class=\"dim\">" + sky[1] + ".</span> " + (r.quiet ? "yesterday was a quiet one." : "yesterday: " + r.lines.map(esc).join(" · ")) +
+        (r.story ? "<br><i>" + esc(r.story) + "</i>" : "") + // 4.56: the first week's story line (days.js D.STORY)
         todayHTML(g, r);
       var tries = 0; // waits for a film, and for the first night to hand over (its own toasts only until then)
       (function show() { if (((SB.Lantern && SB.Lantern.running) || (SB.FirstNight && SB.FirstNight.active(g))) && ++tries < 40) return setTimeout(show, 1500); toast(html, "day", 9000); })();
