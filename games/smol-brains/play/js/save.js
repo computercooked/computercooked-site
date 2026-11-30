@@ -73,10 +73,36 @@ ok=true;
 }
 if(snap){Save.note(snap);if(json)idb("put",snap.wid,json);}
 var cc=sdk();
-if(cc&&snap&&cloudReady){try{cc.save(CLOUD_SLOT,snap).catch(function(){});}catch(e){}}
+if(cc&&snap&&cloudReady){
+var seq=++cloudSeq;
+Save.packCloud(snap,json).then(function(p){if(p&&seq===cloudSeq)return cc.save(CLOUD_SLOT,p);}).catch(function(){});
+}
 if(ok){Save.lastAt=Date.now();if(SB.bus)SB.bus.emit("saved",{game:game});}
 return ok;
 };
+var cloudSeq=0,bigWarned=false;
+Save.CLOUD_RAW_MAX=440*1024;Save.CLOUD_MAX=500*1024;
+function b64(bytes){var s="",i,n=0x8000;for(i=0;i<bytes.length;i+=n)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+n));return btoa(s);}
+function unb64(str){var s=atob(str),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;}
+function pipe(bytes,stream){return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function(ab){return new Uint8Array(ab);});}
+Save.packCloud=function(snap,json){
+json=json||JSON.stringify(snap);
+if(json.length<=Save.CLOUD_RAW_MAX)return Promise.resolve(snap);
+if(typeof CompressionStream!=="function")return Promise.resolve(tooBig());
+return pipe(new TextEncoder().encode(json),new CompressionStream("gzip")).then(function(gz){
+var p={v:2,packed:"gzip",s:snap.seed,savedAt:snap.savedAt,wid:snap.wid,gz:b64(gz)};
+return p.gz.length>Save.CLOUD_MAX?tooBig():p;
+});
+};
+Save.unpackCloud=function(d){
+if(!d||typeof d!=="object"||d.packed!=="gzip"||typeof d.gz!=="string")return Promise.resolve(d);
+if(typeof DecompressionStream!=="function")return Promise.resolve(null);
+return pipe(unb64(d.gz),new DecompressionStream("gzip")).then(function(raw){return JSON.parse(new TextDecoder().decode(raw));});
+};
+function tooBig(){
+if(!bigWarned){bigWarned=true;try{if(SB.UI&&SB.UI.toast)SB.UI.toast("💾 this island is too big to copy to your account now. it's still saved on this device","",6000);}catch(e){}}
+return null;
+}
 var cloudReady=false,reloading=false;
 Save.cloudReady=function(){return cloudReady;};
 Save.cloud=function(){
@@ -88,7 +114,7 @@ var local=Save.load(),answered=false;
 var ok=function(){if(!answered){answered=true;cloudReady=true;}};
 var fail=function(){answered=true;};
 try{
-cc.load(CLOUD_SLOT).then(function(d){
+cc.load(CLOUD_SLOT).then(Save.unpackCloud).then(function(d){
 if(answered)return;
 if(!d||typeof d!=="object"||typeof d.seed!=="number"||typeof d.savedAt!=="number")return ok();
 var v1=d.v!==2;
