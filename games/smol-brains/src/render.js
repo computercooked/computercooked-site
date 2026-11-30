@@ -1363,7 +1363,7 @@
       lightCols[li * 3] = L[4] * nk; lightCols[li * 3 + 1] = L[5] * nk; lightCols[li * 3 + 2] = L[6] * nk;
     }
 
-    if ((R.voxel || (R.hd && cam.pov)) && T) drawShadowMap(); // the sun's shadow map first (art-1130: hd first person too: soft shade under trees and huts)
+    if ((R.voxel || (R.hd && cam.pov && quality.max >= 1)) && T) drawShadowMap(); // the sun's shadow map first (art-1130: hd first person too, on computers: soft shade under trees and huts; phones keep their frame budget)
     var P = ensurePost();
     gl.bindFramebuffer(gl.FRAMEBUFFER, P ? P.fb : null);
     gl.viewport(0, 0, BW, BH);
@@ -1489,7 +1489,7 @@
   function drawShadowMap() {
     var was = shadow && shadow.on;
     if (shadow) shadow.on = false;
-    if (!(R.voxel || (R.hd && cam.pov)) || !quality.fx || quality.shadows === false || !T) return;
+    if (!(R.voxel || (R.hd && cam.pov && quality.max >= 1)) || !quality.fx || quality.shadows === false || !T) return;
     var sd = env.sunDir, k = SB.clamp01((sd[1] - 0.08) / 0.2) * (1 - env.night * 0.75) * (1 - SB.clamp01(env.cloud * 0.9 + env.rain) * 0.6);
     var half, cx, cz;
     if (cam.pov) { half = 30; cx = cam.eye[0] + cam.fwdXZ[0] * 18; cz = cam.eye[2] + cam.fwdXZ[1] * 18; }
