@@ -28,6 +28,15 @@ D.count=function(game,k,by){
 var t=tally(game);if(!t||game.offlineRunning)return;
 t.c[k]=(t.c[k]||0)+(by==null?1:by);
 };
+D.STORY={
+2:"the first night is over. the tide has brought in more than driftwood, and the soil up the hill is soft and dark: good for planting.",
+3:"nobody has to be alone out here. a gift, a shared meal or a tamed critter makes the island feel like home.",
+4:"the grumps have found the camp. they'll be back each night, a little bolder, so smols will need to stand their ground.",
+5:"a fire and a lean-to got everyone through. now it's time for real homes, with roofs that keep the rain out.",
+6:"the wreck on the rocks creaks at night. something of the ark's lamp is still down there, and so are the grumps that broke it.",
+7:"a week on the island. the log says the old crew planned a lighthouse, a beacon to call the other arks. it starts with a memory at a time."
+};
+D.story=function(game,day){var d=day==null?D.day(game):day;return D.STORY[d]||null;};
 D.recap=function(game){
 var t=tally(game),lines=[];
 D.LINES.forEach(function(L){var n=t.c[L[0]]||0;if(n)lines.push(n===1?L[1]:n+" "+L[2]);});
@@ -36,7 +45,7 @@ if(SB.Quests&&SB.Quests.board){
 var b=SB.Quests.board(game);
 if(b){var open=b.quests.filter(function(x){return!x.done;})[0];if(open)goal={icon:open.q.icon,t:open.q.t};}
 }
-return{day:t.n,lines:lines,goal:goal,quiet:!lines.length};
+return{day:t.n,lines:lines,goal:goal,quiet:!lines.length,story:game.ngPlus?null:D.story(game,(t.n||0)+1)};
 };
 D.POP_KEEP=120;
 D.census=function(game){
