@@ -1846,7 +1846,7 @@ if(el.modal||state.introRunning||(SB.Intro&&SB.Intro.covering)||(R.camera.intro)
 if(game.skip)SB.Game.skipStop(game,{why:"🛸 a pod came down",c:null});
 var sp=game.speed||1;game.speed=0;
 var resume=function(){
-if(!game.speed)game.speed=sp;podQ.shift();
+if(!game.speed)game.speed=sp;podQ.shift();lastEventClose=now();
 if(0)storyCard("podcard","🛸","the other pods",["the ark had thousands of escape pods. some are still drifting in orbit, and every so often one falls.","each one may hold survivors who aren't related to your tribe, so they can start new families. pods also carry supplies and the ark's logs, which tell the story (and the way home).","send a rescue party, or they'll climb out after a while and come looking for you."]);
 if(SB.Director&&!s.done&&game.tutorial.done)setTimeout(function(){if(!s.done&&!SB.Director.state(game).active)SB.Director.fire(game,"pod");},20000);
 if(podQ.length)setTimeout(nextPod,4000);
