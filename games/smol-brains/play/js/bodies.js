@@ -334,17 +334,19 @@ else if(!q[11]||SB.Render.env.night>0.3)part(q[0],q[1],q[2],q[3],q[4],q[5],0,q[6
 }
 }
 if((s.kind==="campfire"||s.kind==="kiln")&&s.data.lit){
-var f=0.55+s.data.fuel*0.6,fl=1+Math.sin(t*13+s.id)*0.12+Math.sin(t*7.3)*0.08;
+var f=0.55+s.data.fuel*0.6,fl=1+Math.sin(t*13+s.id)*0.12+Math.sin(t*7.3)*0.08,fin=1;
 setBase(s.x,gy+(s.kind==="kiln"?0.15:0.05),s.z,t*2,1);
 if(s.kind==="campfire"&&cam.pov){
 part("p:ball",0,0.02,0,0,0,0,0.36*f,0.07,0.36*f,[1,0.32+0.08*Math.sin(t*5+s.id),0.08],[0,0.9,0]);
-for(var ft=0;ft<5;ft++){
+var fe=cam.eye?Math.hypot(cam.eye[0]-s.x,cam.eye[2]-s.z):9;
+fin=SB.clamp01((fe-0.45-0.3*f)/0.7);
+for(var ft=0;ft<5&&fin>0.03;ft++){
 var fa=ft*1.257+s.id,fr=ft?0.13*f:0,fk=0.75+0.25*Math.sin(t*(9+ft*2.3)+ft*1.7)+0.12*Math.sin(t*17.1+ft);
-part("s:flame",Math.cos(fa)*fr,0,Math.sin(fa)*fr,fa+t*0.5,Math.sin(t*3.1+ft)*0.12,Math.sin(t*2.3+ft*2)*0.14,f*(ft?0.42:0.6),f*(ft?0.75:1.05)*fk,f*(ft?0.42:0.6),null,[0,0.15,0]);
+part("s:flame",Math.cos(fa)*fr,0,Math.sin(fa)*fr,fa+t*0.5,Math.sin(t*3.1+ft)*0.12,Math.sin(t*2.3+ft*2)*0.14,f*(ft?0.42:0.6),f*(ft?0.75:1.05)*fk*fin,f*(ft?0.42:0.6),null,[0,0.15,0]);
 }
 }else if(s.kind==="campfire"){part("s:flame",0,0,0,0,0,0,f,f*fl,f,null,[0,0.15,0]);part("s:flame",0.12,0,-0.08,1.3,0,0.15,f*0.6,f*0.8*(2-fl),f*0.6,null,[0,0.15,0]);}
 else part("s:flame",0,0.05,0.72,0,0,0,0.5,0.45*fl,0.4,null,[0,0.15,0]);
-if(cam.pov&&s.kind==="campfire")R.light(s.x,gy+0.7,s.z,(6+s.data.fuel*2.5)*(0.94+0.06*fl),0.85,0.42,0.15);
+if(cam.pov&&s.kind==="campfire")R.light(s.x,gy+0.7,s.z,(6+s.data.fuel*2.5)*(0.94+0.06*fl),0.85*(0.55+0.45*fin),0.42*(0.55+0.45*fin),0.15);
 else R.light(s.x,gy+0.9,s.z,s.kind==="kiln"?4:5+s.data.fuel*2.5,0.6,0.33,0.13);
 }
 if(s.kind==="hut")hutLife(game,s,gy);
