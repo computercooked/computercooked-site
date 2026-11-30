@@ -172,6 +172,12 @@
         S.yaw += SB.angDiff(S.yaw, Math.atan2(-ux, -uz)) * Math.min(1, dt * 5); f = 1; sd = 0; mag = 1;
       }
     }
+    // 4.56 (QA round 3: Pip stood inside the campfire during the chase): a lit fire is a thing you stand beside, not in
+    (game.world.structures || []).forEach(function (st) {
+      if (!st.data || !st.data.lit || (st.kind !== "campfire" && st.kind !== "kiln")) return;
+      var rx = c.x - st.x, rz = c.z - st.z, rd = Math.hypot(rx, rz), keep = 0.85;
+      if (rd < keep) { if (rd < 0.01) { rx = 1; rz = 0; rd = 1; } c.x = st.x + rx / rd * keep; c.z = st.z + rz / rd * keep; }
+    });
     var lh = S.lastHun;
     if (S.meal != null) { ch.hunger = Math.min(ch.hunger, Math.max(0, S.meal - P.MEAL)); S.meal = null; } // a meal in a smol's body is a quarter of the bar or more
     else if (lh != null) {

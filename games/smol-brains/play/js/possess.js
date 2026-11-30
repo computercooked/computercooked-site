@@ -142,6 +142,11 @@ if(rd<2.6&&rd>0.01&&SB.dist(S.auto.x,S.auto.z,st.x,st.z)>1.2){var k=(2.6-rd)/2.6
 S.yaw+=SB.angDiff(S.yaw,Math.atan2(-ux,-uz))*Math.min(1,dt*5);f=1;sd=0;mag=1;
 }
 }
+(game.world.structures||[]).forEach(function(st){
+if(!st.data||!st.data.lit||(st.kind!=="campfire"&&st.kind!=="kiln"))return;
+var rx=c.x-st.x,rz=c.z-st.z,rd=Math.hypot(rx,rz),keep=0.85;
+if(rd<keep){if(rd<0.01){rx=1;rz=0;rd=1;}c.x=st.x+rx/rd*keep;c.z=st.z+rz/rd*keep;}
+});
 var lh=S.lastHun;
 if(S.meal!=null){ch.hunger=Math.min(ch.hunger,Math.max(0,S.meal-P.MEAL));S.meal=null;}
 else if(lh!=null){
