@@ -34,7 +34,7 @@ var LIGHT_GLSL=[
 "  float n = texture2D(uCloud, w.xz * 0.035 + uCloudP.xy * 0.6).r;",
 "  vec3 fc = mix(vec3(0.20, 0.19, 0.29), vec3(0.42, 0.40, 0.55), smoothstep(0.3, 0.75, n));",
 "  fc *= 0.55 + 0.45 * (1.0 - uNight * 0.7);",
-"  if (uFog.w > 0.5) fc = uFogCol * (0.9 + 0.12 * smoothstep(0.3, 0.75, n));",
+"  if (uFog.w > 0.5) fc = uFogCol * vec3(0.74, 0.77, 0.82) * (0.92 + 0.12 * smoothstep(0.3, 0.75, n));",
 "  return mix(fc, c, s);",
 "}",
 "uniform sampler2D uShadow; uniform mat4 uShadowM; uniform vec4 uShadowK;",

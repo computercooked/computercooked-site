@@ -167,6 +167,7 @@
     "#pov .qmark i{position:absolute;left:-9px;top:-22px;width:18px;height:18px;background:var(--lime);transform:rotate(45deg);box-shadow:0 0 0 2px var(--px);animation:povbob 1s ease-in-out infinite}",
     "#pov .qmark span{position:absolute;left:50%;top:2px;transform:translateX(-50%);font:700 13px var(--mono,monospace);white-space:nowrap;text-shadow:1px 1px 0 #000;color:var(--lime)}",
     "#pov .qmark.edge i{animation:none;clip-path:polygon(0 0,100% 0,0 100%)}",
+    "#pov .qmark.nudge i{animation:povnudge .6s ease-in-out 3}@keyframes povnudge{0%,100%{transform:rotate(45deg) scale(1)}50%{transform:rotate(45deg) scale(1.7);box-shadow:0 0 0 2px var(--px),0 0 22px var(--lime)}}",
     "#pov .qmark.home i{width:28px;height:28px;left:-14px;top:-34px;box-shadow:0 0 0 3px #000,0 0 18px var(--lime)}#pov .qmark.home span{font:800 15px system-ui,Arial,sans-serif;top:4px;background:rgba(0,0,0,.6);padding:2px 6px}",
     "#pov .gmark i{background:#ff4f5e}#pov .gmark span{color:#ff4f5e}#pov .gmark.home i{background:var(--lime)}",
     // K-0068: a hot core in a dark rim, so it reads against a pale sky as well as the night
@@ -562,10 +563,24 @@
     hud.qmark.classList.toggle("home", !!(goal && !goal.small));
     if (d < 1.4) { hud.qmark.classList.remove("on"); return; }
     mark(hud.qmark, t, d, 1.4);
+    stallCue(s, q, d);
     if (goal) { var sp = hud.qmark.querySelector("span"), lb = goal.label + " " + Math.round(d) + "m"; if (sp.textContent !== lb) sp.textContent = lb; }
     else if (lair) { var sp2 = hud.qmark.querySelector("span"), lb2 = lair.boss.icon + " " + lair.boss.name + " " + Math.round(d) + "m"; if (sp2 && sp2.textContent !== lb2) sp2.textContent = lb2; }
     else if (q && q.target && !s.sniff && !s.night) { var sp3 = hud.qmark.querySelector("span"), lb3 = P().questText().text.replace(/ \(.*$/, "") + " " + Math.round(d) + "m"; if (sp3 && sp3.textContent !== lb3) sp3.textContent = lb3; } // 4.32: the marker says what it is for, not just how far
     keepLabel(hud.qmark);
+  }
+  // 4.56 (sprint 1130): one quiet cue, only if you stall on the first day. no words, no card: the goal marker swells and
+  // glows for a moment when the step hasn't moved and you've got no closer to it for a while, and again every 10 s after
+  function stallCue(s, q, d) {
+    var m = hud.qmark, now = performance.now() / 1000, k = (q ? q.i : -1) + ":" + (s.goal ? Math.round(s.goal.x) + "," + Math.round(s.goal.z) : "");
+    if (!s.firstNight || (s.game && s.game.settings && s.game.settings.guide === false)) { m.classList.remove("nudge"); return; }
+    var st = hud.stall || (hud.stall = {});
+    var c = s.c, moved = st.x != null && SB.dist(c.x, c.z, st.x, st.z) > 3; /* QA: it fired while the tester walked to the food: walking anywhere counts as not stalled */
+    if (st.k !== k || d < st.best - 1.5 || moved) { st.k = k; st.best = d; st.t0 = now; st.next = 0; st.x = c.x; st.z = c.z; m.classList.remove("nudge"); return; }
+    if (now - st.t0 < 12 || now < st.next) return;
+    st.next = now + 10; m.classList.remove("nudge"); void m.offsetWidth; m.classList.add("nudge");
+    if (SB.PovHud) SB.PovHud.stalls = (SB.PovHud.stalls || 0) + 1;
+    setTimeout(function () { m.classList.remove("nudge"); }, 1800);
   }
   // a marker's label never runs off the screen edge (K-0048: "o sticks 2m")
   function keepLabel(m) {

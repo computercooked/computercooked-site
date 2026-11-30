@@ -45,8 +45,9 @@
     "  float n = texture2D(uCloud, w.xz * 0.035 + uCloudP.xy * 0.6).r;",
     "  vec3 fc = mix(vec3(0.20, 0.19, 0.29), vec3(0.42, 0.40, 0.55), smoothstep(0.3, 0.75, n));",
     "  fc *= 0.55 + 0.45 * (1.0 - uNight * 0.7);",
-    // art-1130: in first person unexplored land reads as morning mist (the haze colour), not lilac hills
-    "  if (uFog.w > 0.5) fc = uFogCol * (0.9 + 0.12 * smoothstep(0.3, 0.75, n));",
+    // art-1130: in first person unexplored land reads as misty blue-grey hills, not lilac cloud. (QA round 6: pure
+    // haze colour hid the hills against the sky, so rocks and bushes on them seemed to float)
+    "  if (uFog.w > 0.5) fc = uFogCol * vec3(0.74, 0.77, 0.82) * (0.92 + 0.12 * smoothstep(0.3, 0.75, n));",
     "  return mix(fc, c, s);",
     "}",
     // sun shadows (the voxel look): a depth map from the sun, 9 soft taps, faded out at the edge of its box

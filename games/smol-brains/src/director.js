@@ -39,7 +39,10 @@
   }
 
   D.state = function (game) {
-    var d = game.dir || (game.dir = { nextT: FIRST, count: 0, last: {}, losses: [], active: null, history: [] });
+    var d = game.dir || (game.dir = { nextT: FIRST, count: 0, last: {}, losses: [], active: null, history: [], live: 1 });
+    // 4.56 (QA rounds 5-6): a loaded game's storyteller state has no live mark (save.js keeps only some fields), so
+    // lastT/realT were missing and a waiting pod card was dealt the moment the game loaded. start with a normal gap
+    if (!d.live) { d.live = 1; d.lastT = game.time; d.realT = game.playTime || 0; }
     if (!d.losses) d.losses = [];
     if (!d.last) d.last = {};
     if (!d.history) d.history = [];
@@ -551,11 +554,11 @@
         icon: "🛸", title: "an escape pod came down!", x: s.x, z: s.z, site: s.id, warn: 0,
         text: ["another of the ark's pods crashed " + dist + " steps " + dirOf(s.x - hm.x, s.z - hm.z) + " of the village. something inside is knocking.",
           able ? "survivors aren't related to anyone in your tribe, so they can start new families. pods also hold supplies, and sometimes one of the ark's logs." : "nobody's grown up and well enough to go yet. a smol who wanders past will open it, or the survivors will climb out in about " + left + " min."],
-        choices: [
-          { key: "rescue", label: "🧭 send a rescue party", hint: able ? "your " + Math.min(3, able) + " fittest grown-ups go and pry it open" : "nobody can go right now" },
+        // 4.56 (QA round 7): with nobody grown up, "send a rescue party" failed at once and the card came straight back. leave it off
+        choices: (able ? [{ key: "rescue", label: "🧭 send a rescue party", hint: "your " + Math.min(3, able) + " fittest grown-ups go and pry it open" }] : []).concat([
           { key: "magic", label: "✨ lift them home", cost: 12, hint: "a gentle wind carries the survivors straight to the village" },
           { key: "later", label: "later", hint: "it'll wait. if nobody comes, the survivors climb out in about " + left + " min" }
-        ]
+        ])
       };
     },
     begin: function (game, inc) {
@@ -587,6 +590,7 @@
       return res.survivors.length ? res.survivors.map(function (c) { return c.name; }).join(" and ") + (res.survivors.length > 1 ? " are" : " is") + " safe and heading home! 🛸" : "the pod was empty, but full of supplies.";
     }
   });
+  D.canRescue = function (game, s) { return rescuers(game, s).length > 0; }; // ui.js: the "send rescue" tip only when someone can go
   function rescuers(game, s) {
     return smols(game).filter(function (c) { return c.stage >= 2 && c.chem.pain < 0.5 && c.chem.sick < 0.4 && c.chem.health > 0.4 && !c.heldBy; })
       .sort(function (a, b) { return SB.dist(a.x, a.z, s.x, s.z) - SB.dist(b.x, b.z, s.x, s.z) + ((b.genome.genes.bravery || 0) - (a.genome.genes.bravery || 0)) * 10; });
@@ -677,6 +681,10 @@
     // storyteller event is on, and a wave counts a grump that is going home as gone. so every wave (the old ring, the
     // fort, the vault, the taunt drum, the dark pillars) was over in under three seconds with nothing chased off
     game.creatures.forEach(function (c) { if (c.raider && c.alive && !c.goingHome && c.dark !== "wave") c.goingHome = true; });
+    // 4.56: a card that was waiting for your answer when you saved comes back first, after the calm gap
+    var held = game.quests && game.quests.dirHeld;
+    if (held && game.playTime > 0 && game.playTime - (d.realT || -1e9) < 90) return;
+    if (held && !risky && !(SB.Strangers && SB.Strangers.pending(game))) { game.quests.dirHeld = null; if (D.fire(game, held.id)) return; }
     if (game.time < d.nextT) return;
     if (game.time < SB.DAY_LENGTH && !game.ngPlus) return; // a calm first day (K-0022): no storms, raids or visitors on day 1
     // at 8–16× the island races, but you still get at least a minute and a half of your own time between cards
@@ -716,6 +724,7 @@
     if (def.bad) d.lastBad = game.time;
     inc.phase = "ask";
     d.active = inc;
+    (game.quests || (game.quests = { ch: 0, done: {}, n: {} })).dirHeld = { id: def.id, t: Math.round(game.time) }; // saved (quests is), so a reload brings the card back
     SB.bus.emit("incident", { inc: inc });
     return inc;
   };
@@ -738,6 +747,7 @@
     if (d.active !== inc) return;
     d.active = null;
     inc.phase = "done";
+    if (game.quests) game.quests.dirHeld = null;
     var def = D[inc.id], msg = def.finish ? def.finish(game, inc, ok) : "";
     if (def.pay) def.pay(game, inc);
     d.history.push([Math.round(game.time), inc.id, inc.choice || ""]);
