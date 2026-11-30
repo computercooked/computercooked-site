@@ -5,6 +5,7 @@
 
 const URL_TXT = 'computercooked.com/games/level-devil-exe';
 const NAME = 'not responding';
+const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(); // reduced motion: no death jolt
 const CARBON = '#101114', LIME = '#C5FF49', LILAC = '#B59AFF', PAPER = '#F5F3ED', PINK = '#FF4FA0', BSOD = '#1e5bd6';
 const FONT = 'ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace';
 const T = 20, COLS = 24, ROWS = 13, WW = COLS * T, WH = ROWS * T;
@@ -587,7 +588,7 @@ function draw() {
   ctx.save();
   ctx.translate(V.x, V.y); ctx.scale(V.s, V.s);
   ctx.beginPath(); ctx.rect(0, 0, V.vw, WH); ctx.clip();
-  if (mode === 'dead' && deadT < 0.12) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);   // 2.2: a jolt on the death frame, before the blue screen
+  if (mode === 'dead' && deadT < 0.12 && !RM) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 6);   // 2.2: a jolt on the death frame, before the blue screen
   if (V.vw < WW) { const want = Math.max(0, Math.min(WW - V.vw, L.p.x + PW / 2 - V.vw / 2)); V.cam += (want - V.cam) * 0.18; if (Math.abs(want - V.cam) > WW / 2) V.cam = want; } else V.cam = 0;
   ctx.translate(-V.cam, 0);
   ctx.fillStyle = P.bg; ctx.fillRect(0, 0, WW, WH);
@@ -674,11 +675,17 @@ function draw() {
 
   // blue screen of death
   if (mode === 'dead' && deadT > 0.12) {
-    ctx.fillStyle = hw ? '#3a1458' : BSOD; ctx.fillRect(V.x, V.y, V.vw * V.s, WH * V.s);
+    // CC-LEVEL-DEVIL-FLASH-1130: no more full-frame blue flash on every death (it could strobe about once a second).
+    // The level stays visible under a steady dark veil, and the blue screen is a framed card on top: dark inside,
+    // blue border and face. Same timing, same text, same restart.
+    const bc = hw ? '#3a1458' : BSOD, cw = V.vw * V.s, chh = WH * V.s;
+    ctx.fillStyle = 'rgba(16,17,20,0.72)'; ctx.fillRect(V.x, V.y, cw, chh);
+    ctx.fillStyle = 'rgba(16,17,20,0.94)'; ctx.fillRect(V.x + 8 * V.s, V.y + 8 * V.s, cw - 16 * V.s, chh - 16 * V.s);
+    ctx.strokeStyle = bc; ctx.lineWidth = Math.max(3, 4 * V.s); ctx.strokeRect(V.x + 8 * V.s, V.y + 8 * V.s, cw - 16 * V.s, chh - 16 * V.s);
     ctx.fillStyle = PAPER; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
     // 2.4: lines wrap to the blue screen's width (on phones the stop code ran off the right edge)
     const fs = Math.max(11, 16 * V.s), x = V.x + 18 * V.s, bw = V.vw * V.s - 36 * V.s; let y = V.y + 22 * V.s;
-    ctx.font = 'bold ' + Math.round(fs * 2.4) + 'px ' + FONT; const face = hw ? 'boo.' : ':('; ctx.fillText(face, x, y);
+    ctx.font = 'bold ' + Math.round(fs * 2.4) + 'px ' + FONT; const face = hw ? 'boo.' : ':('; ctx.fillStyle = hw ? '#b07ad8' : '#6f9cff'; ctx.fillText(face, x, y); ctx.fillStyle = PAPER;
     // 2.4: from the 3rd death on a level the count sits next to the face, big enough to read in a muted clip
     if (L.deaths >= 3) { const fx = x + ctx.measureText(face + ' ').width; ctx.fillStyle = L.deaths >= 10 ? PINK : 'rgba(245,243,237,0.85)'; ctx.font = 'bold ' + Math.round(fs * 1.6) + 'px ' + FONT; ctx.fillText('×' + L.deaths, fx, y + fs * 0.6); ctx.fillStyle = PAPER; }
     y += fs * 3.2;
