@@ -49,6 +49,7 @@ if(st==null)return true;
 var s=g.quests.pace;
 return st<=s.stage||!!s.early[st];
 };
+P.stage=function(g){var s=P.state(g);return s&&s.on?s.stage:P.STAGES.length-1;};
 P.openAll=function(g){var s=P.state(g);if(s){s.on=false;s.stage=P.STAGES.length-1;}};
 var shown=X.shownTabs;
 X.shownTabs=function(game,c){

@@ -102,5 +102,18 @@ seeded(4567, () => {
   check("open everything turns the pace off", !SB.Pace.on(game) && ids(SB, game, c).includes("lantern"));
 });
 
+console.log("7. the dark comes in steps on a paced island");
+seeded(4568, () => {
+  const { SB, game } = paced(4568), D = SB.Dark;
+  SB.Pace.state(game); day(SB, game, 1);
+  check("day 2: no named grumps, no roaming beasts, no waves", D && !D.paced(game, 4) && !D.paced(game, 6) && D.roam(game, true) === null && D.autoWave(game, true) === null);
+  day(SB, game, 3);
+  check("day 4: named grumps and roaming beasts may come, waves wait", D.paced(game, 4) && !D.paced(game, 6));
+  day(SB, game, 5);
+  check("day 6: everything may come", D.paced(game, 6));
+  const old = paced(4569); old.game.time = 3 * old.SB.DAY_LENGTH; delete old.game.quests.pace;
+  check("an island that is not paced is never held back", old.SB.Dark.paced(old.game, 6));
+});
+
 console.log(failed ? "\n" + failed + " failed" : "\nall passed");
 process.exit(failed ? 1 : 0);

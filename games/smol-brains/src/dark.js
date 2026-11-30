@@ -428,7 +428,10 @@
     var least = (s.named[pool[0].id] && s.named[pool[0].id].n) || 0, low = pool.filter(function (n) { return ((s.named[n.id] && s.named[n.id].n) || 0) === least; });
     return low[Math.floor(dice(game, "named" + d)() * low.length)] || low[0];
   };
-  D.namedOk = function (game) { return D.open(game) && day(game) >= D.FIRST_DAY && topTier(game) >= 2 && D.rank(game, "grumps").key !== "truce" && !(SB.Embers && SB.Embers.woke && SB.Embers.woke(game)); };
+  // 4.56: on a paced island (pace.js) the dark comes in steps: named grumps and roaming beasts from stage 4 (day 4), waves
+  // from stage 6 (day 6). An island that is not paced (every island saved before 4.56) is as it was
+  D.paced = function (game, stage) { var P = SB.Pace; return !P || !P.on || !P.on(game) || P.stage(game) >= stage - 1; };
+  D.namedOk = function (game) { return D.paced(game, 4) && D.open(game) && day(game) >= D.FIRST_DAY && topTier(game) >= 2 && D.rank(game, "grumps").key !== "truce" && !(SB.Embers && SB.Embers.woke && SB.Embers.woke(game)); };
   // put a named grump out: at a camp you found and left alone, or out past the village
   D.spawnNamed = function (game, id) {
     var def = D.NAMED_BY[id], hm = home(game);
@@ -1485,7 +1488,7 @@
   };
   // the island puts a beast out: where it belongs, when it belongs, never over the cap
   D.roam = function (game, night) {
-    if (!D.open(game) || day(game) < D.FIRST_DAY || topTier(game) < 1 || D.rank(game, "grumps").key === "truce" || D.hurting(game)) return null;
+    if (!D.open(game) || !D.paced(game, 4) || day(game) < D.FIRST_DAY || topTier(game) < 1 || D.rank(game, "grumps").key === "truce" || D.hurting(game)) return null;
     if (D.beastsOut(game).length >= D.cap(game)) return null;
     var hm = home(game), r = dice(game, "roam" + day(game) + (night ? "n" : "d") + D.beastsOut(game).length), x = X2(game);
     for (var t = 0; t < 8; t++) {
@@ -1782,7 +1785,7 @@
   }
   D.autoWave = function (game, night) {
     var x = X2(game), DR = SB.Director;
-    if (!D.open(game) || x.wave || day(game) < 4 || D.hurting(game) || !D.raidOk(game) || (DR && DR.state && DR.state(game).active)) return null;
+    if (!D.open(game) || !D.paced(game, 6) || x.wave || day(game) < 4 || D.hurting(game) || !D.raidOk(game) || (DR && DR.state && DR.state(game).active)) return null;
     if (dice(game, "wave" + day(game) + (night ? "n" : "d"))() > 0.14) return null;
     var pool = D.WAVES.filter(function (d) { return d.auto && (d.tier || 0) <= topTier(game) && (d.season == null || d.season === game.world.season) && (night ? !d.dayOnly : !d.night) && !(d.from === "shore" && !biomeSpotNear(game, SEA, home(game).x, home(game).z, 60)); });
     if (!pool.length) return null;
