@@ -93,8 +93,8 @@ seeded(4230, () => {
   SB.bus.emit("nibble", { c: pip2, node: FN.bush(g2) });
   SB.Game.hatch(g2, FN.pod(g2)); B.run(1);
   check("on the sticks step", st(g2).s === "sticks");
-  const t0 = B.run(FN.STICK_TIME + 5, () => st(g2).s === "dusk");
-  check("dawdle, and the sun goes down anyway", st(g2).s === "dusk" && t0 >= FN.STICK_TIME - 2, t0.toFixed(0) + " s");
+  const t0 = B.run(FN.STICK_WAIT + 5, () => st(g2).s === "dusk");
+  check("dawdle in Pip, and the sun waits for you, then goes down anyway (4.56)", st(g2).s === "dusk" && t0 >= FN.STICK_WAIT - 2, t0.toFixed(0) + " s");
   check("the clock reached late afternoon by itself", tod(g2) >= FN.TOD.sticks1 - 0.01, (tod(g2) * 24).toFixed(1) + " h");
   B.run(FN.SUNSET + 2, () => st(g2).s === "chase");
   check("the chase starts with no fire", st(g2).s === "chase" && st(g2).lit == null);

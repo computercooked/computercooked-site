@@ -27,7 +27,7 @@ seeded(4220, () => {
     const g = I.game; FN.begin(g);
     SB.bus.emit("nibble", { c: I.pip, node: FN.bush(g) });
     if (FN.pod(g)) SB.Game.hatch(g, FN.pod(g)); I.run(1);
-    I.run(FN.STICK_TIME + FN.SUNSET + 8, () => FN.state(g).s === "chase");
+    I.run((FN.STICK_WAIT || FN.STICK_TIME) + FN.SUNSET + 8, () => FN.state(g).s === "chase");
   }
   console.log("1. the first day: quests wait for the morning, then open");
   const A = island(51), game = A.game, run = A.run, pip = A.pip;
