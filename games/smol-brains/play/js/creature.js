@@ -37,6 +37,7 @@ C.ROUTE_STEP_MAX=60;
 C.ROUTE_STALL=8;
 C.ROUTE_FAR=25;
 C.ROUTE_REACH=2.5;
+C.GRAB_HUNGER=0.9;C.GRAB_R=2.5;C.GRAB_RETRY=20;
 C.ROUTE_KEPT=60;
 C.WADE_MOVED=2;C.WADE_REST=180;
 C.WADE_AFTER=2;
@@ -720,8 +721,17 @@ C.goLimit=goLimit;
 function nose(c){return 32+Math.max(0,c.chem.hunger-0.6)*110;}
 function routeKnown(c,id,game){var r=c.routeOf&&c.routeOf[id];return r&&game.time-r.t<C.ROUTE_KEPT?r.len:0;}
 C.routeKnown=routeKnown;
+function grabFood(c,game){
+if(c.species!=="smol"||c._pov||c.chem.hunger<=C.GRAB_HUNGER)return null;
+var gt=c.grabTried||(c.grabTried={});
+return SB.World.nearestItem(game.world,c.x,c.z,C.GRAB_R,function(o){return o.noun==="food"&&o.heldBy==null&&!(o.data&&(o.data.rotten||o.data.forbid))&&!(c.diet&&c.diet[o.kind])&&!cannotStand(c,o,game)&&!(gt[o.id]!=null&&game.time-gt[o.id]<C.GRAB_RETRY);});
+}
+function grabbed(c,o,game){var gt=c.grabTried||(c.grabTried={}),k;for(k in gt)if(game.time-gt[k]>=C.GRAB_RETRY)delete gt[k];gt[o.id]=game.time;}
+C.grabFood=grabFood;
 function sniffFood(c,game){
 var reach=nose(c);
+var near=grabFood(c,game);
+if(near){grabbed(c,near,game);return near;}
 function fine(o){return o.noun==="food"&&o.heldBy==null&&!(o.data&&(o.data.rotten||o.data.forbid))&&!(c.diet&&c.diet[o.kind])&&!isUnreachable(c,o.id,game)&&!cannotStand(c,o,game)&&!(o.starveFor&&o.starveFor.id!==c.id&&game.time-o.starveFor.t<25);}
 var it=SB.World.nearestItem(game.world,c.x,c.z,reach,fine);
 if(it){
@@ -906,6 +916,13 @@ var reach=C.radius(c)+tgt.r+0.12;
 if(tgt.type==="item"&&tgt.ref.heldBy===c.id)reach=99;
 var dist=SB.dist(tgt.x,tgt.z,c.x,c.z);
 if(a.bedSeek)reach=0.4;
+if(dist>reach&&a.verb===V.eat&&!a.grabbed){
+var gf=grabFood(c,game);
+if(gf&&!(tgt.type==="item"&&tgt.ref===gf)&&SB.dist(gf.x,gf.z,c.x,c.z)<dist){
+var gst={type:"item",id:gf.id},gsr=resolve(game,gst);
+if(gsr){grabbed(c,gf,game);c.path=null;c.pathTried=false;startAction(c,game,V.eat,gst,gsr,"food");claimFood(c,gf,game);c.action.grabbed=true;return;}
+}
+}
 if(dist>reach){
 var gx=tgt.x+(c.x-tgt.x)/(dist||1)*(reach-0.05),gz=tgt.z+(c.z-tgt.z)/(dist||1)*(reach-0.05);
 if(a.bedSeek){gx=tgt.x;gz=tgt.z;}
