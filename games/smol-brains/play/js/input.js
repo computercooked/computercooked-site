@@ -276,8 +276,25 @@ if(sp<IN.THROW_MIN){gx=0;gz=0;sp=0;}
 if(sp>cap){gx*=cap/sp;gz*=cap/sp;sp=cap;}
 return{gx:gx,gz:gz,sp:sp};
 }
+function landAt(ref,gx,gz,sp){
+var vx=gx*0.8,vz=gz*0.8,vy=2+Math.min(6,sp*0.3),x=ref.x,y=ref.y,z=ref.z,st=1/30;
+for(var i=0;i<120;i++){vy-=20*st;x+=vx*st;z+=vz*st;y+=vy*st;if(y<=SB.World.groundY(game.world,x,z))break;}
+return[x,z];
+}
+function safeFlick(ref,f){
+if(ref.type!=="creature"||ref.species!=="smol"||!f.sp||!SB.World.depthAt)return f;
+if(f.sp>IN.SMOL_THROW_MAX){var k0=IN.SMOL_THROW_MAX/f.sp;f={gx:f.gx*k0,gz:f.gz*k0,sp:IN.SMOL_THROW_MAX};}
+for(var k=0;k<5;k++){
+var at=landAt(ref,f.gx,f.gz,f.sp);
+if(!(SB.World.depthAt(game.world,at[0],at[1])>0.5)||(SB.World.bridgeAt&&SB.World.bridgeAt(game.world,at[0],at[1])))return f;
+f={gx:f.gx*0.6,gz:f.gz*0.6,sp:f.sp*0.6};
+}
+return{gx:0,gz:0,sp:0};
+}
+IN.safeFlick=safeFlick;IN.SMOL_THROW_MAX=5.5;
 function aimArc(ref,f){
 var h=game.hand;
+f=safeFlick(ref,f);
 if(f.sp<1.5){h.aim=null;return;}
 var cr=ref.type==="creature",vx=f.gx*(cr?0.8:0.9),vz=f.gz*(cr?0.8:0.9),vy=2+Math.min(6,f.sp*(cr?0.3:0.35)),gr=cr?20:18;
 var x=ref.x,y=ref.y,z=ref.z,pts=[],st=1/30;
@@ -293,7 +310,7 @@ function release(d,now){
 var h=game.hand,ref=SB.Game.byId(game,h.heldId);
 h.heldId=null;h.aim=null;
 if(!ref)return;
-var f=flick(d.hist,now),gx=f.gx,gz=f.gz,sp=f.sp;
+var f=safeFlick(ref,flick(d.hist,now)),gx=f.gx,gz=f.gz,sp=f.sp;
 if(ref.type==="creature"){
 ref.heldBy=null;ref.vx=gx*0.8;ref.vz=gz*0.8;ref.vy=2+Math.min(6,sp*0.3);ref.onGround=false;ref._handDrop=true;
 if(sp>6&&ref.species==="smol"){SB.Chem.apply(ref.chem,{fear:0.15});}
