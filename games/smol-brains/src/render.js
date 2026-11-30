@@ -255,7 +255,7 @@
     // art-1130: see-through. In first person, leaves and bushes right at your eye thin out (no more camera stuck
     // in a bush, a screen of green); from the sky, a canopy between you and the smol you follow (or the thing
     // the guide points at) goes half see-through, an ordered dither like the smols' own fade
-    "  if (uView.w > 0.5) { float dn = distance(vW, uEyeO); if (dn < 1.3 && smoothstep(0.3, 1.3, dn) <= sbBayer(gl_FragCoord.xy)) discard; }",
+    "  if (uView.w > 0.5) { float dn = distance(vW, uEyeO); if (dn < 0.8 && smoothstep(0.25, 0.8, dn) <= sbBayer(gl_FragCoord.xy)) discard; }", // (QA round 4: a tighter fade, only what is right at the eye dithers; was 1.3)
     "  else if (uSee.w > 0.0 && vW.y > uSee.y + 0.8) { vec3 q = vW - uSee.xyz; float tq = dot(q, uView.xyz); if (tq > 0.4 && length(q - uView.xyz * tq) < uSee.w && sbBayer(gl_FragCoord.xy) < 0.6) discard; }",
     "  if (uHull.x > 0.5) { if (vIdHi.y < 0.5) discard; gl_FragColor = vec4(mix(uInkO, uFogCol, vFog), 1.0); return; }",
     "  vec3 n = normalize(vN);",
