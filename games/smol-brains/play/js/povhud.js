@@ -186,7 +186,7 @@ var CSS=[
 "@media (min-width:701px){#pov .intro{left:calc((100% - 260px)/2);width:min(560px,calc(100% - 300px))}}@media (max-width:700px){#pov .intro{top:30%}}",
 "#pov .intro{pointer-events:none}#pov .intro.out{opacity:0}#pov .intro h2{margin:0;font:700 24px var(--mono,monospace);color:var(--lime);text-shadow:3px 3px 0 #000}#pov .intro p{margin:0;opacity:.9;max-width:540px;line-height:1.7}",
 "#pov .lockhint{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);padding:8px 14px;font:700 16px system-ui,Arial,sans-serif;white-space:nowrap;border:2px solid var(--lime);animation:povhint 1.6s ease-in-out 3}@keyframes povhint{50%{box-shadow:0 0 18px var(--lime)}}",
-"#pov.phone .bottom{z-index:3}#pov .touch{display:none}#pov.phone .touch{display:block}#pov.phone .lockhint{display:none}",
+"#pov.phone .bottom{z-index:3}#pov.phone .quest{z-index:3;pointer-events:auto}#pov .touch{display:none}#pov.phone .touch{display:block}#pov.phone .lockhint{display:none}",
 "#pov .stickzone{position:absolute;left:0;bottom:0;width:40vw;height:46vh;pointer-events:auto;z-index:2}",
 "#pov .lookzone{position:absolute;right:0;top:60px;left:0;bottom:0;pointer-events:auto}",
 "#pov .stick{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,17,20,.3);left:80px;top:calc(100% - 110px);opacity:.4;transition:opacity .2s}#pov .stick.on{opacity:1}",
@@ -276,6 +276,7 @@ hud.compass=root.appendChild(el("div","compass panel"));
 hud.clock=root.appendChild(el("div","clock panel"));
 hud.who=root.appendChild(el("div","who panel"));
 hud.quest=root.appendChild(el("div","quest panel"));
+hud.quest.addEventListener("pointerdown",function(e){if(!hud.phone||(e.target.closest&&e.target.closest("button,.x,[data-skip]")))return;e.stopPropagation();e.preventDefault();P().faceGoal();});
 hud.toast=root.appendChild(el("div","toast panel"));
 hud.gains=root.appendChild(el("div","gains"));
 hud.iname=root.appendChild(el("div","iname"));
@@ -318,7 +319,8 @@ return b;
 }
 hud.bUse=btn("use","",function(on){if(on)P().act("use");P().input.use=on;},true);
 hud.bPlace=btn("place","",function(){P().act("place");});
-hud.bAct=btn("act","act",function(){var nw=performance.now(),lk=hud.actLock;if(nw-(hud.bAct._at||0)<350)return;if(lk&&nw<lk.until&&hud.bAct._t!==lk.label)return;hud.actLock={label:hud.bAct._t,until:nw+700};P().act("ctx");});
+hud.bAct=btn("act","act",function(){var sn=hud.bAct._snap;hud.bAct._snap=null;if(sn)P().actSnap(sn);});
+hud.bAct.addEventListener("pointerdown",function(){hud.bAct._snap=performance.now()-(hud.bAct._at||0)<300?null:P().snapCtx();});
 btn("🎒<br>bag","",function(){HUD.openBag();});
 hud.bJump=btn("hop","",function(){P().input.jump=true;});
 if(isPhone){
@@ -996,7 +998,7 @@ if(!need.length)nh+="<div class='ok'>ready: "+(hud.phone?"hold use":"hold left c
 if(hud.needsKey!==nh){hud.needsKey=nh;hud.needs.innerHTML=nh;}
 if(hud.phone){
 var ctx=o.ctx,pl=o.place&&!o.place.locked?short(o.place.label):null,said=!!(pl&&((ctx&&pl===short(ctx.label))||(o.use&&!o.use.locked&&pl===short(o.use.label))));
-if(!(hud.actLock&&performance.now()<hud.actLock.until))setBtn(hud.bAct,ctx?ctx.label:"…",!ctx);
+setBtn(hud.bAct,ctx?ctx.label:"…",!ctx);
 setBtn(hud.bUse,o.use&&!o.use.locked?short(o.use.label):"use",!o.use||o.use.locked);
 setBtn(hud.bPlace,o.place&&!o.place.locked&&!said?short(o.place.label):"place",!o.place||o.place.locked||said);
 if(hud.bTurn){var gh=!!(P().state()&&P().state().ghost),gp=!gh&&P().goalPoint();hud.bTurn.classList.toggle("off",!gh&&!gp);var bt=gh||!gp?"↻<br>turn":"🧭<br>face goal";if(hud.bTurn._h!==bt){hud.bTurn._h=bt;hud.bTurn.innerHTML=bt;}}

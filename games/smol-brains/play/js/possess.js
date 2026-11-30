@@ -551,6 +551,14 @@ var res=op.go();
 if(res&&op.verb!=null)learn(game,c,op.verb,op.r);
 return res?op:null;
 };
+P.snapCtx=function(){if(!S||S.dead)return null;var t=P.look(S.game,S.c),o=P.options(S.game,S.c,t);return o.ctx&&!o.ctx.locked?{t:t,label:o.ctx.label}:{t:t,label:null};};
+P.actSnap=function(sn){
+if(!S||S.dead||!sn)return null;
+if(!sn.label)return P.act("ctx",sn.t);
+var o=P.options(S.game,S.c,sn.t),ks=["ctx","use","place","pick"];
+for(var i=0;i<ks.length;i++)if(o[ks[i]]&&!o[ks[i]].locked&&o[ks[i]].label===sn.label)return P.act(ks[i],sn.t);
+return null;
+};
 P.interact=function(which,t){return P.act(which==="alt"?"pick":which==="hit"?"use":which==="place"?"place":"ctx",t);};
 function say(msg){if(H())H().say(msg);S&&(S.lastSay=msg);}
 P.say=say;

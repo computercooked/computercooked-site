@@ -618,6 +618,15 @@
     if (res && op.verb != null) learn(game, c, op.verb, op.r);
     return res ? op : null;
   };
+  // 4.56 (QA round 5: the big button changed under the finger): what the button says when the finger lands is what it does
+  P.snapCtx = function () { if (!S || S.dead) return null; var t = P.look(S.game, S.c), o = P.options(S.game, S.c, t); return o.ctx && !o.ctx.locked ? { t: t, label: o.ctx.label } : { t: t, label: null }; };
+  P.actSnap = function (sn) {
+    if (!S || S.dead || !sn) return null;
+    if (!sn.label) return P.act("ctx", sn.t);
+    var o = P.options(S.game, S.c, sn.t), ks = ["ctx", "use", "place", "pick"];
+    for (var i = 0; i < ks.length; i++) if (o[ks[i]] && !o[ks[i]].locked && o[ks[i]].label === sn.label) return P.act(ks[i], sn.t);
+    return null; // that thing can't be done any more (it walked off, you ate it): do nothing rather than something else
+  };
   // old names (tests, the god-game help): main = E, alt = F, hit = left click
   P.interact = function (which, t) { return P.act(which === "alt" ? "pick" : which === "hit" ? "use" : which === "place" ? "place" : "ctx", t); };
 
