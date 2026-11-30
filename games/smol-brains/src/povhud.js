@@ -213,10 +213,10 @@
     "#pov .intro{pointer-events:none}#pov .intro.out{opacity:0}#pov .intro h2{margin:0;font:700 24px var(--mono,monospace);color:var(--lime);text-shadow:3px 3px 0 #000}#pov .intro p{margin:0;opacity:.9;max-width:540px;line-height:1.7}",
     "#pov .lockhint{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);padding:8px 14px;font:700 16px system-ui,Arial,sans-serif;white-space:nowrap;border:2px solid var(--lime);animation:povhint 1.6s ease-in-out 3}@keyframes povhint{50%{box-shadow:0 0 18px var(--lime)}}",
     // phone
-    "#pov .touch{display:none}#pov.phone .touch{display:block}#pov.phone .lockhint{display:none}",
-    "#pov .stickzone{position:absolute;left:0;bottom:0;width:42vw;height:60vh;pointer-events:auto}",
-    "#pov .lookzone{position:absolute;right:0;top:60px;width:58vw;bottom:0;pointer-events:auto}",
-    "#pov .stick{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,17,20,.3);left:80px;top:calc(100% - 170px)}",
+    "#pov.phone .bottom{z-index:3}#pov .touch{display:none}#pov.phone .touch{display:block}#pov.phone .lockhint{display:none}",
+    "#pov .stickzone{position:absolute;left:0;bottom:0;width:40vw;height:46vh;pointer-events:auto;z-index:2}", // 4.56 (QA first look): the walk stick keeps to the lower left corner; a drag anywhere else looks
+    "#pov .lookzone{position:absolute;right:0;top:60px;left:0;bottom:0;pointer-events:auto}",
+    "#pov .stick{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(16,17,20,.3);left:80px;top:calc(100% - 110px);opacity:.4;transition:opacity .2s}#pov .stick.on{opacity:1}",
     "#pov .stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(245,243,237,.75)}",
     "#pov .pbtns{position:absolute;right:10px;bottom:96px;display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:8px;pointer-events:auto}",
     "#pov .pbtns button{width:58px;height:58px;border:0;background:rgba(22,18,34,.78);color:#f5f3ed;font:700 11px var(--mono,monospace);line-height:1.1;padding:2px;box-shadow:0 0 0 2px var(--px),inset 0 0 0 2px var(--rim);overflow:hidden}",
@@ -1155,7 +1155,7 @@
       },
       wheel: function (e) { if (!S() || bag) return; e.preventDefault(); P().scroll(e.deltaY); },
       ctx: function (e) { if (S()) e.preventDefault(); },
-      stickDown: function (e) { e.preventDefault(); stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; var r = hud.stickZone.getBoundingClientRect(); hud.stick.style.left = (e.clientX - r.left) + "px"; hud.stick.style.top = (e.clientY - r.top) + "px"; try { hud.stickZone.setPointerCapture(e.pointerId); } catch (er) {} },
+      stickDown: function (e) { e.preventDefault(); stick = { id: e.pointerId, x: e.clientX, y: e.clientY }; hud.stick.classList.add("on"); var r = hud.stickZone.getBoundingClientRect(); hud.stick.style.left = (e.clientX - r.left) + "px"; hud.stick.style.top = (e.clientY - r.top) + "px"; try { hud.stickZone.setPointerCapture(e.pointerId); } catch (er) {} },
       stickMove: function (e) {
         if (!stick || e.pointerId !== stick.id) return;
         var dx = e.clientX - stick.x, dy = e.clientY - stick.y, d = Math.hypot(dx, dy), mx = 44;
@@ -1166,7 +1166,7 @@
       },
       // 4.41: the stick rests where your thumb last came down, in px from the zone's corner. turn the phone and that spot can be off the screen: back to its place in the corner
       resize: function () { if (!stick && hud && hud.stick) { hud.stick.style.left = ""; hud.stick.style.top = ""; } },
-      stickUp: function (e) { if (!stick || e.pointerId !== stick.id) return; stick = null; hud.knob.style.transform = ""; P().input.side = P().input.fwd = 0; P().input.run = false; },
+      stickUp: function (e) { if (!stick || e.pointerId !== stick.id) return; stick = null; hud.knob.style.transform = ""; hud.stick.classList.remove("on"); hud.stick.style.left = ""; hud.stick.style.top = ""; P().input.side = P().input.fwd = 0; P().input.run = false; },
       lookDown: function (e) { e.preventDefault(); lookP = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 }; try { hud.lookZone.setPointerCapture(e.pointerId); } catch (er) {} },
       lookMove: function (e) { if (!lookP || e.pointerId !== lookP.id) return; var dx = e.clientX - lookP.x, dy = e.clientY - lookP.y; lookP.x = e.clientX; lookP.y = e.clientY; lookP.moved += Math.abs(dx) + Math.abs(dy); P().look2(dx * 1.6, dy * 1.6); },
       // 4.56: a quick double tap on the look side levels the view (QA first look: a phone view stuck facing the sky)
