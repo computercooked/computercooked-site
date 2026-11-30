@@ -118,5 +118,23 @@ seeded(4568, () => {
   check("an island that is not paced is never held back", old.SB.Dark.paced(old.game, 6) && old.SB.Bosses.paced(old.game));
 });
 
+console.log("8. the storyteller deals in steps on a paced island");
+seeded(4571, () => {
+  const { SB, game } = paced(4571), DR = SB.Director, P = SB.Pace;
+  P.state(game);
+  const ok = id => DR.paceOk(game, DR[id]);
+  const added = DR.DECK.filter(c => !c.core && c.w);
+  check("the deck has the storyteller's own cards and cards other systems added", DR.DECK.some(c => c.core) && added.length > 0, added.length + " added");
+  check("day 1: the storyteller's gentle cards may come; storms, sickness, raids and added cards wait", ok("feud") && ok("lost") && !ok("storm") && !ok("raid") && added.every(c => !DR.paceOk(game, c)));
+  day(SB, game, 1);
+  check("day 2: storms and sickness", ok("storm") && ok("sick") && !ok("raid"));
+  day(SB, game, 2);
+  check("day 3: raids", ok("raid") && added.every(c => !DR.paceOk(game, c)));
+  day(SB, game, 3);
+  check("day 4: everything the other systems added", added.every(c => DR.paceOk(game, c)));
+  const old = paced(4572); old.game.time = 3 * old.SB.DAY_LENGTH; delete old.game.quests.pace;
+  check("an island that is not paced is dealt as before", old.SB.Director.DECK.every(c => old.SB.Director.paceOk(old.game, c)));
+});
+
 console.log(failed ? "\n" + failed + " failed" : "\nall passed");
 process.exit(failed ? 1 : 0);
