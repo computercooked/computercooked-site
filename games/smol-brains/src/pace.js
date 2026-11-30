@@ -78,6 +78,8 @@
     var s = g.quests.pace;
     return st <= s.stage || !!s.early[st];
   };
+  // the stage the clock has opened (0-based), early finds aside: what the dark (dark.js D.paced) waits on
+  P.stage = function (g) { var s = P.state(g); return s && s.on ? s.stage : P.STAGES.length - 1; };
   P.openAll = function (g) { var s = P.state(g); if (s) { s.on = false; s.stage = P.STAGES.length - 1; } };
 
   // the bag: pages of stages not yet reached wait

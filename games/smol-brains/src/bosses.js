@@ -72,7 +72,10 @@
     s.placed = 2;
     return s;
   };
-  B.open = function (game) { return !!game && !game.showcase && day(game) >= B.FIRST_DAY && (!game.tutorial || game.tutorial.done || (game.tutorial.night && game.tutorial.night.done)); };
+  // 4.56: on a paced island (pace.js) the captains wake with stage 6 (day 6, or the beacon chapter): the island's other
+  // pages and trouble come first. Islands that are not paced (every save before 4.56) keep day 3
+  B.paced = function (game) { var P = SB.Pace; return !P || !P.on || !P.on(game) || P.stage(game) >= 5; };
+  B.open = function (game) { return !!game && !game.showcase && day(game) >= B.FIRST_DAY && B.paced(game) && (!game.tutorial || game.tutorial.done || (game.tutorial.night && game.tutorial.night.done)); };
   // is this captain out there yet? (the island has to have grown the hands to fight it)
   B.awake = function (game, d) { return B.open(game) && ((game.stats && game.stats.maxTier) || 0) >= d.tier && (d.i === 0 || st(game).list[B.LIST[d.i - 1].id].beaten); };
   B.creature = function (game, d) { var e = st(game).list[d.id], c = e && e.cid != null ? SB.Game.byId(game, e.cid) : null; return c && c.alive && c.species === "grump" ? c : null; };
