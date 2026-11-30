@@ -86,7 +86,9 @@ seeded(4394, () => {
   const apple = SB.World.add(game.world, game, "apple", a.x + 6, a.z, {});
   apple.starveFor = { id: b.id, t: game.time };
   a.chem.hunger = 0.84; a.action = null; a.plan = null;
-  let ateIt = false; step(SB, game, 20, () => { apple.starveFor.t = game.time; const x = a.action; if (x && x.verb === SB.V.eat && x.target && x.target.id === apple.id) ateIt = true; });
+  // 4.55: held at 0.84 for the whole check. Left to itself it crosses 0.9 inside 20 s, and past 0.9 (C.GRAB_HUNGER) a smol
+  // is starving too and may take claimed food at arm's length, by design (play455)
+  let ateIt = false; step(SB, game, 20, () => { apple.starveFor.t = game.time; a.chem.hunger = Math.min(a.chem.hunger, 0.84); const x = a.action; if (x && x.verb === SB.V.eat && x.target && x.target.id === apple.id) ateIt = true; });
   check("a peckish smol leaves alone the food a starving one is walking to", !ateIt);
 });
 
