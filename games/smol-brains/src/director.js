@@ -39,7 +39,10 @@
   }
 
   D.state = function (game) {
-    var d = game.dir || (game.dir = { nextT: FIRST, count: 0, last: {}, losses: [], active: null, history: [] });
+    var d = game.dir || (game.dir = { nextT: FIRST, count: 0, last: {}, losses: [], active: null, history: [], live: 1 });
+    // 4.56 (QA rounds 5-6): a loaded game's storyteller state has no live mark (save.js keeps only some fields), so
+    // lastT/realT were missing and a waiting pod card was dealt the moment the game loaded. start with a normal gap
+    if (!d.live) { d.live = 1; d.lastT = game.time; d.realT = game.playTime || 0; }
     if (!d.losses) d.losses = [];
     if (!d.last) d.last = {};
     if (!d.history) d.history = [];
@@ -677,6 +680,10 @@
     // storyteller event is on, and a wave counts a grump that is going home as gone. so every wave (the old ring, the
     // fort, the vault, the taunt drum, the dark pillars) was over in under three seconds with nothing chased off
     game.creatures.forEach(function (c) { if (c.raider && c.alive && !c.goingHome && c.dark !== "wave") c.goingHome = true; });
+    // 4.56: a card that was waiting for your answer when you saved comes back first, after the calm gap
+    var held = game.quests && game.quests.dirHeld;
+    if (held && game.playTime > 0 && game.playTime - (d.realT || -1e9) < 90) return;
+    if (held && !risky && !(SB.Strangers && SB.Strangers.pending(game))) { game.quests.dirHeld = null; if (D.fire(game, held.id)) return; }
     if (game.time < d.nextT) return;
     if (game.time < SB.DAY_LENGTH && !game.ngPlus) return; // a calm first day (K-0022): no storms, raids or visitors on day 1
     // at 8–16× the island races, but you still get at least a minute and a half of your own time between cards
@@ -716,6 +723,7 @@
     if (def.bad) d.lastBad = game.time;
     inc.phase = "ask";
     d.active = inc;
+    (game.quests || (game.quests = { ch: 0, done: {}, n: {} })).dirHeld = { id: def.id, t: Math.round(game.time) }; // saved (quests is), so a reload brings the card back
     SB.bus.emit("incident", { inc: inc });
     return inc;
   };
@@ -738,6 +746,7 @@
     if (d.active !== inc) return;
     d.active = null;
     inc.phase = "done";
+    if (game.quests) game.quests.dirHeld = null;
     var def = D[inc.id], msg = def.finish ? def.finish(game, inc, ok) : "";
     if (def.pay) def.pay(game, inc);
     d.history.push([Math.round(game.time), inc.id, inc.choice || ""]);
