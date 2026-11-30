@@ -854,7 +854,7 @@ if(w.weather){w.weather.rain=0;w.weather.cloud=0.1;}
 if(g.settings&&g.settings.chase){g.settings.chase.done=false;g.settings.chase.nextT=0;}
 if(!chase)return true;
 var dir=SB.Director&&SB.Director.state&&SB.Director.state(g);
-if(dir){dir.active=null;dir.nextT=g.time+600;}
+if(dir){dir.active=null;dir.nextT=g.time+600;}if(g.quests)g.quests.dirHeld=null;
 g.strangerT=Math.max(g.strangerT||0,600);g.forceWeather="clear";
 if(SB.UI&&SB.UI.dropQueued)SB.UI.dropQueued();
 if(SB.UI&&SB.UI.quiet)SB.UI.quiet(600);

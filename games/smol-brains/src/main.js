@@ -982,7 +982,7 @@
       // a quiet night for the test (K-0063: "a storm modal, a pod landing and a stranger, 0 smols, no chase"): no cards,
       // storms or strangers for a while, nothing queued, and a few grown smols at the nest to run home to
       var dir = SB.Director && SB.Director.state && SB.Director.state(g);
-      if (dir) { dir.active = null; dir.nextT = g.time + 600; }
+      if (dir) { dir.active = null; dir.nextT = g.time + 600; } if (g.quests) g.quests.dirHeld = null; /* 4.56: the held card goes too */
       g.strangerT = Math.max(g.strangerT || 0, 600); g.forceWeather = "clear";
       if (SB.UI && SB.UI.dropQueued) SB.UI.dropQueued();
       if (SB.UI && SB.UI.quiet) SB.UI.quiet(600); // K-0070: and nothing new pops up over the chase (a hatch, a pod's log, a guide tip)
