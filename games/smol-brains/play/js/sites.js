@@ -11,13 +11,13 @@ nest:{icon:"🪺",name:"giant nest",n:2,dist:[25,90]},
 camp:{icon:"⛺",name:"grump camp",n:2,dist:[55,130]}
 };
 S.LOGS=[
-"ark log, day 1: four thousand smols asleep in the pods. the new world is three hundred years away. sweet dreams, everyone. signed, the Lantern.",
-"ark log, day 211: grumps behind us. they live in the dark and they can't stand a light. we are the brightest thing for a very long way.",
-"ark log, day 212: they caught us above a green island that's on no chart. pods away! scatter! whoever lands: you were clever once. you will be again.",
-"pod 7 log: came down in a swamp. three of us made it out. we're already forgetting words. ba... bana... the yellow thing.",
+"ark log, day 1: four thousand smols asleep in the pods below deck. somewhere green is a long sail away. sweet dreams, everyone. signed, the Lantern.",
+"ark log, day 211: grumps behind us. they live in the dark past every map and can't stand a warm light. our lamp is the brightest thing on the sea.",
+"ark log, day 212: a storm, and grumps in it. the lamp is out and there are rocks ahead, by a green island on no chart. pods over the side! whoever washes up: you were clever once. you will be again.",
+"pod 7 log: washed up in a swamp. three of us made it out. we're already forgetting words. ba... bana... the yellow thing.",
 "pod 12 log: the long sleep took most of what we knew. our kids start smaller. they'll have to grow their brains back, one generation at a time.",
-"pod 2 log: three grump captains came down with the wreck. they sit on the light they stole and wait. somebody will have to go and get it back.",
-"ark log, last entry: you can't rebuild an ark out of sticks. but a light, on a spire, taller than any tree: the others would see that. build the beacon."
+"pod 2 log: three grump captains came ashore with the wreck. they sit on the bits of lamp they stole and wait. somebody will have to go and get them back.",
+"ark log, last entry: you can't rebuild an ark out of sticks. but a light, on a lighthouse taller than any tree: the others would see that from far out at sea. build the beacon."
 ];
 function rng(seed){return SB.rng((seed*7919+1337)>>>0);}
 S.generate=function(game){
@@ -88,9 +88,11 @@ S.crash(game);
 };
 S.crash=function(game,at){
 var w=game.world,r=game.rng,hm=SB.Society?SB.Society.home(game,0):w.T.spawn,spot=at||null;
-for(var tries=0;!spot&&tries<80;tries++){
+function shore(x,z){for(var k=0;k<8;k++){var b=k*0.785,e=2.5;if(SB.World.depthAt(w,x+Math.sin(b)*e,z+Math.cos(b)*e)>0.3)return true;}return false;}
+for(var tries=0;!spot&&tries<160;tries++){
 var a=r()*6.283,d=r.range(24,80),x=hm.x+Math.sin(a)*d,z=hm.z+Math.cos(a)*d;
 if(!SB.World.inBounds(w,x,z)||!SB.World.walkable(w,x,z,false)||SB.World.depthAt(w,x,z)>0.05)continue;
+if(tries<80&&!shore(x,z))continue;
 if(game.sites.some(function(o){return!o.gone&&SB.dist(o.x,o.z,x,z)<8;}))continue;
 if(!SB.World.pathOpen||SB.World.pathOpen(w,x,z))spot={x:x,z:z};
 }
