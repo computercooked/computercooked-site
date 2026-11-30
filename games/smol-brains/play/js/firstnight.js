@@ -53,7 +53,12 @@ if(s.s==="lurk"||s.s==="chase")pip.chem.hunger=Math.min(pip.chem.hunger,0.3);
 return!!P.enter(game,pip,{free:true,firstNight:true,face:g?{x:g.x,z:g.z}:null});
 };
 FN.lend=function(game){return FN.begin(game);};
-function go(game,step){var s=n(game);s.s=step;s.t=0;SB.bus.emit("firstNight",{step:step});show(game);if(SB.Possess&&SB.Possess.questPoke)SB.Possess.questPoke();}
+var BY_ITSELF={pod:"🍓 Pip found the berries by itself.",sticks:"🥚 the others climbed out of the pod by themselves."};
+function go(game,step){
+var s=n(game);s.s=step;s.t=0;
+if(!inBody(game)&&BY_ITSELF[step]&&SB.Game.note&&!game.headless)SB.Game.note(game,BY_ITSELF[step]+" step into Pip to do the next one yourself.");
+SB.bus.emit("firstNight",{step:step});show(game);if(SB.Possess&&SB.Possess.questPoke)SB.Possess.questPoke();
+}
 function migrate(game,s){
 if(s.v===2)return;
 s.v=2;
@@ -234,6 +239,10 @@ function ate(d){
 var game=SB.Game.current,s=n(game);
 if(!s||s.done||s.s!=="wake"||!d||!d.c||d.c.id!==s.pip)return;
 d.c.chem.hunger=Math.min(d.c.chem.hunger,0.4);
+if(SB.FX)SB.FX.burst("sparkle",d.c.x,(d.c.y||W().groundY(game.world,d.c.x,d.c.z))+0.7,d.c.z,18);
+if(SB.Audio&&SB.Audio.play&&!game.headless)SB.Audio.play("achievement",{vol:0.5});
+if(inBody(game)&&SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🍓 that's better!","Pip's tummy is full. now wake the others in the pod",true);
+else d.c.speech={text:"yum!",t:2,kind:"say"};
 go(game,"pod");
 }
 SB.bus.on("eat",ate);SB.bus.on("nibble",ate);SB.bus.on("povEat",ate);
@@ -245,8 +254,15 @@ SB.Game.smols(game).forEach(function(o){
 if(o.id===s.pip||!o.alive)return;
 o.chem.hunger=Math.max(o.chem.hunger,0.6);
 if(b)SB.Creature.sendTo(o,b.x,b.z,game,15,true);
-o.speech={text:"pip!",t:2,kind:"say"};
+o.speech={text:o.name?o.name.toLowerCase()+"!":"pip!",t:2.5,kind:"say"};
 });
+var fs=SB.Game.smols(game).filter(function(o){return o.alive&&o.founder&&o.id!==s.pip;});
+if(fs.length>=2&&!s.named){
+s.named=true;
+var who=fs[0].name+" and "+fs[1].name;
+if(inBody(game)&&SB.PovHud&&SB.PovHud.beat)SB.PovHud.beat("🥚 "+who+" are awake!","they're hungry too. they'll follow Pip",true);
+else if(SB.Game.note)SB.Game.note(game,"🥚 "+who+" climbed out of the pod.");
+}
 });
 SB.bus.on("possess",function(d){
 var game=SB.Game.current,s=n(game);

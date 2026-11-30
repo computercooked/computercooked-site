@@ -41,7 +41,7 @@ check("the wreck of the ark is drawn where the giant's brow was", /function wrec
 const read = (ui.match(/"[^"\n]*"/g) || []).join(" ");
 check("ui.js has no Hollow or giant in anything it shows", !/Hollow|sleeping giant|giant's ear|last spark/.test(read), (read.match(/[^"]{0,30}(Hollow|sleeping giant|giant's ear|last spark)[^"]{0,30}/) || [""])[0]);
 check("the voxel look no longer draws the giant", /if \(!V\.SHOW_GIANT \|\|/.test(vox));
-check("the “you are Pip” card tells the first day's story", /your pod (came down hard, and you were thrown clear|washed up on this beach)/.test(ph));
+check("the “you are Pip” card tells the first day's story", /your pod (came down hard, and you were thrown clear|washed up on this beach)|you've lent your light to <b>Pip<\/b>/.test(ph));
 
 console.log(failed ? "\n" + failed + " failed" : "\nall passed");
 process.exit(failed ? 1 : 0);

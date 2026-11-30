@@ -8,10 +8,10 @@ var LINES=[
 {at:0.5,smol:"zo'mi tak… smol-ark nua vesh.",sub:"long ago, the smols sailed the wide sea in a wooden ark, fast asleep below deck, looking for somewhere green to call home."},
 {at:5.2,smol:"GRUMPA! grumpa vesh!!",sub:"grumps live in the dark and hate a warm light. one night they came with a storm, and put the ark's great lamp out."},
 {at:9.8,smol:"pip-pods! pip-pods go go!",sub:"the ark broke on the rocks of an island. its sleepers washed ashore in their pods."},
-{at:13.8,smol:"nua… nua mola?",sub:"you are the Lantern: the last little flame of that lamp. you have no hands, but you can borrow a smol's. wake them."}
+{at:13.8,smol:"nua… nua mola?",sub:"you are the Lantern: the last little flame of that lamp. borrow a smol's hands, and wake them."}
 ];
 var DUR=19.5;
-var WARP=[[0,19.5,1.12]];
+var WARP=[[0,19.5,1.38]];
 function warp(r){
 var st=0;
 for(var i=0;i<WARP.length;i++){
