@@ -1006,6 +1006,7 @@ if(hud.bTurn){var gh=!!(P().state()&&P().state().ghost),gp=!gh&&P().goalPoint();
 }
 }
 function short(l){
+l=String(l).replace(/\s*\([^)]*\)\s*$/,"");
 if(l.length<=16)return l;
 var w=l.split(" ").filter(function(x){return x!=="the"&&x!=="a"&&x!=="an"&&x!=="some";}),s=w.join(" ");
 return s.length<=18||w.length<3?s:w[0]+" "+w[w.length-1];

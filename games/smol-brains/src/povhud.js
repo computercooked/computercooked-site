@@ -1090,6 +1090,7 @@
   // a label for a 58 px button: drop "the", "a" and "some" first, then keep the verb and the thing (4.13: it used to
   // keep the first two words, so "shake the berry bush" read "shake the")
   function short(l) {
+    l = String(l).replace(/\s*\([^)]*\)\s*$/, ""); // 4.56 (QA round 5): "give Bo your berry (a gift)" came out as "give gift)"
     if (l.length <= 16) return l;
     var w = l.split(" ").filter(function (x) { return x !== "the" && x !== "a" && x !== "an" && x !== "some"; }), s = w.join(" ");
     return s.length <= 18 || w.length < 3 ? s : w[0] + " " + w[w.length - 1];
