@@ -365,7 +365,7 @@ if(hud&&hud.root)hud.root.remove();
 hud=null;keys={};
 };
 var toastT=null;
-var PHONE_WORDS=[[/(and |to )?press F\b/g,"$1tap the big button"],[/, then F\b/g,", then tap the big button"],[/with F\b/g,"with the big button"],[/\s*\((B|1–9)\)/g,""],[/[(]G sniffs, G again walks there[)]/g,"(tap sniff, then tap it again to walk there)"],[/press G again/g,"tap sniff again"],[/press G to sniff/g,"tap sniff"],[/\(?hold left click\)?/g,"(hold use)"],[/hold right click/g,"hold the big button"],[/right[- ]click (them|him|her|it)\b/g,"walk up to $1 and tap the big button"],[/right[- ]click (an? |the )([^,.]+?) to (\w+) it/g,"walk up to $1$2 and tap the big button to $3 it"],[/left[- ]click food on the ground/g,"tap use on food on the ground"],[/right[- ]click/g,"tap the big button"],[/left[- ]click/g,"tap use"],[/press (E|e)\b/g,"tap the big button"],[/\s*\((Q|E|F|R|Z|G|Tab|Esc|shift)\)/g,""],[/press Z\b/g,"tap 💤"],[/press R\b/g,"tap ↻"],[/press Q\b/g,"open the bag"],[/press Tab\b/g,"tap 🎒"],[/press Esc\b/g,"tap leave body"],[/shift-click/g,"tap"],[/\bclick it\b/g,"tap the big button"],[/\bclick\b/g,"tap"]];
+var PHONE_WORDS=[[/(and |to )?press F\b/g,"$1tap the big button"],[/, then F\b/g,", then tap the big button"],[/with F\b/g,"with the big button"],[/\s*\((B|1–9)\)/g,""],[/[(]G sniffs, G again walks there[)]/g,"(tap sniff, then tap it again to walk there)"],[/press G again/g,"tap sniff again"],[/press G to sniff/g,"tap sniff"],[/\(?hold left click\)?/g,"(hold use)"],[/hold right click/g,"hold the big button"],[/\(any move key stops\)/g,"(push the stick to stop)"],[/right[- ]click to eat/g,"tap the big button to eat"],[/right[- ]click (them|him|her|it)\b/g,"walk up to $1 and tap the big button"],[/right[- ]click (an? |the )([^,.]+?) to (\w+) it/g,"walk up to $1$2 and tap the big button to $3 it"],[/left[- ]click food on the ground/g,"tap use on food on the ground"],[/right[- ]click/g,"tap the big button"],[/left[- ]click/g,"tap use"],[/press (E|e)\b/g,"tap the big button"],[/\s*\((Q|E|F|R|Z|G|Tab|Esc|shift)\)/g,""],[/press Z\b/g,"tap 💤"],[/press R\b/g,"tap ↻"],[/press Q\b/g,"open the bag"],[/press Tab\b/g,"tap 🎒"],[/press Esc\b/g,"tap leave body"],[/shift-click/g,"tap"],[/\bclick it\b/g,"tap the big button"],[/\bclick\b/g,"tap"]];
 function phoneWords(msg){PHONE_WORDS.forEach(function(p){msg=msg.replace(p[0],p[1]);});return msg;}
 HUD._phoneWords=phoneWords;
 HUD.say=function(msg){
@@ -403,6 +403,7 @@ var sl=Sv().held(s.c);
 hud.hotKey=null;
 if(!sl){hud.iname.classList.remove("on");return;}
 var def=K[sl.k],tip=sl.k==="plans"?"right click: open your building plans":def&&def.tool?toolTip(sl.k):Sv().edible(sl.k)?"right click to eat":sl.k==="sapling"||sl.k==="seed"?"right click on open ground to plant":sl.k==="log"?"right click a stump to split it into planks":"";
+if(tip&&hud.phone)tip=phoneWords(tip);
 hud.iname.innerHTML=esc(kl(sl.k))+(tip?"<small>"+esc(tip)+"</small>":"");
 hud.iname.classList.remove("on");void hud.iname.offsetWidth;hud.iname.classList.add("on");
 clearTimeout(hud.inameT);hud.inameT=setTimeout(function(){if(hud)hud.iname.classList.remove("on");},1800);
