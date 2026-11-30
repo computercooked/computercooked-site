@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Computer Cooked — browser games from a cooked computer</title>
-  <meta name="description" content="short browser games from Computer Cooked. close the pop-up only 1% can close, escape a keyboard at +1 speed, beat a cheating computer at tic tac toe. no downloads, no sign-up.">
+  <meta name="description" content="short browser games from Computer Cooked: close the pop-up only 1% can close, escape a keyboard at +1 speed, beat a computer that cheats at tic tac toe.">
   <link rel="canonical" href="https://computercooked.com/">
   <meta name="theme-color" content="#0E0F11">
   <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Computer Cooked">
   <meta property="og:title" content="Computer Cooked — browser games from a cooked computer">
-  <meta property="og:description" content="short browser games from a computer that is not handling it well. no downloads, no sign-up.">
+  <meta property="og:description" content="short browser games from a computer that is not handling it well.">
   <meta property="og:url" content="https://computercooked.com/">
   <meta property="og:image" content="https://computercooked.com/assets/og.png?v=6">
   <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@computercooked">
   <meta name="twitter:title" content="Computer Cooked — browser games from a cooked computer">
-  <meta name="twitter:description" content="short browser games from a computer that is not handling it well. no downloads, no sign-up.">
+  <meta name="twitter:description" content="short browser games from a computer that is not handling it well.">
   <meta name="twitter:image" content="https://computercooked.com/assets/og.png?v=6">
   <meta name="twitter:image:alt" content="Computer Cooked: a tired beige pixel computer melting lime goo, next to the words computer cooked. the computer is not handling it well.">
 
@@ -73,7 +73,7 @@
         <div class="win-body">
           <p class="desk-prompt" aria-hidden="true"><span>C:\COOKED&gt;</span> run games<b class="caret">_</b></p>
           <h1 class="desk-title">browser games.<br><span>from a cooked computer.</span></h1>
-          <p class="desk-sub">plays in your browser. no downloads, no sign-up, works on your phone. the computer is not handling it well.</p>
+          <p class="desk-sub">the computer is not handling it well.</p>
           <!-- the reel: one game playing on a little screen. Works as a plain link to the game of the week; assets/home.js
                then flips through a few more clips (not under reduced motion or data saver). src/pages.js fills in the game. -->
           <a class="desk-reel" id="desk-reel" href="/games/crash/?ref=reel">
@@ -136,7 +136,7 @@
 
     <!-- K-0064: "your desk", returning players only (assets/home.js fills it from this device's history) -->
     <section class="home-sec desk-row" id="home-desk" aria-labelledby="desk-heading" hidden>
-      <div class="sec-head"><h2 id="desk-heading" class="section-label">your desk. <span>the computer remembers.</span></h2><span class="desk-row-acts"><button type="button" class="text-link desk-stats" id="desk-stats">my stats</button><button type="button" class="text-link desk-clear" id="desk-clear">clear</button></span></div>
+      <div class="sec-head"><h2 id="desk-heading" class="section-label">keep playing</h2><span class="desk-row-acts"><button type="button" class="text-link desk-stats" id="desk-stats">my stats</button><button type="button" class="text-link desk-clear" id="desk-clear">clear</button></span></div>
       <div class="desk-row-in">
         <p class="desk-row-pc"><img src="/assets/mascot-happy.svg" alt="" width="46" height="66" decoding="async"><span class="desk-row-say" id="desk-say"></span></p>
         <ul class="desk-strip" id="desk-strip" aria-label="games you played"></ul>
@@ -170,10 +170,6 @@
       </div>
     </section>
 
-    <section class="home-sec" aria-labelledby="feat-heading">
-      <div class="sec-head"><h2 id="feat-heading" class="section-label">game of the week</h2></div>
-      <div id="home-featured"><a class="feature-card" href="/games/crash/?ref=landing"><img class="game-thumb" src="/games/crash/cover.png" alt="" width="640" height="400" decoding="async"><span class="feature-body"><span class="eyebrow">game of the week</span><h3 class="game-name">crash</h3><span class="feature-pitch">dodge the tasks, drink the coffee, don't get cooked.</span></span></a></div>
-    </section>
 
     <!-- pick a mood: each tile opens the hub with that filter on (/games/?vibe=...). src/pages.js adds covers and counts -->
     <section class="home-sec" id="home-moods" aria-labelledby="mood-heading">
@@ -218,14 +214,10 @@
     </section>
 
     <section class="home-sec" aria-labelledby="shelf-heading">
-      <div class="sec-head"><h2 id="shelf-heading" class="section-label">pick something stupid</h2><a class="text-link" href="/games/">every game →</a></div>
+      <div class="sec-head"><h2 id="shelf-heading" class="section-label">all games</h2><a class="text-link" href="/games/">every game →</a></div>
       <ul class="shelf2" id="home-shelf"></ul>
     </section>
 
-    <section class="home-sec" aria-labelledby="lab-heading">
-      <div class="sec-head"><h2 id="lab-heading" class="section-label">from the lab</h2><a class="text-link" href="/lab/">vote on the next game →</a></div>
-      <ul class="lab-strip" id="home-lab"></ul>
-    </section>
 
     <section class="home-sec signup-block" aria-labelledby="signup-heading">
       <h2 id="signup-heading" class="section-label">new games, in your inbox</h2>

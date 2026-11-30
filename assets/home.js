@@ -94,7 +94,7 @@
   if (clear) clear.addEventListener("click", function () {
     if (!demo) { set("cc-history", "{}"); set("cc-recent", null); }
     off();
-    var h = document.getElementById("feat-heading");
+    var h = document.getElementById("now-heading");
     if (h) { h.setAttribute("tabindex", "-1"); h.focus(); }
   });
 })();

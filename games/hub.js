@@ -36,7 +36,7 @@
       card.setAttribute("aria-labelledby", "cc-landing-title");
       card.innerHTML =
         '<div class="cc-landing-inner">' +
-          '<p class="cc-landing-k"><span class="cc-landing-dot" aria-hidden="true"></span>' + from + ' · no download</p>' +
+          '<p class="cc-landing-k"><span class="cc-landing-dot" aria-hidden="true"></span>' + from + '</p>' +
           '<a class="cc-landing-play" href="' + esc(href) + '">' +
             // the gameplay poster (320x180) when there is one: it fills the 16:9 art box exactly
             '<span class="cc-landing-art"><img src="' + esc(art(g)) + '" alt="" width="' + (g.poster ? "320" : "640") + '" height="' + (g.poster ? "180" : "360") + '" fetchpriority="high"></span>' +

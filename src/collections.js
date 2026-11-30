@@ -21,7 +21,6 @@ export const MOODS = {
     intro: [
       "games for your thumbs, not your brain.",
       "dodge falling tasks in {crash}, or bowl garden gnomes with a granny's purse in {handbag-havoc}.",
-      "no download, fine on a phone.",
     ],
   },
   puzzle: {
@@ -32,7 +31,6 @@ export const MOODS = {
       "think first, click second.",
       "hunt a submarine that lies about its decoys in {fathom}, or sweep a minesweeper board that fights back in {cooked-sweeper}.",
       "{crash-test-daily} adds one new sliding puzzle every day, the same for everyone.",
-      "no download, no account.",
     ],
   },
   chill: {
@@ -42,7 +40,6 @@ export const MOODS = {
     intro: [
       "low-key games for when your brain is at 4% battery.",
       "buy one cowbell, then 200 more, in {bellchain}, or go ice fishing under the aurora in {thin-ice}.",
-      "low stakes, no download, works on your phone.",
     ],
   },
   quick: {
@@ -104,7 +101,7 @@ export function moodGames(catalog, vibe) {
 export function collectionHtml(vibe, list) {
   const m = MOODS[vibe], name = VIBE_NAMES[vibe], url = `${SITE}/games/${vibe}/`;
   const names = list.slice(0, 4).map((g) => g.title).join(", ") + (list.length > 4 ? " and more" : "");
-  const desc = `${list.length} ${m.search} you can play in your browser: ${names}. no download, no account, works on your phone.`;
+  const desc = `${list.length} ${m.search} you can play in your browser: ${names}.`;
   const ogTitle = `${list.length} ${name} — Computer Cooked`;
   const crumbs = ld({
     "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -162,7 +159,7 @@ export function collectionHtml(vibe, list) {
   <main class="games-page mood-page mood-page-${vibe}">
     <nav class="mood-crumbs" aria-label="breadcrumb"><a href="/games/">games</a> <span aria-hidden="true">›</span> <span aria-current="page">${esc(name)}</span></nav>
     <header class="mood-hero">
-      <p class="mood-eyebrow">${esc(name)} · no download</p>
+      <p class="mood-eyebrow">${esc(name)}</p>
       <h1 class="mood-title">${esc(m.heading)}</h1>
       <p class="games-sub">${intro(m, list)}</p>
     </header>
