@@ -64,6 +64,7 @@ seeded(4230, () => {
   check("the list moves on to the fire", P.questStep().id === "fire");
   const nest = game.world.T.nest; pip.x = nest.x + 1; pip.z = nest.z; run(0.4);
   check("at the nest: lit", st(game).lit != null && !!SB.Game.byId(game, st(game).lit));
+  { const fire = SB.Game.byId(game, st(game).lit); fire.data.fuel = 0; fire.data.lit = false; run(0.2); check("the first night's fire can't go out before dawn", fire.data.lit === true && fire.data.fuel >= 0.5); }
   run(0.5);
   check("a fire brings the evening on", st(game).s === "dusk" && P.questStep().id === "night", st(game).s);
 
