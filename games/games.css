@@ -1353,6 +1353,7 @@
 
 .player-panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* launch-1130: a wide child (share row, socials) pushed the side column 58px past the page at 1000-1300px */
   gap: 12px;
   margin-top: 12px;
 }
