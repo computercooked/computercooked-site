@@ -80,6 +80,13 @@
   };
   // the stage the clock has opened (0-based), early finds aside: what the dark (dark.js D.paced) waits on
   P.stage = function (g) { var s = P.state(g); return s && s.on ? s.stage : P.STAGES.length - 1; };
+  // 4.56: the top two tiers wait on the captains (creature.js derive): a thinker needs one captain beaten, the ascended two
+  P.TIER_CAP = [4, 5]; // by captains beaten: 0 -> builder at most, 1 -> thinker, 2 or more -> anything
+  P.tierCap = function (g) {
+    if (!g || !P.on(g)) return 99;
+    var b = SB.Bosses && SB.Bosses.beaten ? SB.Bosses.beaten(g) : 2;
+    return b < P.TIER_CAP.length ? P.TIER_CAP[b] : 99;
+  };
   P.openAll = function (g) { var s = P.state(g); if (s) { s.on = false; s.stage = P.STAGES.length - 1; } };
 
   // the bag: pages of stages not yet reached wait

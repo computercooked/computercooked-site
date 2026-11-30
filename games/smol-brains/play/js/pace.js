@@ -50,6 +50,12 @@ var s=g.quests.pace;
 return st<=s.stage||!!s.early[st];
 };
 P.stage=function(g){var s=P.state(g);return s&&s.on?s.stage:P.STAGES.length-1;};
+P.TIER_CAP=[4,5];
+P.tierCap=function(g){
+if(!g||!P.on(g))return 99;
+var b=SB.Bosses&&SB.Bosses.beaten?SB.Bosses.beaten(g):2;
+return b<P.TIER_CAP.length?P.TIER_CAP[b]:99;
+};
 P.openAll=function(g){var s=P.state(g);if(s){s.on=false;s.stage=P.STAGES.length-1;}};
 var shown=X.shownTabs;
 X.shownTabs=function(game,c){

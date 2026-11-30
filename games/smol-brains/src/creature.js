@@ -87,6 +87,9 @@
   function derive(c) {
     c.look = SB.Genome.look(c.genome);
     c.tier = c.species === "grump" ? 1 : SB.Genome.tierOf(c.genome);
+    // 4.56: on a paced island the last two steps are earned: thinkers after the first captain falls, the ascended after
+    // the second (pace.js P.tierCap). Left alone an island reached the top tier by day 8 to 12 and the long game ran out
+    if (c.species === "smol" && SB.Pace && SB.Pace.tierCap) { var cap = SB.Pace.tierCap(SB.Game && SB.Game.current); if (c.tier > cap) { c.tierGenes = c.tier; c.tier = cap; } }
     c.viewR = 7 + gene(c.genome, "senses", 0.2) * 9 + gene(c.genome, "curiosity", 0.5) * 2 + (c.tier >= 1 ? 2 : 0);
     c.searchR = c.viewR * (1.3 + SB.Genome.planDepth(c.genome) * 0.4);
   }

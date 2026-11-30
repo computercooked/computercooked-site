@@ -148,5 +148,23 @@ seeded(4573, () => {
   check("an unpaced island keeps its full cap", old.SB.Dark.cap(old.game) === old.SB.Dark.cap0(old.game));
 });
 
+console.log("10. the top two tiers wait on the captains");
+seeded(4575, () => {
+  const { SB, game } = paced(4575), P = SB.Pace; P.state(game);
+  const sp = game.world.T.spawn, mk = () => SB.Game.spawnSmol(game, { x: sp.x, z: sp.z + 3, age: 900, genome: SB.Genome.forTier(game.rng, 6) });
+  const c0 = mk();
+  check("no captain beaten: a smol with ascended genes is a builder at most", c0 && c0.tier === 4 && c0.tierGenes === 6, c0 && c0.tier + " / " + c0.tierGenes);
+  const bs = SB.Bosses.state ? SB.Bosses.state(game) : game.quests.boss; const L = SB.Bosses.LIST;
+  const beat = i => { const e = (game.quests.boss.list[L[i].id] = game.quests.boss.list[L[i].id] || {}); e.beaten = true; };
+  beat(0);
+  check("one captain beaten: thinkers", mk().tier === 5);
+  beat(1);
+  check("two beaten: the ascended", mk().tier === 6);
+  const old = paced(4576); old.game.time = 3 * old.SB.DAY_LENGTH; delete old.game.quests.pace; old.SB.Game.current = old.game;
+  const o = old.SB.Game.spawnSmol(old.game, { x: old.game.world.T.spawn.x, z: old.game.world.T.spawn.z + 3, age: 900, genome: old.SB.Genome.forTier(old.game.rng, 6) });
+  check("an unpaced island is never capped", o.tier === 6);
+  void bs;
+});
+
 console.log(failed ? "\n" + failed + " failed" : "\nall passed");
 process.exit(failed ? 1 : 0);
