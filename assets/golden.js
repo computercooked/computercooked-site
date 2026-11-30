@@ -1,5 +1,7 @@
-/* Golden gary (golden.css; deck.js loads it when idle). First after 40-90 s visible, then 3+ min apart, 5 a day.
-   +25 xp to cc-guest-xp (.xp only), cc-golden {caught, firstAt, lastAt}; 1 in 20 cursed (+50). Test: ?golden=now|cursed */
+/* Golden gary, "Gold Guy" to players (golden.css; deck.js loads it when idle). First after 40-90 s visible, then 3+ min apart, 5 a day.
+   First catch on this device: "You found Gold Guy! +25 XP" to cc-guest-xp (.xp only, same store and amount as before).
+   Every catch after that (or after a reload) is a quiet hello with no XP. cc-golden {caught, firstAt, lastAt, paid};
+   1 in 20 is cursed (looks different, unlocks the "cursed" secret, same one-time reward rule). Test: ?golden=now|cursed */
 (function () {
   "use strict";
   var D = document;
@@ -8,15 +10,9 @@
   function rd(k, d, s) { try { return JSON.parse(st(s).getItem(k)) || d; } catch (e) { return d; } }
   function wr(k, v, s) { try { st(s).setItem(k, JSON.stringify(v)); } catch (e) {} }
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, G = "golden gary caught. +25 xp. ", X = "+25 xp. ", C = "+50 xp. ";
-  var LINES = [G + "he's fine. he's gold now.", X + "gary has been gilded. he did not consent. he's thriving.",
-    G + "he's worth more than the computer now.", X + "gary says the gold is load-bearing.",
-    X + "he's been returned to the vault. there is no vault.", X + "he went gold by overheating in a very specific way.",
-    G + "do not bite him to check.", X + "that was 24 karat gary. the fans are louder now.",
-    X + "he's asking about his pension.", X + "gary is gold for one more second. there. beige again."];
-  var CURSED = ["cursed gary caught. " + C + "he's warm. he shouldn't be this warm.", C + "that was not gary. gary is fine. stop asking about gary.",
-    C + "the computer has filed a complaint with the computer.", C + "you touched the cursed one. the fans spin backwards now.",
-    C + "cursed gary says hi. in all caps. we lowercased it for you."];
+  var still = matchMedia("(prefers-reduced-motion: reduce)").matches, XP_FIRST = 25;
+  var AGAIN = ["Gold Guy says hi again.", "Gold Guy waves. You already found him.", "Gold Guy again. Still shiny."];
+  var AGAIN_CURSED = ["Cursed Gold Guy says hi. He's warm.", "Cursed Gold Guy again. Best not to ask."];
   var css = D.createElement("link"), q = /[?&]golden=(now|cursed)/.exec(location.search);
   css.rel = "stylesheet"; css.href = "/assets/golden.css";
   css.onload = function () { if (q) spawn(q[1] == "cursed" || null); };
@@ -40,7 +36,7 @@
     if (hits(side)) return false;
     btn = D.createElement("button");
     btn.className = "gg gg-" + (drift ? "drift" : "peek") + " gg-" + side + (cursed ? " gg-cursed" : "") + (still ? " gg-still" : "");
-    btn.setAttribute("aria-label", "golden gary: click for xp");
+    btn.setAttribute("aria-label", rd("cc-golden", {}).paid || +rd("cc-golden", {}).caught > 0 ? "Gold Guy (already found)" : "Gold Guy: click to find him");
     btn.style.top = y + "px";
     if (drift) btn.style.setProperty("--dx", (side == "l" ? 1 : -1) * (W + 72) + "px");
     btn.innerHTML = '<img src="/assets/gary.svg" alt="" width="48" height="53">';
@@ -52,18 +48,32 @@
   function caught() {
     if (this.dataset.done) return;
     this.dataset.done = 1;
-    var r = this.getBoundingClientRect(), cursed = this.classList.contains("gg-cursed"), g = rd("cc-guest-xp", {}), c = rd("cc-golden", {}), now = Date.now(), l = cursed ? CURSED : LINES;
+    var r = this.getBoundingClientRect(), cursed = this.classList.contains("gg-cursed"), c = rd("cc-golden", {}), now = Date.now();
+    if (typeof c != "object") c = {};
+    // one reward per device, ever: anyone who caught him before this change (caught > 0) has already had theirs
+    var first = !c.paid && !(+c.caught > 0), msg;
     this.style.cssText = "left:" + r.left + "px;top:" + r.top + "px;right:auto";
     this.classList.add("gg-caught");
-    if (!still) burst(r.left + 24, r.top + 26, cursed);
-    if (typeof g != "object") g = {};
-    g.xp = (+g.xp || 0) + (cursed ? 50 : 25); wr("cc-guest-xp", g);
-    c.caught = (+c.caught || 0) + 1; c.firstAt = c.firstAt || now; c.lastAt = now; wr("cc-golden", c);
-    D.dispatchEvent(new CustomEvent("cc:secret", { detail: "golden" })); // secrets, assets/deck.js
+    c.caught = (+c.caught || 0) + 1; c.firstAt = c.firstAt || now; c.lastAt = now;
+    if (first) {
+      // mark paid before adding xp, so a second click, tab or reload can never pay twice
+      c.paid = now; wr("cc-golden", c);
+      var g = rd("cc-guest-xp", {});
+      if (typeof g != "object") g = {};
+      g.xp = (+g.xp || 0) + XP_FIRST; wr("cc-guest-xp", g);
+      if (!still) burst(r.left + 24, r.top + 26, cursed);
+      msg = "You found Gold Guy! +" + XP_FIRST + " XP";
+    } else {
+      wr("cc-golden", c);
+      var l = cursed ? AGAIN_CURSED : AGAIN;
+      msg = l[Math.floor(Math.random() * l.length)];
+    }
+    D.dispatchEvent(new CustomEvent("cc:secret", { detail: "golden" })); // secrets, assets/deck.js (first time only, no xp)
     if (cursed) D.dispatchEvent(new CustomEvent("cc:secret", { detail: "cursed" }));
-    tst.textContent = l[Math.floor(Math.random() * l.length)];
+    tst.textContent = msg;
+    tst.classList.toggle("gg-quiet", !first);
     tst.classList.add("on"); clearTimeout(tt);
-    tt = setTimeout(function () { tst.classList.remove("on"); }, 4200);
+    tt = setTimeout(function () { tst.classList.remove("on"); }, first ? 4200 : 2600);
   }
   function burst(x, y, cursed) {
     var b = D.createElement("div"), h = "", i, a, d;

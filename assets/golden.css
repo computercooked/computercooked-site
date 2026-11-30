@@ -84,3 +84,5 @@
 .gg-toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (max-width: 767px) { .gg-toast { bottom: calc(var(--tabbar-h, 64px) + env(safe-area-inset-bottom, 0px) + 12px); } }
 @media (prefers-reduced-motion: reduce) { .gg-toast { transition: opacity .2s; transform: translateX(-50%); } }
+/* repeat catches: no reward, so a plainer, quieter toast */
+.gg-toast.gg-quiet { border-color: rgb(245 197 66 / .45); font-weight: 400; }
