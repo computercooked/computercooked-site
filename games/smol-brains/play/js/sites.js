@@ -4,7 +4,7 @@
 var SB=window.SB=window.SB||{};
 var S=SB.Sites={};
 S.KINDS={
-wreck:{icon:"🛸",name:"pod wreck",n:4,dist:[22,95]},
+wreck:{icon:"🛶",name:"pod wreck",n:4,dist:[22,95]},
 ruin:{icon:"🗿",name:"old ruins",n:3,dist:[30,110]},
 cave:{icon:"💎",name:"crystal cave",n:2,dist:[40,120]},
 nest:{icon:"🪺",name:"giant nest",n:2,dist:[25,90]},
@@ -103,7 +103,7 @@ game.podT=game.time+r.range(POD_GAP[0],POD_GAP[1])*(game.settings&&game.settings
 SB.World.reveal(w,s.x,s.z,9);
 mark(s);
 SB.World.add(w,game,"stone",s.x+1.2,s.z+0.4,{});
-chron(game,"🛸","an escape pod crashed "+Math.round(SB.dist(s.x,s.z,hm.x,hm.z))+" steps from the village");
+chron(game,"🛶","an escape pod washed up "+Math.round(SB.dist(s.x,s.z,hm.x,hm.z))+" steps from the village");
 SB.bus.emit("podCrash",{site:s,home:hm});
 return s;
 };
@@ -122,13 +122,13 @@ if(!nc)continue;
 nc.tribe=0;nc.podId=s.n;
 if(self){nc.stranger={state:"waiting",t:game.time+60,x0:s.x,z0:s.z,wx:hm.x+r.range(-6,6),wz:hm.z+r.range(-6,6),trait:r.pick(["shy","brave","chatty","cheerful","curious"])};SB.bus.emit("stranger",{c:nc});}
 else SB.Creature.sendTo(nc,hm.x+r.range(-3,3),hm.z+r.range(-3,3),game,90);
-diary(game,nc,"🛸",self?"climbed out of a crashed pod and went looking for others":"was rescued from a crashed escape pod");
+diary(game,nc,"🛶",self?"climbed out of a washed-up pod and went looking for others":"was rescued from a washed-up escape pod");
 (rescuers||[]).concat(c?[c]:[]).forEach(function(o){if(SB.Social&&o&&o.alive)SB.Social.remember(game,nc,o,"rescued",40,"pulled me out of my pod",7200);});
 out.push(nc);
 }
 var loot=["stick","stone","fiber","flint","fiber","berry"];
 for(var k=0;k<4;k++){var a=r()*6.28,d=1+r()*1.5;SB.World.add(w,game,r.pick(loot),s.x+Math.sin(a)*d,s.z+Math.cos(a)*d,{});}
-var n=game.logsFound||0,res={site:s,c:c,rescuers:rescuers||[],survivors:out,self:self,icon:"🛸",title:"",text:[]};
+var n=game.logsFound||0,res={site:s,c:c,rescuers:rescuers||[],survivors:out,self:self,icon:"🛶",title:"",text:[]};
 if(n<S.LOGS.length){s.log=n;game.logsFound=n+1;res.log=S.LOGS[n];}
 if(!self)SB.Game.addSparks(game,4+out.length*2);
 var names=out.map(function(o){return o.name;}).join(" and ");
@@ -141,9 +141,9 @@ res.title=out.length?(out.length===1?"a survivor!":out.length+" survivors!"):"th
 res.text.push(out.length?who+(magic?" lifted the pod's door off.":" pried the pod open.")+" inside: "+names+", blinking at the light. they're coming home with you. (not related to anyone, so they can start families)":who+" pried the pod open. nobody inside, just supplies scattered around.");
 }
 if(res.log)res.text.push("a little screen in the pod still flickers ("+(n+1)+" of "+S.LOGS.length+"):");
-chron(game,"🛸",self?"survivors climbed out of pod "+s.n+" on their own":(out.length?names+(out.length>1?" were":" was")+" rescued from pod "+s.n:"pod "+s.n+" was opened: empty"));
-if(c)diary(game,c,"🛸","opened a crashed escape pod");
-(rescuers||[]).forEach(function(o){diary(game,o,"🧭","rescued "+(names||"nobody, but found supplies")+" from a crashed pod");});
+chron(game,"🛶",self?"survivors climbed out of pod "+s.n+" on their own":(out.length?names+(out.length>1?" were":" was")+" rescued from pod "+s.n:"pod "+s.n+" was opened: empty"));
+if(c)diary(game,c,"🛶","opened a washed-up escape pod");
+(rescuers||[]).forEach(function(o){diary(game,o,"🧭","rescued "+(names||"nobody, but found supplies")+" from a washed-up pod");});
 SB.bus.emit("podOpened",res);
 return res;
 };
@@ -164,8 +164,8 @@ out.title="another escape pod!";
 out.text.push(c.name+" found the wreck of another escape pod, half buried. there's useful stuff scattered around it.");
 if(n<S.LOGS.length){s.log=n;game.logsFound=n+1;out.log=S.LOGS[n];out.text.push("inside, a little screen still flickers ("+(n+1)+" of "+S.LOGS.length+"):");}
 SB.Game.addSparks(game,5);
-chron(game,"🛸",c.name+" found a crashed escape pod"+(out.log?" with a log inside":""));
-diary(game,c,"🛸","found a crashed escape pod");
+chron(game,"🛶",c.name+" found a washed-up escape pod"+(out.log?" with a log inside":""));
+diary(game,c,"🛶","found a washed-up escape pod");
 break;
 }
 case"ruin":{

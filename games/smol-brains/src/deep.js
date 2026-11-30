@@ -1288,7 +1288,7 @@
   kind("relic", { noun: "material", label: "relic piece", emoji: "🏺", r: 0.12, color: 0xb98a5a, mat: 1, desc: "a piece of something old. hold three and fit them together: a blessing, most of the time." });
   kind("tablet", { noun: "material", label: "ark tablet", emoji: "📜", r: 0.13, color: 0xcfe6ff, glow: 1, desc: "hold it and read it. the smol that reads it keeps one gift for good." });
   kind("skyseed", { noun: "material", label: "star seed", emoji: "🌟", r: 0.1, color: 0xfff2a0, glow: 1, desc: "hold it and swallow it: a bigger heart, for good." });
-  kind("powercell", { noun: "material", label: "power cell", emoji: "🔋", r: 0.13, color: 0x7dffb0, glow: 1, mat: 1, desc: "it still hums. old ark doors and lifts wake up for one." });
+  kind("powercell", { noun: "material", label: "jar of lamp oil", emoji: "🫙", r: 0.13, color: 0xf2c86a, glow: 1, mat: 1, desc: "still good. old ark doors and winches wake for a lamp lit with it." });
   kind("stormglass", { noun: "material", label: "storm glass", emoji: "⚡", r: 0.11, color: 0xfff7a8, glow: 1, mat: 1, desc: "lightning, caught by a storm rod. it wakes an old socket as well as a crystal does." });
   kind("brimstone", { noun: "material", label: "brimstone", emoji: "🟡", r: 0.12, color: 0xe6d24a, mat: 1, desc: "yellow rock from the hot places. burns hotter than coal." });
   kind("peat", { noun: "material", label: "bog coal", emoji: "🟤", r: 0.13, color: 0x4a3626, mat: 1, desc: "on some islands the seams are bog coal, not coal. it burns and smelts the same." });
@@ -1343,7 +1343,7 @@
   node("u_brim", { noun: "material", label: "brimstone crust", emoji: "🟡", r: 0.5, desc: "yellow and hot. needs a pick." });
   node("u_crystal", { noun: "material", label: "crystal spur", emoji: "💎", r: 0.5, glow: 1, desc: "a spur of thought crystal. needs a pick." });
   node("u_cap", { noun: "mushroom", label: "glowcaps", emoji: "🍄", r: 0.4, glow: 1, desc: "a clump of glowing caps." });
-  node("u_cell", { noun: "material", label: "power cell rack", emoji: "🔋", r: 0.45, glow: 1, desc: "one cell still hums. take it." });
+  node("u_cell", { noun: "material", label: "oil store", emoji: "🫙", r: 0.45, glow: 1, desc: "one jar is still sealed. take it." });
   node("u_shell", { noun: "material", label: "shell bed", emoji: "🐚", r: 0.45, desc: "clams, and now and then a pearl." });
   node("u_web", { noun: "material", label: "thick web", emoji: "🕸", r: 0.5, desc: "sticky. pull it down for fibre." });
   node("u_hive", { noun: "material", label: "wild hive", emoji: "🍯", r: 0.45, desc: "honey, if you do not mind a sting." });
@@ -1382,7 +1382,7 @@
       return ok("🐟 " + nn + " blindfish" + (n.left > 0 ? "" : ". the pool is fished out for now"), { keep: n.left > 0 });
     }],
     u_cap: ["pick the glowcaps", function (game, c) { var k = K.glowcap ? "glowcap" : "glowmoss"; give(game, c, k, 2); return ok("🍄 2 " + label(k)); }],
-    u_cell: ["take the power cell", function (game, c) { give(game, c, "powercell", 1); return ok("🔋 a power cell. it still hums: an old lift or door will wake for it"); }],
+    u_cell: ["take the lamp oil", function (game, c) { give(game, c, "powercell", 1); return ok("🫙 a jar of lamp oil. an old winch or door will wake for it"); }],
     u_shell: ["prise the shells loose", function (game, c, n) { var r = dice(game, "shell:" + n.seed + ":" + day(game)), list = [[K.clam ? "clam" : "pearl", 1]]; if (r() < 0.35) list.push(["pearl", 1]); return ok("🐚 " + gives(game, c, list)); }],
     u_web: ["pull the web down", function (game, c) { give(game, c, "fiber", 2); return ok("🕸 2 " + label("fiber")); }],
     u_hive: ["reach into the hive", function (game, c) {
@@ -1498,12 +1498,12 @@
       { name: "the strongroom", rule: "everything the fort was guarding", dark: 1, chest: "fort", nodes: [["u_crate", 2], ["d_silver", 1]] }] },
     city: { rooms: [
       { name: "the silent street", rule: "something follows. it only moves when you look away", dark: 1, stalk: 1, nodes: [["u_jar", 3], ["u_crate", 2]] },
-      { name: "the dry fountain", rule: "a door with an empty socket", dark: 1, stalk: 1, nodes: [["d_silver", 2], ["d_gem", 2]], puz: { type: "need", items: ["crystal", "stormglass", "powercell"], label: "set it in the socket", why: "the door has an empty socket. it wants a crystal, storm glass or a power cell" } },
+      { name: "the dry fountain", rule: "a door with an empty socket", dark: 1, stalk: 1, nodes: [["d_silver", 2], ["d_gem", 2]], puz: { type: "need", items: ["crystal", "stormglass", "powercell"], label: "set it in the socket", why: "the door has an empty socket. it wants a crystal, storm glass or lamp oil" } },
       { name: "the long stair", rule: "down, and down", dark: 1, stalk: 1, nodes: [["d_star", 1], ["u_jar", 3]] },
       { name: "the deep vault", rule: "the best of what the old ones kept", dark: 1, chest: "city", nodes: [["d_star", 2]] }] },
     hull: { gate: function (game) { return !BO() || !BO().state || (bossEntry(game, "gloom") || {}).beaten ? "" : "sealed by Gloom's dark. beat the first captain and it opens"; }, rooms: [
-      { name: "the winter hold", rule: "frost on everything. a rack of power cells", cold: 1, nodes: [["u_crate", 3], ["u_cell", 2]], puz: { type: "seq", syms: KNOCK, len: 4, verb: "knock %s", lead: "the hatch ticks: " } },
-      { name: "the spring hold", rule: "moss has taken it. the lift is dead", nodes: [["d_moss", 3], ["u_cap", 2]], puz: { type: "need", items: ["powercell", "stormglass", "crystal"], label: "wake the lift", why: "the lift is dead. it wants a power cell, storm glass or a crystal" } },
+      { name: "the winter hold", rule: "frost on everything. a store of lamp oil", cold: 1, nodes: [["u_crate", 3], ["u_cell", 2]], puz: { type: "seq", syms: KNOCK, len: 4, verb: "knock %s", lead: "the hatch ticks: " } },
+      { name: "the spring hold", rule: "moss has taken it. the winch is dead", nodes: [["d_moss", 3], ["u_cap", 2]], puz: { type: "need", items: ["powercell", "stormglass", "crystal"], label: "wake the winch", why: "the winch is dead. it wants lamp oil, storm glass or a crystal" } },
       { name: "the summer hold", rule: "the engines are still warm. the hatch is stuck", hot: 1, grump: 0.4, nodes: [["u_crate", 2], ["u_crystal", 2]], puz: { type: "prise" } },
       { name: "the autumn hold", rule: "crates of what they meant to plant", nodes: [["u_crate", 3], ["u_jar", 2]] },
       { name: "the memory hall", rule: "the walls remember", chest: "hull", nodes: [["u_crystal", 2]], puz: { type: "when", ok: function (game) { return captains(game) >= 3; }, why: "an inner door, sealed by all three captains" },

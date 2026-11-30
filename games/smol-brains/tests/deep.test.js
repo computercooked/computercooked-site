@@ -565,12 +565,12 @@ seeded(4341, () => {
   check("beat Gloom and it opens: the winter hold is cold", D.down(game, me, hull).ok && D.depth(game) === 1 && me.chem.cold >= 0.3);
   check("a knock lock: long and short, and the hatch ticks the order", /knock/.test(lab(P.options(game, me, sref(hullB)), "use")) && /knock/.test(lab(P.options(game, me, sref(hullB)), "place")) && /step back outside/.test(lab(P.options(game, me, sref(hullB)), "pick")) && /the hatch ticks/.test(P.options(game, me, sref(hullB)).hint));
   const rack = D.nodes(game).find(n => n.kind === "u_cell");
-  if (rack) { at(rack.x + 1, rack.z); check("a power cell from the rack", P.options(game, me, nref(rack)).use.go() && cnt("powercell") === 1); at(hullP.x + 1.5, hullP.z); } else { Surv.add(me, "powercell", 1); check("a power cell (none racked on this island: handed one)", true); }
+  if (rack) { at(rack.x + 1, rack.z); check("lamp oil from the oil store", P.options(game, me, nref(rack)).use.go() && cnt("powercell") === 1); at(hullP.x + 1.5, hullP.z); } else { Surv.add(me, "powercell", 1); check("a power cell (none racked on this island: handed one)", true); }
   D.puzAnswer(game, hull, 1).forEach(i => D.puzPress(game, me, hull, i));
   stam(1);
   check("knocked right: on to the spring hold", !D.puzzle(game, hull) && D.down(game, me, hull).ok && D.depth(game) === 2);
   const oL = P.options(game, me, sref(hullB));
-  check("the lift is dead until it gets the power cell", /wake the lift \(your power cell\)/.test(lab(oL, "use")) && oL.use.go() && cnt("powercell") === 0 && !D.puzzle(game, hull));
+  check("the winch is dead until it gets the lamp oil (4.56: the ark sails)", /wake the winch \(your jar of lamp oil\)/.test(lab(oL, "use")) && oL.use.go() && cnt("powercell") === 0 && !D.puzzle(game, hull));
   stam(1); seeded(3, () => D.down(game, me, hull)); quiet();
   let tNow = 100; D.now = () => tNow;
   const oH = P.options(game, me, sref(hullB));

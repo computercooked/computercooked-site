@@ -1189,7 +1189,7 @@ toy("taunt","taunt drum","🥁",0x9a5a3a,"beat it at night and the grumps come i
 toy("glowbait","glow bait","🪱",0x9aff8a,"fish with this at the shore and something very big may take it.");
 toy("darkidol","dark idol","🗿",0x2e2a3a,"set it down and something answers. you built this. are you sure?");
 toy("book","a book","📕",0xa8523a,"a book. hold it and read it.");
-toy("starchart","the ark's star chart","🗺",0x9fc4ff,"read it at the star dome, or a well of light, for a vision.",{quest:1});
+toy("starchart","the ark's sea chart","🗺",0x9fc4ff,"read it at the star dome, or a well of light, for a vision.",{quest:1});
 toy("socks","the chief's lucky socks","🧦",0xff6a6a,"somebody important is missing these. take them home, or wear them to a feast for a laugh.",{quest:1});
 toy("keepsake","the Lantern's keepsake","🏮",0xfff2a0,"for an island done properly. it glows a little when you are proud of them.",{quest:1,glow:1});
 toy("shinycube","the shiny cube","🟨",0xffd84a,"every smol wants to stare at it. keep it in your bag and they get on with things.");
@@ -1287,7 +1287,7 @@ B("swooper","a night swooper","🦉","swoops on the village, perches out of reac
 B("nightflyer","a sleep-eater","🦇","hunts smols who haven't slept. it swoops and climbs",1.3,0.09,1.2,1,8,1,{only:1,night:1,flyer:1,phase:4,follow:1}),
 B("echo","a memory echo","👻","flickers in and out. hit it while it is here",1.2,0.07,0.9,1,7,2,{only:1,night:1,phase:4,drop:["mote",1]}),
 B("sleeper","an ark sleeper","🛌","never woke properly. it only minds if you come right up to its wreck",1.6,0.1,0.7,1.1,8,2,{only:1,nosun:1,near:3.5,drop:["metal",1]}),
-B("dronelet","a broken ark drone","🤖","never runs, never tires and isn't afraid of fire",2.2,0.11,0.85,1,11,4,{only:1,nosun:1,nofear:1,armour:0.5,drop:["metal",2]}),
+B("dronelet","a clockwork crab from the ship's hold","🦀","never runs, never tires and isn't afraid of fire",2.2,0.11,0.85,1,11,4,{only:1,nosun:1,nofear:1,armour:0.5,drop:["metal",2]}),
 B("campguard","a camp guard","⛺","leaves a mask-wearer alone, until you touch the hoard",1.5,0.11,0.95,1.15,8,2,{only:1,nosun:1,maskOk:1}),
 B("lairguard","a lair guard","🦴","leaves a sore that lasts",1.8,0.12,0.95,1.2,10,2,{only:1,nosun:1,wound:1}),
 B("hushguard","the hollow's keeper","🤫","is blind, and hunts by sound: creep",2.2,0.14,1.1,1.4,12,2,{only:1,nosun:1,sound:1}),
@@ -1706,7 +1706,7 @@ if(next){s.farms.push(next.id);emit("darkBlight",{st:next});}
 start:function(game,s){var hm=home(game),w=game.world,n=SB.World.nearestNode?SB.World.nearestNode(w,hm.x,hm.z,60,function(o){return o.kind==="crystals"&&o.state==="ok";}):null,p=n||{x:hm.x+6,z:hm.z+2};s.x=p.x;s.z=p.z;drop(game,"crystal",1,p.x+0.6,p.z);var t=SB.World.nearestNode?SB.World.nearestNode(w,p.x,p.z,8,function(o){return o.state==="ok"&&o.kind!=="crystals";}):null;try{if(t&&SB.World.ignite)s.fire=SB.World.ignite(w,game,t)?1:0;}catch(e){}}},
 {id:"cubeday",icon:"🟨",name:"a shiny cube",line:"something shiny has turned up, and nobody can stop staring at it. carry it off",days:2,auto:1,tier:1,
 start:function(game){var hm=home(game),p=spotAt(game,hm.x,hm.z,6,10,Math.random,null);if(p)placeAdd(game,"cube",p,{});}},
-{id:"arkfall",icon:"🛰",name:"a piece of the ark comes down",line:"a lump of the old ark has landed. it sours everything round it until somebody takes it apart",days:0.2,bad:1,auto:1,tier:2,
+{id:"arkfall",icon:"🪵",name:"a piece of the ark washes in",line:"a lump of the old ark has washed up. it sours everything round it until somebody takes it apart",days:0.2,bad:1,auto:1,tier:2,
 start:function(game,s){var hm=home(game),p=spotAt(game,hm.x,hm.z,14,24,Math.random,null);if(p){placeAdd(game,"arkpart",p,{});s.x=p.x;s.z=p.z;}}},
 {id:"sniffles",icon:"🤧",name:"this winter's sniffles",line:"the sniffles are back",days:1,bad:1,season:3,
 start:function(game,s){
@@ -1855,7 +1855,7 @@ PL("bramble",{name:"gloom-bramble",icon:"🌿",r:1.8,near:function(game,c,p){if(
 act:{label:"hack the bramble back",tool:1,go:function(game,c,p){placeEnd(game,p);return"gone, for now. it grows back while the core stands";}}});
 PL("darkstone",{name:"a grump dark-stone",icon:"🗿",slow:function(game,p){tribe(game).forEach(function(c){if(SB.dist(c.x,c.z,p.x,p.z)<25)chem(c,{fear:0.004});});farmsDo(game,function(b){if(SB.dist(b.x,b.z,p.x,p.z)<25&&b.data.grow>0)b.data.grow=Math.max(0,b.data.grow-0.006);});},
 act:{label:"smash the dark-stone",tool:1,go:function(game,c,p){p.n++;if(p.n<3)return"crack! ("+p.n+" of 3)";sparks(game,5,c);drop(game,"gloomstone",2,p.x+0.4,p.z);placeEnd(game,p);return"it splits, and the day gets brighter all round. +5 ✨";}}});
-PL("arkpart",{name:"a fallen ark part",icon:"🛰",slow:function(game,p){tribe(game).forEach(function(c){chem(c,{bored:0.003});});farmsDo(game,function(b){if(SB.dist(b.x,b.z,p.x,p.z)<20&&b.data.grow>0)b.data.grow=Math.max(0,b.data.grow-0.004);});},
+PL("arkpart",{name:"a washed-up ark part",icon:"🪵",slow:function(game,p){tribe(game).forEach(function(c){chem(c,{bored:0.003});});farmsDo(game,function(b){if(SB.dist(b.x,b.z,p.x,p.z)<20&&b.data.grow>0)b.data.grow=Math.max(0,b.data.grow-0.004);});},
 act:{label:"take the ark part to bits",tool:1,go:function(game,c,p){p.n++;drop(game,"metal",1,p.x+0.4*p.n,p.z);if(p.n<3)return"a panel comes off: good metal ("+p.n+" of 3)";drop(game,"crystal",1,p.x,p.z+0.5);placeEnd(game,p);return"that's the last of it: metal, a crystal, and the sour hum has stopped";}}});
 var MEND=[{metal:2},{stick:4},{crystal:1}];
 PL("podmend",{name:function(p){return p.n>=3?"a mended pod lamp":"a pod wreck worth mending";},icon:"🛠",slow:function(game,p){if(p.n>=3&&p.gave!==day(game)){p.gave=day(game);drop(game,"mote",1,p.x+0.6,p.z);}},
@@ -2044,7 +2044,7 @@ fire:function(game){return h.fires(game,30).some(function(b){return b.data.lit;}
 truce:function(game){return D.rank(game,"grumps").i>=2;}
 };
 D.LINES=[
-{id:"officer2",icon:"🛰",name:"the last bearing",open:function(game){return(game.logsFound||0)>=7;},steps:[["go","the seventh log ends in a bearing. walk it out",30,50]],end:"under a cairn: the ark's star chart, wrapped in oilcloth. read it at the star dome or a well of light",give:{item:["starchart",1],sparks:6}},
+{id:"officer2",icon:"🧭",name:"the last bearing",open:function(game){return(game.logsFound||0)>=7;},steps:[["go","the seventh log ends in a bearing. walk it out",30,50]],end:"under a cairn: the ark's sea chart, wrapped in oilcloth. read it at the star dome or a well of light",give:{item:["starchart",1],sparks:6}},
 {id:"hermit",icon:"🧙",name:"the hermit on the hill",open:function(game){return topTier(game)>=3&&day(game)>=6;},steps:[["go","smoke, where nobody lives. go and see",34,55,HIGH],["bring","an ascended hermit, very cross at being found. it wants glowcaps for its tea",{glowcap:2}],["count","“now go and see off two beasts. i can't think with them about”","beasts",2]],end:"the hermit taps you between the eyes. you can read the stars from anywhere now, and the lodge will let you in",give:{boon:"stars",boon2:"lodge",sparks:8}},
 {id:"snail",icon:"🐌",name:"somebody under the rocks",open:function(game){return(game.sites||[]).some(function(q){return q.kind==="wreck"&&q.found;});},steps:[["go","knocking, from under a rockfall by the wreck",20,34],["bring","a pod survivor, pinned. three sticks would lever it",{stick:3}]],end:"out it comes, dusty and talking. it is a surveyor, and it starts pinning notes on the board about places nobody has found",give:{join:"the surveyor",flag:"surveyor",sparks:5}},
 {id:"forge",icon:"⚒",name:"the crystal forge",open:function(game){return topTier(game)>=4;},steps:[["bring","a page about a forge that only lights once. it wants crystal",{crystal:3}],["go","the forge is cold, and waiting",30,50],["pick","it will make one thing, once. choose",[["a dusk charm","duskcharm"],["an iron pick","ironpick"],["a warm cloak","cloak"]]]],end:"it flares, makes the one thing, and goes dark for good",give:{pick:1,sparks:5}},
@@ -2210,7 +2210,7 @@ G("envoy","🎒","an envoy of the far tribe","needs a bed and a guard for two da
 G("creep","🎩","a clever stranger","is far cleverer than anyone here, and very keen to join. something about them is odd",1,function(game){return topTier(game)>=2&&tribe(game).length>=3;},
 {label:"take them in",go:function(game,c){var hm=home(game),nc=h.newcomer(game,hm.x+4,hm.z+2,false,"creep");if(!nc)return{ok:false,msg:"there's no room in the village"};nc.tier=Math.min(6,Math.max(nc.tier||0,topTier(game)));nc.inspired=200;nc.dkQuirk=["eats","walks","loud"][Math.floor(Math.random()*3)];nc.dkQuirkDay=day(game)+2;emit("darkJoined",{c:nc,how:"clever stranger"});return nc.name+" is one of you now, and already has three ideas";}},
 {label:"no thank you",go:function(){return"they smile, a little too long, and go";}}),
-G("podfolk","👽","a survivor from another ark","walked in off the shore. its kind are not quite your kind",1,function(game){return day(game)>=5;},
+G("podfolk","⛵","a sailor from another ark","walked in off the shore. its kind are not quite your kind",1,function(game){return day(game)>=5;},
 {label:"welcome it",go:function(game){var hm=home(game),nc=h.newcomer(game,hm.x+4,hm.z+3,false,"alien");if(!nc)return{ok:false,msg:"there's no room in the village"};var gs=nc.genome&&nc.genome.genes;if(gs){var ks=Object.keys(gs).filter(function(k){return typeof gs[k]==="number"&&gs[k]>=0&&gs[k]<=1;});for(var i=0;i<3&&ks.length;i++){var k=ks[Math.floor(Math.random()*ks.length)];gs[k]=Math.max(0,Math.min(1,gs[k]+(Math.random()<0.5?-0.35:0.35)));}}nc.dkOdd=1;emit("darkJoined",{c:nc,how:"another ark"});bump(game,"aliens");return nc.name+" stays. its children will be a bit different, and that is good for a small tribe";}},
 {label:"point it to the far tribe",go:function(game){D.move(game,"far",3,"sent them a newcomer");return"it thanks you and walks on";}}),
 G("santa","🎁","a gift-bringer","comes round in winter with a sack. it likes a snack left out",1,function(game){return game.world.season===3;},
@@ -3019,7 +3019,7 @@ if(hk==="book"&&free("place"))o.place=act("read the book",function(){return D.re
 if(hk==="tripwire"&&free("place"))o.place=act("set the tripwire here",function(){Sv().take(c,"tripwire",1);placeAdd(game,"tripwire",{x:c.x,z:c.z},{});return{ok:true,msg:"🪢 set. the first grump through here is in for a surprise"};},"build");
 if(hk==="taunt"&&free("place"))o.place=act("beat the taunt drum (calls the wave night)",function(){return D.startWave(game,game.world.season===3?"frostnight":"wavenight",null,c);},"grump");
 if(hk==="darkidol"&&free("place"))o.place=act("set the dark idol down (something will answer)",function(){if(st(game).posts.some(function(q){return q.kind==="beast"&&D.BEAST_BY[q.bid].big;}))return{ok:false,msg:"one big thing at a time"};Sv().take(c,"darkidol",1);D.spawnBeast(game,"builtone",spotAt(game,c.x,c.z,7,10,Math.random,null)||{x:c.x+7,z:c.z});return{ok:true,msg:"☠️ it answers"};},"grump");
-if(hk==="starchart"&&free("place"))o.place=act("read the ark's star chart",function(){return D.readChart(game,c);},"eureka");
+if(hk==="starchart"&&free("place"))o.place=act("read the ark's sea chart",function(){return D.readChart(game,c);},"eureka");
 if(hk==="glowbait"&&free("place"))o.place=act("fish with the glow bait",function(){return D.call(game,c,"seaduke");},"grump");
 if(hk&&D.QUEST[hk]&&o.place&&/^put down/.test(o.place.label||""))o.place=x.no("you'd better keep this");
 };
