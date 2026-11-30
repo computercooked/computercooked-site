@@ -1,7 +1,7 @@
 {
   "name": "Computer Cooked Games",
   "short_name": "CC Games",
-  "description": "free browser games, mildly overheating. the ones you've played work offline too.",
+  "description": "browser games, mildly overheating. the ones you've played work offline too.",
   "id": "/games/",
   "start_url": "/games/?ref=app",
   "scope": "/",

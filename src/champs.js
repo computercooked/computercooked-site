@@ -1,7 +1,7 @@
 // /champs/: the wall of epic gamers. One crown per game: whoever holds the all-time #1 (the same rule as the EPIC GAMER
 // tag on each game's leaderboard: highest score, a tie goes to whoever set it first), plus this week's leader.
 // Rendered on the server from the live boards and kept for 5 minutes per isolate. No play counts are shown.
-// Every game gets a plaque: held crowns first (newest crown on top), then the free ones ("nobody. this crown is free.").
+// Every game gets a plaque: held crowns first (newest crown on top), then the free ones ("nobody holds this crown.").
 // Gary's commentator lines are written here from the same data, so the page reads fine without JavaScript.
 // assets/champs.js then puts the dates in the visitor's time zone, keeps "held 3 days" current, adds "your best" from
 // this device's history, sorts the wall, cycles Gary's lines and powers plaques on as they scroll in.
@@ -102,9 +102,9 @@ function freePlaque(g, i) {
   const href = `/games/${encodeURIComponent(g.slug)}/?ref=champs`;
   return `<li class="plaque is-free" data-slug="${esc(g.slug)}" data-i="${i}"${themeAttr(g)}>` + art(g, href, i) +
     `<div class="plaque-body"><h2 class="plaque-game"><a href="${href}">${esc(g.title)}</a></h2><span class="plaque-badge is-free">up for grabs</span>` +
-    `<p class="plaque-holder"><span class="plaque-crown is-empty" aria-hidden="true">♛</span>nobody. this crown is free. go.</p>` +
+    `<p class="plaque-holder"><span class="plaque-crown is-empty" aria-hidden="true">♛</span>nobody holds this crown. go.</p>` +
     `<p class="plaque-meta">any score takes it.</p><p class="champ-you" hidden></p></div>` +
-    `<a class="plaque-cta" href="${href}" aria-label="take the free crown on ${esc(g.title)}">take the crown <span aria-hidden="true">▶</span></a></li>`;
+    `<a class="plaque-cta" href="${href}" aria-label="take the open crown on ${esc(g.title)}">take the crown <span aria-hidden="true">▶</span></a></li>`;
 }
 
 // the gameplay poster (games.json "poster", 320x180), the cover as a fallback; the first two load at once

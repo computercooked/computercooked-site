@@ -78,7 +78,7 @@ ${g.pitch}
 how to play:
 ${(g.how_to || []).map((s) => "- " + s).join("\n") || "- " + (g.controls || "")}
 
-free. made by computer cooked. more games at computercooked.com
+made by computer cooked. more games at computercooked.com
 
 ## tags / category
 ${(g.tags || []).join(", ")}

@@ -36,7 +36,7 @@
       card.setAttribute("aria-labelledby", "cc-landing-title");
       card.innerHTML =
         '<div class="cc-landing-inner">' +
-          '<p class="cc-landing-k"><span class="cc-landing-dot" aria-hidden="true"></span>' + from + ' · free · no download</p>' +
+          '<p class="cc-landing-k"><span class="cc-landing-dot" aria-hidden="true"></span>' + from + ' · no download</p>' +
           '<a class="cc-landing-play" href="' + esc(href) + '">' +
             // the gameplay poster (320x180) when there is one: it fills the 16:9 art box exactly
             '<span class="cc-landing-art"><img src="' + esc(art(g)) + '" alt="" width="' + (g.poster ? "320" : "640") + '" height="' + (g.poster ? "180" : "360") + '" fetchpriority="high"></span>' +
@@ -110,7 +110,7 @@
   // tip jar (off until TIP_URL is a buy.stripe.com Payment Link): a plain link out, no payment here. A click is
   // counted (tip_click with its slot, via assets/deck.js → POST /api/hit); Stripe's ?tip=thanks return is a tip_success.
   function tipLine(url, slot) {
-    return '<p class="cc-tip' + (slot === "hub-top" ? " cc-tip-top" : "") + '"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-tip="' + slot + '">keep the games free: tip the computer ↗</a> <small>18+ / ask a parent</small></p>';
+    return '<p class="cc-tip' + (slot === "hub-top" ? " cc-tip-top" : "") + '"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-tip="' + slot + '">keep the computer running: tip it ↗</a> <small>18+ / ask a parent</small></p>';
   }
   function bindTip(el) {
     if (!el || el._ccTip) return;

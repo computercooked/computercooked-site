@@ -75,7 +75,7 @@ export function drawCard({ head, lead, big, line1, line2, theme }) {
   text(tTxt, 80, 392, tSc, C.text);
   const [fTxt, fSc] = fit(line2, 1040, 5, 3);
   text(fTxt, 80, 452, fSc, C.dim);
-  text("PLAY FREE: COMPUTERCOOKED.COM", 80, 530, 4, C.text);
+  text("PLAY IT: COMPUTERCOOKED.COM", 80, 530, 4, C.text);
   // gary, top right
   const gs = 15, gx = W - 80 - 16 * gs, gy = 96;
   GARY.forEach((row, r) => [...row].forEach((ch, col) => { if (C[ch] !== undefined) rect(gx + col * gs, gy + r * gs, gs, gs, C[ch]); }));
@@ -117,7 +117,7 @@ export async function dareCard(req, env, url, slug, id) {
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const hit = cache && await cache.match(req);
   if (hit) return hit;
-  const notFound = () => Response.redirect(`${url.origin}/games/${slug}/og-vs.png?v=5`, 302);
+  const notFound = () => Response.redirect(`${url.origin}/games/${slug}/og-vs.png?v=6`, 302);
   if (!env.DB) return notFound();
   let d = null;
   try { d = await publicDare(env, id); } catch (e) { /* no table */ }

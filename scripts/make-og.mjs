@@ -5,26 +5,36 @@
 //   node scripts/make-og.mjs            (all games)      node scripts/make-og.mjs crash   (one game)
 //
 // add-game.ps1 runs this for a new game when the tools are installed.
+//
+// No tools installed? Point CHROME at any local Chromium (Chrome or Edge) and the same SVG is screenshotted headless:
+//   CHROME="C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" node scripts/make-og.mjs
 import { readFileSync, writeFileSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tools = join(root, "scripts", ".og-tools");
-if (!existsSync(join(tools, "node_modules"))) {
-  console.error("missing tools. run: npm install --prefix scripts/.og-tools @resvg/resvg-js@2.6.2 wawoff2@2.0.1");
+const haveTools = existsSync(join(tools, "node_modules"));
+const CHROME = process.env.CHROME;
+if (!haveTools && !CHROME) {
+  console.error("missing tools. run: npm install --prefix scripts/.og-tools @resvg/resvg-js@2.6.2 wawoff2@2.0.1\n" +
+    "or set CHROME to a local Chrome/Edge to render headless.");
   process.exit(1);
 }
-const req = createRequire(join(tools, "package.json"));
-const { Resvg } = req("@resvg/resvg-js");
-const wawoff = req("wawoff2");
-
-// the site's own font file (woff2) -> a temp .ttf that resvg can load
-const fontFile = join(mkdtempSync(join(tmpdir(), "cc-og-")), "jetbrains-mono-800.ttf");
-writeFileSync(fontFile, Buffer.from(await wawoff.decompress(readFileSync(join(root, "assets/fonts/jetbrains-mono-latin-800-normal.woff2")))));
+const woff2 = join(root, "assets/fonts/jetbrains-mono-latin-800-normal.woff2");
 const FAMILY = "JetBrains Mono ExtraBold";
+let Resvg = null, fontFile = null;
+if (haveTools) {
+  const req = createRequire(join(tools, "package.json"));
+  Resvg = req("@resvg/resvg-js").Resvg;
+  const wawoff = req("wawoff2");
+  // the site's own font file (woff2) -> a temp .ttf that resvg can load
+  fontFile = join(mkdtempSync(join(tmpdir(), "cc-og-")), "jetbrains-mono-800.ttf");
+  writeFileSync(fontFile, Buffer.from(await wawoff.decompress(readFileSync(woff2))));
+}
 const W = 1200, H = 630;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -75,7 +85,7 @@ function card(g, vs) {
     return `<text x="665" y="${y + 6}" fill="${SHADOW}">${esc(l)}</text><text x="660" y="${y}" fill="${A}">${esc(l)}</text>`;
   }).join("");
   const subY = Math.round(top + (lines.length - 1) * lh + 62);
-  const sub = vs ? "a friend dared you. play free" : "play free in your browser";
+  const sub = vs ? "a friend dared you. your turn" : "play it in your browser";
   const tri = 660 + Math.round(sub.length * 0.6 * 27) + 14; // the font subset has no ▶, so draw one
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
@@ -100,7 +110,21 @@ function card(g, vs) {
 </svg>`;
 }
 
+// headless browser fallback: the SVG inline in a page with the site font embedded (file:// pages can't load file:// fonts)
+let tmp = null;
+function renderInBrowser(svg) {
+  tmp = tmp || mkdtempSync(join(tmpdir(), "cc-og-b-"));
+  const font = readFileSync(woff2).toString("base64");
+  const page = join(tmp, "card.html"), out = join(tmp, "card.png");
+  writeFileSync(page, `<!doctype html><meta charset="utf-8"><style>@font-face{font-family:"${FAMILY}";src:url(data:font/woff2;base64,${font}) format("woff2")}` +
+    `html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#000}svg{display:block}</style>${svg}`);
+  execFileSync(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1", `--user-data-dir=${join(tmp, "profile")}`,
+    `--window-size=${W},${H}`, "--virtual-time-budget=4000", `--screenshot=${out}`, pathToFileURL(page).href], { stdio: "ignore" });
+  return readFileSync(out);
+}
+
 function render(svg) {
+  if (!Resvg) return renderInBrowser(svg);
   return new Resvg(svg, { fitTo: { mode: "width", value: W }, font: { fontFiles: [fontFile], loadSystemFonts: false, defaultFontFamily: FAMILY } }).render().asPng();
 }
 

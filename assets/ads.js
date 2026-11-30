@@ -121,7 +121,7 @@
       }
       if (!live() || !CONFIG.slot || off() || !firstDone || runs < 2) return false;
       el.hidden = false;
-      el.innerHTML = '<small class="ccr-ad-tag">ad · keeps the games free</small>';
+      el.innerHTML = '<small class="ccr-ad-tag">ad · keeps the computer running</small>';
       consent().then(function (ok) {
         if (!ok) { el.hidden = true; return; }
         return load().then(function (good) {

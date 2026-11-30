@@ -104,7 +104,7 @@
         g.textAlign = "center"; g.fillStyle = C.lime; g.font = "800 60px " + MONO;
         g.fillText(scored ? "can you beat me?" : "come play.", W / 2, scored ? 960 : 700);
         g.fillStyle = C.dim; g.font = "800 26px " + MONO;
-        g.fillText("free · no download · plays on your phone", W / 2, scored ? 1030 : 770);
+        g.fillText("no download · plays on your phone", W / 2, scored ? 1030 : 770);
       }
 
       return new Promise(function (ok) {

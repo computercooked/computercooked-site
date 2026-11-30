@@ -11,13 +11,13 @@ export const embeddable = (g) => !!g && !NOT_EMBEDDABLE.has(g.slug) && g.made_by
 
 export function snippet(g) {
   return `<iframe src="${SITE}/games/${g.slug}/embed/" title="${esc(g.title)} — Computer Cooked Games" width="800" height="600" style="border:0;max-width:100%;aspect-ratio:4/3;height:auto" allow="fullscreen; autoplay" loading="lazy"></iframe>
-<p><a href="${SITE}/games/${g.slug}/">Play ${esc(g.title)}</a> free on <a href="${SITE}/games/">Computer Cooked Games</a></p>`;
+<p><a href="${SITE}/games/${g.slug}/">Play ${esc(g.title)}</a> on <a href="${SITE}/games/">Computer Cooked Games</a></p>`;
 }
 
 export function embedCard(g) {
   return `<details class="about-card embed-card" id="cc-embed">
           <summary>embed ${esc(g.title)} on your site</summary>
-          <p>it's free, plays right in the page and links back here.</p>
+          <p>it plays right in the page and links back here.</p>
           <textarea class="embed-code" readonly rows="5" aria-label="embed code for ${esc(g.title)}">${esc(snippet(g))}</textarea>
           <button class="tool embed-copy" type="button" data-copy-embed><span class="tool-text">copy code</span></button>
         </details>`;
@@ -31,7 +31,7 @@ const icon = {
 };
 
 // player.js drives this page the same way it drives the full player (it needs every id below)
-// own = the homepage's "play it here" window (/games/<slug>/window/): same player, no "more free games" credit.
+// own = the homepage's "play it here" window (/games/<slug>/window/): same player, no "more games" credit.
 // Its path doesn't end in /embed/, so cc-sdk.js counts those plays under the visit's own ref, not "embed".
 function page(g, own) {
   const url = `${SITE}/games/${g.slug}/`;
@@ -61,7 +61,7 @@ function page(g, own) {
       <button class="tool" id="btn-mute" type="button" aria-label="mute" aria-pressed="false">${icon.mute}<span class="tool-text">sound on</span></button>
       <button class="tool" id="btn-share" type="button" aria-label="share link">${icon.share}<span class="tool-text">share</span></button>
       <button class="tool" id="btn-fs" type="button" aria-label="fullscreen" aria-pressed="false">${icon.fs}<span class="tool-text">fullscreen</span></button>
-      ${own ? "" : `<a class="embed-brand" href="${SITE}/games/" target="_blank" rel="noopener">more<span class="embed-brand-long"> free games</span> ▶</a>`}
+      ${own ? "" : `<a class="embed-brand" href="${SITE}/games/" target="_blank" rel="noopener">more<span class="embed-brand-long"> games</span> ▶</a>`}
     </div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

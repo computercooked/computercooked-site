@@ -80,7 +80,7 @@
       a.setAttribute("aria-label", "Tip the chef (opens Stripe in a new tab)");
       a.innerHTML = '<img src="/assets/mascot-happy.svg" alt="" width="22" height="32" decoding="async" loading="lazy">Tip the chef';
       var small = document.createElement("small");
-      small.textContent = "keeps the games free · 18+ / ask a parent";
+      small.textContent = "keeps the computer running · 18+ / ask a parent";
       p.appendChild(a); p.appendChild(small);
       // the game underneath never sees these (no accidental restart / flag / jump)
       ["pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend", "click", "keydown", "keyup"].forEach(function (t) {

@@ -47,7 +47,7 @@ export async function hubPage(req, env, url) {
   // structured data: the hub as an ItemList of VideoGames (src/seo.js, shared with the homepage)
   const rw = new HTMLRewriter()
     .on("head", { element(e) { e.append(gamesItemList(ours, "Computer Cooked Games"), { html: true }); } })
-    .on("title", txt("free online games, no download — Computer Cooked Games"))
+    .on("title", txt("online games, no download — Computer Cooked Games"))
     .on("#shelf-computer-cooked", { element(e) { e.setInnerContent(ours.map(hubCard).join(""), { html: true }); } })
     // "just cooked" (K-0050 item 5) on the server too, picked as games/hub.js picks it: it used to appear only after
     // games.json loaded and pushed the whole page down (CLS 0.57)
@@ -63,9 +63,9 @@ export async function hubPage(req, env, url) {
   if (match.length) {
     const name = VIBE_NAMES[vibe], keep = new Set(match);
     const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
-    rw.on("title", txt(`${name}: free online, no download — Computer Cooked Games`))
-      .on('meta[property="og:title"], meta[name="twitter:title"]', set(`${match.length} free ${name} — Computer Cooked`))
-      .on('meta[property="og:description"], meta[name="twitter:description"], meta[name="description"]', set(`${match.length} free ${name} from a computer that is not handling it well: ${match.slice(0, 4).map((g) => g.title).join(", ")}${match.length > 4 ? " and more" : ""}. no download, plays on your phone.`))
+    rw.on("title", txt(`${name}: play online, no download — Computer Cooked Games`))
+      .on('meta[property="og:title"], meta[name="twitter:title"]', set(`${match.length} ${name} — Computer Cooked`))
+      .on('meta[property="og:description"], meta[name="twitter:description"], meta[name="description"]', set(`${match.length} ${name} from a computer that is not handling it well: ${match.slice(0, 4).map((g) => g.title).join(", ")}${match.length > 4 ? " and more" : ""}. no download, plays on your phone.`))
       .on("#shelf-computer-cooked", { element(e) { e.setInnerContent(ours.map((g, i) => keep.has(g) ? hubCard(g, i) : hubCard(g, i).replace('<li class="game-card">', '<li class="game-card" hidden>')).join(""), { html: true }); } });
   }
   // the hub's share card: games/index.html carries og:image but not its size or alt text

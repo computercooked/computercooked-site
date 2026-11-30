@@ -37,8 +37,8 @@
       var pers = o.personalised;
       b.innerHTML = '<button type="button" class="cc-consent-x" data-c="denied" aria-label="close: no">×</button>' +
         "<p>" + (o.ads
-          ? "the games are free because of ads. ok to show ads here? they may use cookies. <a href=\"/privacy/#ads\">how ads work</a>"
-          : "ads keep the games free. ok to make them personalised (picked from what ads know about you)? no means plain ads. <a href=\"/privacy/#ads\">how ads work</a>") +
+          ? "ads pay for the games. ok to show ads here? they may use cookies. <a href=\"/privacy/#ads\">how ads work</a>"
+          : "ads pay for the games. ok to make them personalised (picked from what ads know about you)? no means plain ads. <a href=\"/privacy/#ads\">how ads work</a>") +
         "</p><div>" +
         '<button type="button" data-c="granted">' + (o.ads ? (pers ? "ok, personalised is fine" : "ok") : "yes, personalise") + "</button>" +
         (o.ads && pers ? '<button type="button" data-c="plain">ok, but not personalised</button>' : "") +
