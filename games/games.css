@@ -2931,6 +2931,11 @@ html[data-landing-ready] { overflow: hidden; }
 .toast.show { animation: cc-result-on .35s var(--ease-boot) both; }
 .toast { white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 480px) { .toast::before { content: "> "; } }
+/* catalog review 1130: on a phone the toast sat 100px up, over the player bar and the bottom of results cards. It goes
+   to the top of the screen there, over the breadcrumb line. In fullscreen it lives inside the player and stays low. */
+@media (max-width: 767px) {
+  body > .toast, .toast:not(.player .toast) { top: calc(8px + env(safe-area-inset-top, 0px)); bottom: auto; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .cc-levelup, .cc-rows li, .cc-nap img, .toast.show { animation: none; }

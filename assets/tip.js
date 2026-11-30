@@ -38,6 +38,10 @@
     ".cc-tipjar a:hover,.cc-tipjar a:focus-visible{background:#1b2513;box-shadow:0 0 14px rgba(198,255,61,.35);outline:none}" +
     ".cc-tipjar a:focus-visible{outline:2px solid var(--lime,#c6ff3d);outline-offset:2px}" +
     ".cc-tipjar small{font-size:12px;white-space:nowrap;color:var(--cc-tip-note,inherit)}" +
+    // catalog review 1130: in a short game frame (a phone's is about 450px tall) the tip line pushed results cards past
+    // the bottom of the frame, so it goes to one slim row there
+    "@media (max-height:560px){.cc-tipjar{margin-top:6px}.cc-tipjar a{min-height:30px;padding:2px 12px 2px 4px;font-size:12px}" +
+    ".cc-tipjar img{width:15px;height:22px}.cc-tipjar small{display:none}}" +
     "@media (prefers-reduced-motion:no-preference){.cc-tipjar a{transition:transform .15s ease,box-shadow .15s ease,background .15s ease}" +
     ".cc-tipjar a:hover{transform:translateY(-1px)}.cc-tipjar a:active{transform:scale(.97)}" +
     ".cc-tipjar img{transform-origin:50% 100%;animation:cc-tipjar-bob 2.4s ease-in-out infinite}" +
