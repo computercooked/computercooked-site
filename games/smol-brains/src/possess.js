@@ -1336,7 +1336,7 @@
       return;
     }
     // the campfire step changes if the tribe can't make fire yet: rub sticks on leaves first
-    q.fireFirst = step.id === "fire" && !Id.known(c, "campfire");
+    q.fireFirst = step.id === "fire" && q.kind !== "open" && !Id.known(c, "campfire"); // 4.56: the first night's fire is two sticks at the nest, never a recipe (QA first look: "make fire" told a blob to craft)
     q.target = questTarget(step.id);
   }
   // the friend waiting at home really is hungry, and says so (K-0033: "a reason to stay in the body")

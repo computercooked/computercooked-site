@@ -1233,7 +1233,7 @@ if(H())H().questStep(list[q.i-1],list[q.i]);
 questTick();
 return;
 }
-q.fireFirst=step.id==="fire"&&!Id.known(c,"campfire");
+q.fireFirst=step.id==="fire"&&q.kind!=="open"&&!Id.known(c,"campfire");
 q.target=questTarget(step.id);
 }
 function hungryFriend(game,c){

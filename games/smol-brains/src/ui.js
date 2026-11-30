@@ -2057,10 +2057,10 @@
     var T = game.world.T, nest = T.nest;
     // the island's name, and its quirk (a "surprise me" quirk is revealed right here)
     var qk = ((game.settings && game.settings.world && game.settings.world.quirks) || []).map(function (k) { return SB.QUIRKS && SB.QUIRKS[k]; }).filter(Boolean)[0];
-    var title = h("div", { class: "title" }, [h("h1", { html: "smol<br><span>brains</span>" }), h("p", null, game.wname ? game.wname + ": an island on no map." : "an island on no map."), h("p", { class: "quirk" }, "one pod came down in one piece. wake them."), qk ? h("p", { class: "quirk", html: qk.icon + " <b>" + esc(qk.name) + "</b>: " + esc(qk.desc) }) : null]);
+    var title = h("div", { class: "title" }, [h("h1", { html: "smol<br><span>brains</span>" }), h("p", null, game.wname ? game.wname + ": an island on no map." : "an island on no map."), h("p", { class: "quirk" }, "a pod washed up on the beach. wake them."), qk ? h("p", { class: "quirk", html: qk.icon + " <b>" + esc(qk.name) + "</b>: " + esc(qk.desc) }) : null]);
     root.appendChild(title);
     R.camera.x = T.N / 2; R.camera.z = T.N / 2 + 20; R.camera.zoom = R.camera.tZoom = 95; R.camera.yaw = R.camera.tYaw = -0.9;
-    R.cinematic({ dur: SB.Game.quickStart ? 2.4 : 4.5, x0: T.N / 2, zz0: T.N / 2 + 20, x1: nest.x, zz1: nest.z, z0: 95, z1: 5.5, yaw0: -0.9, yaw1: 0.35, skippable: true, done: function () {
+    R.cinematic({ dur: SB.Game.quickStart || (SB.FirstNight && SB.FirstNight.wants(game)) ? 2.4 : 4.5, // 4.56: after the film, a short drop into Pip (QA: the way into play felt long) x0: T.N / 2, zz0: T.N / 2 + 20, x1: nest.x, zz1: nest.z, z0: 95, z1: 5.5, yaw0: -0.9, yaw1: 0.35, skippable: true, done: function () {
       title.classList.add("out"); setTimeout(function () { title.remove(); }, 1000);
       el.hud.classList.remove("hide"); el.tools.classList.remove("hide");
       state.introRunning = false;

@@ -369,9 +369,9 @@
     var fns = s.firstNight && SB.FirstNight && SB.FirstNight.state(s.game), fnChase = !!fns && (fns.s === "lurk" || fns.s === "chase" || fns.s === "dusk");
     if (fnChase || s.nightChase) setTimeout(function () { HUD.beat("you are " + c.name, fnChase ? (fns.lit ? "get back to the fire!" : "run! grab sticks, light the nest") : "run for light: a fire, a torch, the nest", true); }, 400); // the first night and night chases: a beat, not a card over the grump
     else {
-    var introP = s.firstNight ? "your pod washed up on this beach, and you were the first one out. you slept longer than anyone can count, and you're starving. <b>follow the marker.</b>"
+    var introP = s.firstNight ? "you've lent your light to <b>Pip</b>, the first sleeper out of the pod. Pip slept longer than anyone can count, and is starving. <b>follow the marker.</b>"
       : "no miracles down here. keep your hearts and drumsticks up, stay warm, and be somewhere safe when night comes.";
-    hud.intro = root.appendChild(el("div", "intro", "<h2>you are " + esc(c.name) + "</h2><p>" + introP + "</p><p style='font-size:13px;line-height:2.1'>" + intro + "</p>"));
+    hud.intro = root.appendChild(el("div", "intro", "<h2>" + (s.firstNight ? "you are the Lantern" : "you are " + esc(c.name)) + "</h2><p>" + introP + "</p><p style='font-size:13px;line-height:2.1'>" + intro + "</p>"));
     hud.intro.addEventListener("pointerdown", function () { fadeIntro(); });
     }
     setTimeout(fadeIntro, 4000);
@@ -403,7 +403,7 @@
 
   /* ---------------- messages ---------------- */
   var toastT = null;
-  var PHONE_WORDS = [[/(and |to )?press F\b/g, "$1tap the big button"], [/, then F\b/g, ", then tap the big button"], [/with F\b/g, "with the big button"], [/\s*\((B|1–9)\)/g, ""], [/[(]G sniffs, G again walks there[)]/g, "(tap sniff, then tap it again to walk there)"], [/press G again/g, "tap sniff again"], [/press G to sniff/g, "tap sniff"], [/\(?hold left click\)?/g, "(hold use)"], [/hold right click/g, "hold the big button"], [/right[- ]click/g, "tap the big button"], [/left[- ]click/g, "tap use"], [/press (E|e)\b/g, "tap the big button"], [/\s*\((Q|E|F|R|Z|G|Tab|Esc|shift)\)/g, ""], [/press Z\b/g, "tap 💤"], [/press R\b/g, "tap ↻"], [/press Q\b/g, "open the bag"], [/press Tab\b/g, "tap 🎒"], [/press Esc\b/g, "tap leave body"], [/shift-click/g, "tap"], [/\bclick it\b/g, "tap the big button"], [/\bclick\b/g, "tap"]]; // 4.41: a goal said "click it" on a touch screen
+  var PHONE_WORDS = [[/(and |to )?press F\b/g, "$1tap the big button"], [/, then F\b/g, ", then tap the big button"], [/with F\b/g, "with the big button"], [/\s*\((B|1–9)\)/g, ""], [/[(]G sniffs, G again walks there[)]/g, "(tap sniff, then tap it again to walk there)"], [/press G again/g, "tap sniff again"], [/press G to sniff/g, "tap sniff"], [/\(?hold left click\)?/g, "(hold use)"], [/hold right click/g, "hold the big button"], [/right[- ]click (an? |the )([^,.]+?) to (\w+) it/g, "walk up to $1$2 and tap the big button to $3 it"], [/left[- ]click food on the ground/g, "tap use on food on the ground"], [/right[- ]click/g, "tap the big button"], [/left[- ]click/g, "tap use"], [/press (E|e)\b/g, "tap the big button"], [/\s*\((Q|E|F|R|Z|G|Tab|Esc|shift)\)/g, ""], [/press Z\b/g, "tap 💤"], [/press R\b/g, "tap ↻"], [/press Q\b/g, "open the bag"], [/press Tab\b/g, "tap 🎒"], [/press Esc\b/g, "tap leave body"], [/shift-click/g, "tap"], [/\bclick it\b/g, "tap the big button"], [/\bclick\b/g, "tap"]]; // 4.41: a goal said "click it" on a touch screen
   function phoneWords(msg) { PHONE_WORDS.forEach(function (p) { msg = msg.replace(p[0], p[1]); }); return msg; }
   HUD._phoneWords = phoneWords;
   HUD.say = function (msg) {
