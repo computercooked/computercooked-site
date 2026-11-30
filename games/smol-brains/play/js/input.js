@@ -126,7 +126,7 @@ if(nPtr>2)return;
 var touch=e.pointerType!=="mouse";
 var rotate=e.button===2||e.shiftKey,mpan=e.button===1;
 drag={id:e.pointerId,mode:rotate?"rotate":mpan?"pan":"pending",touch:touch,hist:[{x:p.x,y:p.y,t:ts(e)}]};
-if(mpan&&R.camera.follow)R.camera.follow=null;
+if(R.camera.follow&&!rotate)R.camera.follow=null;
 var tool=game.hand.tool;
 if(!rotate&&!mpan&&tool==="grab"){
 var hit=grabHit(p.x,p.y,touch);

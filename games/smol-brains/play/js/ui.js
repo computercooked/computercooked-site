@@ -198,7 +198,7 @@ SB.Game.select(game,c.id);SB.Input.follow(c);if(R.camera.tZoom>12)R.camera.tZoom
 el.saved=h("span",{class:"savedot",title:"saved","aria-hidden":"true"},"💾");
 el.hud.appendChild(el.clock);el.hud.appendChild(mid);el.hud.appendChild(el.pray);el.hud.appendChild(el.sparks);el.lantern=h("button",{class:"chipbtn glass live lanternchip",title:"the Lantern: memory embers relight it",onclick:function(){lanternSheet();}});el.hud.appendChild(el.lantern);el.hud.appendChild(el.speed);el.hud.appendChild(el.skip);el.hud.appendChild(el.saved);el.hud.appendChild(el.menu);
 root.appendChild(el.hud);
-el.goals=h("div",{class:"goals glass live min",onclick:function(e){var q=e.target.closest&&e.target.closest("[data-q]");if(q){questHelp(q.getAttribute("data-q"));return;}var jq=e.target.closest&&e.target.closest("[data-j]");if(jq&&SB.Mine){var jd=SB.Mine.JOB[jq.getAttribute("data-j")];if(jd)toast(jd.icon+" <b>"+esc(jd.t)+"</b><br>"+esc(jd.how),"",6500);return;}el.goals.classList.toggle("min");goalKey="";updateGoals();}});
+el.goals=h("div",{class:"goals glass live min",onclick:function(e){if(SB.FirstNight&&SB.FirstNight.active(game)){var fp=SB.FirstNight.pip(game);if(fp&&fp.alive){SB.Game.select(game,fp.id);R.flyTo(fp.x,fp.z,6,0.8);toast("🕯 step into Pip to do this: the first day is done from inside Pip","",4500);}return;}var q=e.target.closest&&e.target.closest("[data-q]");if(q){questHelp(q.getAttribute("data-q"));return;}var jq=e.target.closest&&e.target.closest("[data-j]");if(jq&&SB.Mine){var jd=SB.Mine.JOB[jq.getAttribute("data-j")];if(jd)toast(jd.icon+" <b>"+esc(jd.t)+"</b><br>"+esc(jd.how),"",6500);return;}el.goals.classList.toggle("min");goalKey="";updateGoals();}});
 el.mine=h("div",{class:"minechip glass live hide"});
 root.appendChild(el.mine);
 root.appendChild(el.goals);
@@ -2424,7 +2424,7 @@ on("knockout",function(d){toast("💫 <b>"+esc(d.c.name)+"</b> was knocked out"+
 on("ember",function(d){
 var g=SB.Game.current;if(!g||g.offline)return;
 var html="🔥 <b>memory ember +1</b>: "+esc(d.why)+(d.next?" <span class=\"dim\">("+d.n+" of "+d.next+")</span>":"");
-(function show(){if(SB.Lantern&&SB.Lantern.running)return setTimeout(show,1500);toast(html,"ember",5500);if(el.lantern){el.lantern.classList.remove("pulse");void el.lantern.offsetWidth;el.lantern.classList.add("pulse");}})();
+(function show(){if(SB.Lantern&&SB.Lantern.running)return setTimeout(show,1500);if(SB.Embers&&SB.Embers.count&&SB.Embers.count(g)!==d.n)html=html.replace(/ <span class="dim">\(.*\)<\/span>$/,"");toast(html,"ember",5500);if(el.lantern){el.lantern.classList.remove("pulse");void el.lantern.offsetWidth;el.lantern.classList.add("pulse");}})();
 });
 on("beaconReady",function(d){goalKey="";toast("✨ <b>the spire is up.</b> it needs lighting, and that's yours to do: step into a smol, walk to it and light the beacon.","ach",14000,{x:d.st.x,z:d.st.z});if(SB.Audio&&SB.Audio.play)SB.Audio.play("achievement");});
 on("chestPlaced",function(d){goalKey="";if(d.st&&SB.World.isSeen&&!SB.World.isSeen(game.world,d.st.x,d.st.z))return;toast("🧰 <b>there's a chest here.</b> step into a smol and open it with your own paws.","",7000,{x:d.st.x,z:d.st.z});});

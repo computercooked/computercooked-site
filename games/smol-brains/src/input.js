@@ -152,7 +152,7 @@
     var touch = e.pointerType !== "mouse";
     var rotate = e.button === 2 || e.shiftKey, mpan = e.button === 1;
     drag = { id: e.pointerId, mode: rotate ? "rotate" : mpan ? "pan" : "pending", touch: touch, hist: [{ x: p.x, y: p.y, t: ts(e) }] };
-    if (mpan && R.camera.follow) R.camera.follow = null;
+    if (R.camera.follow && !rotate) R.camera.follow = null; // 4.56 (QA round 3): a press lets go of the followed smol, so the view holds still under the click
     var tool = game.hand.tool;
     if (!rotate && !mpan && tool === "grab") {
       // a smol walking out from under the finger still gets picked up: the nearest one close by, rather than a pan

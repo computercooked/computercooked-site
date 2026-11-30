@@ -228,7 +228,7 @@
     el.saved = h("span", { class: "savedot", title: "saved", "aria-hidden": "true" }, "💾");
     el.hud.appendChild(el.clock); el.hud.appendChild(mid); el.hud.appendChild(el.pray); el.hud.appendChild(el.sparks); el.lantern = h("button", { class: "chipbtn glass live lanternchip", title: "the Lantern: memory embers relight it", onclick: function () { lanternSheet(); } }); el.hud.appendChild(el.lantern); el.hud.appendChild(el.speed); el.hud.appendChild(el.skip); el.hud.appendChild(el.saved); el.hud.appendChild(el.menu);
     root.appendChild(el.hud);
-    el.goals = h("div", { class: "goals glass live min", onclick: function (e) { var q = e.target.closest && e.target.closest("[data-q]"); if (q) { questHelp(q.getAttribute("data-q")); return; } var jq = e.target.closest && e.target.closest("[data-j]"); if (jq && SB.Mine) { var jd = SB.Mine.JOB[jq.getAttribute("data-j")]; if (jd) toast(jd.icon + " <b>" + esc(jd.t) + "</b><br>" + esc(jd.how), "", 6500); return; } el.goals.classList.toggle("min"); goalKey = ""; updateGoals(); } });
+    el.goals = h("div", { class: "goals glass live min", onclick: function (e) { if (SB.FirstNight && SB.FirstNight.active(game)) { var fp = SB.FirstNight.pip(game); if (fp && fp.alive) { SB.Game.select(game, fp.id); R.flyTo(fp.x, fp.z, 6, 0.8); toast("🕯 step into Pip to do this: the first day is done from inside Pip", "", 4500); } return; } /* 4.56 (QA round 3): the first day's goal does something when tapped */ var q = e.target.closest && e.target.closest("[data-q]"); if (q) { questHelp(q.getAttribute("data-q")); return; } var jq = e.target.closest && e.target.closest("[data-j]"); if (jq && SB.Mine) { var jd = SB.Mine.JOB[jq.getAttribute("data-j")]; if (jd) toast(jd.icon + " <b>" + esc(jd.t) + "</b><br>" + esc(jd.how), "", 6500); return; } el.goals.classList.toggle("min"); goalKey = ""; updateGoals(); } });
     // 4.25: your smol's chip (mine.js): who, how it feels, what it needs; tap to go to it, 👁 to step in
     el.mine = h("div", { class: "minechip glass live hide" });
     root.appendChild(el.mine);
@@ -2623,7 +2623,7 @@
     on("ember", function (d) {
       var g = SB.Game.current; if (!g || g.offline) return;
       var html = "🔥 <b>memory ember +1</b>: " + esc(d.why) + (d.next ? " <span class=\"dim\">(" + d.n + " of " + d.next + ")</span>" : "");
-      (function show() { if (SB.Lantern && SB.Lantern.running) return setTimeout(show, 1500); toast(html, "ember", 5500); if (el.lantern) { el.lantern.classList.remove("pulse"); void el.lantern.offsetWidth; el.lantern.classList.add("pulse"); } })();
+      (function show() { if (SB.Lantern && SB.Lantern.running) return setTimeout(show, 1500); if (SB.Embers && SB.Embers.count && SB.Embers.count(g) !== d.n) html = html.replace(/ <span class="dim">\(.*\)<\/span>$/, ""); /* 4.56 (QA): a late toast drops its stale "2 of 5" so it never disagrees with the counter */ toast(html, "ember", 5500); if (el.lantern) { el.lantern.classList.remove("pulse"); void el.lantern.offsetWidth; el.lantern.classList.add("pulse"); } })();
     });
     // a day on the Hollow (4.15): at dawn, yesterday in one small card and one thing to do today
     on("beaconReady", function (d) { goalKey = ""; toast("✨ <b>the spire is up.</b> it needs lighting, and that's yours to do: step into a smol, walk to it and light the beacon.", "ach", 14000, { x: d.st.x, z: d.st.z }); if (SB.Audio && SB.Audio.play) SB.Audio.play("achievement"); });
