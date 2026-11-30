@@ -1444,7 +1444,7 @@
       if (!S || !d || d.c !== S.c) return;
       var over = S.scout == null; // the bite that ended it (the third): the end beat is the one to read, not "OUCH"
       var cm = cam(); if (cm) cm.shake = Math.max(cm.shake || 0, 6);
-      S.yaw += (Math.random() < 0.5 ? -1 : 1) * P.SHOVE_YAW; S.pitch = SB.clamp(S.pitch + P.SHOVE_PITCH, -1.25, 1.2); // the camera shove (K-0051)
+      S.yaw += (Math.random() < 0.5 ? -1 : 1) * P.SHOVE_YAW; S.pitch = SB.clamp(S.pitch + P.SHOVE_PITCH, -1.25, P.PITCH_UP); // the camera shove (K-0051)
       audio("bonk", 1); audio("grump", 0.8);
       if (H()) { H().hurt(0.4); if (H().ouch) H().ouch(Math.round((d.g && d.g.scout && d.g.scout.dmg || SB.Creature.LUNGE_DMG) * 100)); if (H().beat && !over) { var cap = S.firstNight || S.nightChase ? 3 : 0, n = d.g && d.g.scout && d.g.scout.hits || 1; H().beat(cap ? "👹 OUCH! bite " + Math.min(n, cap) + " of " + cap : "👹 OUCH! it bit you", (d.g && d.g.boss ? "back off when it crouches · hit it while it reels" : (S.nightChase ? "run for light: follow 🔥" : "run for the nest: follow 🏠") + (n === 1 ? " · Esc leaves the body" : ""))); } }
     });
@@ -1520,10 +1520,11 @@
   function levelOut(dt) {
     S.lookT = (S.lookT || 0) + dt;
     var phone = !P.headless && SB.PovHud && SB.PovHud.phone && SB.PovHud.phone();
-    if (!phone || S.lookT < 1.8 || S.m3lock != null) return;
+    // 4.56 (QA round 3, desktop): the mouse view eases back too, a little later, and V levels it at once
+    if (P.headless || S.lookT < (phone ? 1.8 : 3) || S.m3lock != null) return;
     if (S.pitch > 0.35 || S.pitch < -0.6) {
       S.pitch += (-0.12 - S.pitch) * Math.min(1, dt * 1.5);
-      if (!P.levelHinted && H()) { P.levelHinted = true; H().say("👆👆 tip: double-tap the right side of the screen to level your view"); }
+      if (!P.levelHinted && H()) { P.levelHinted = true; H().say(phone ? "👆👆 tip: double-tap the right side of the screen to level your view" : "tip: press V to level your view"); }
     }
   }
   P.recenter = function () { if (S) { S.pitch = -0.12; S.lookT = 0; } };

@@ -1042,6 +1042,7 @@ else if(k==="q")P().drop(e.shiftKey||e.ctrlKey);
 else if(k==="r"){if(s.ghost)P().rotateGhost();}
 else if(k==="z")P().sleep();
 else if(k==="g")P().sniff();
+else if(k==="v"){P().recenter();HUD.say("view levelled (V)");}
 if(k.indexOf("arrow")===0)e.preventDefault();
 },
 keyup:function(e){keys[e.key.toLowerCase()]=false;var su=S();if(su&&!su.dead&&SB.Ext)SB.Ext.key(su.game,su.c,e.key.toLowerCase(),false,e);},
@@ -1141,8 +1142,9 @@ var turnHeld=0;
 function keyLook(dt){
 var tx=(keys.arrowright?1:0)-(keys.arrowleft?1:0),ty=(keys.arrowdown?1:0)-(keys.arrowup?1:0);
 var steer=!locked()&&P().scout&&P().scout()?(keys.d?1:0)-(keys.a?1:0):0;
+dt=Math.min(dt,0.05);
 turnHeld=tx||steer?turnHeld+dt:0;
-var rate=900+700*Math.min(1,turnHeld*2.5);
+var rate=600+500*Math.min(1,turnHeld*2);
 if(tx||ty||steer){P().look2((tx||steer*0.75)*rate*dt,ty*380*dt);hud.looked=true;}
 }
 function readKeys(){
