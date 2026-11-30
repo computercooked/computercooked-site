@@ -74,7 +74,13 @@
     return !!P.enter(game, pip, { free: true, firstNight: true, face: g ? { x: g.x, z: g.z } : null });
   };
   FN.lend = function (game) { return FN.begin(game); }; // the old name
-  function go(game, step) { var s = n(game); s.s = step; s.t = 0; SB.bus.emit("firstNight", { step: step }); show(game); if (SB.Possess && SB.Possess.questPoke) SB.Possess.questPoke(); }
+  // 4.56 (QA first look: steps "completed off-screen without the player"): when Pip does a daytime step without you, say so
+  var BY_ITSELF = { pod: "🍓 Pip found the berries by itself.", sticks: "🥚 the others climbed out of the pod by themselves." };
+  function go(game, step) {
+    var s = n(game); s.s = step; s.t = 0;
+    if (!inBody(game) && BY_ITSELF[step] && SB.Game.note && !game.headless) SB.Game.note(game, BY_ITSELF[step] + " step into Pip to do the next one yourself.");
+    SB.bus.emit("firstNight", { step: step }); show(game); if (SB.Possess && SB.Possess.questPoke) SB.Possess.questPoke();
+  }
 
   // an island saved in the old sky-view opening
   function migrate(game, s) {
@@ -263,6 +269,11 @@
       var game = SB.Game.current, s = n(game);
       if (!s || s.done || s.s !== "wake" || !d || !d.c || d.c.id !== s.pip) return;
       d.c.chem.hunger = Math.min(d.c.chem.hunger, 0.4);
+      // 4.56 (QA first look: "the reward is flat"): the first goal answers you, a bite you can see and hear
+      if (SB.FX) SB.FX.burst("sparkle", d.c.x, (d.c.y || W().groundY(game.world, d.c.x, d.c.z)) + 0.7, d.c.z, 18);
+      if (SB.Audio && SB.Audio.play && !game.headless) SB.Audio.play("achievement", { vol: 0.5 });
+      if (inBody(game) && SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("🍓 that's better!", "Pip's tummy is full. now wake the others in the pod", true);
+      else d.c.speech = { text: "yum!", t: 2, kind: "say" };
       go(game, "pod");
       // (4.32: the "now wake the others" beat is gone: the step banner and the guide line already say it)
     }
@@ -275,8 +286,16 @@
         if (o.id === s.pip || !o.alive) return;
         o.chem.hunger = Math.max(o.chem.hunger, 0.6);
         if (b) SB.Creature.sendTo(o, b.x, b.z, game, 15, true);
-        o.speech = { text: "pip!", t: 2, kind: "say" };
+        o.speech = { text: o.name ? o.name.toLowerCase() + "!" : "pip!", t: 2.5, kind: "say" };
       });
+      // 4.56 (QA first look): name the sleepers as they wake, once, when both are out
+      var fs = SB.Game.smols(game).filter(function (o) { return o.alive && o.founder && o.id !== s.pip; });
+      if (fs.length >= 2 && !s.named) {
+        s.named = true;
+        var who = fs[0].name + " and " + fs[1].name;
+        if (inBody(game) && SB.PovHud && SB.PovHud.beat) SB.PovHud.beat("🥚 " + who + " are awake!", "they're hungry too. they'll follow Pip", true);
+        else if (SB.Game.note) SB.Game.note(game, "🥚 " + who + " climbed out of the pod.");
+      }
     });
     SB.bus.on("possess", function (d) {
       var game = SB.Game.current, s = n(game);
