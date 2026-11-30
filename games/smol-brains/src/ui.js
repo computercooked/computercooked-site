@@ -2166,7 +2166,8 @@
     if (SB.Render) SB.Render.focus = t ? { x: t.x, z: t.z, r: 3 } : null; // art 4.56: trees over the guide's target go see-through
     if (!t || !R.project) { if (el.tutpt) el.tutpt.classList.remove("on"); return; }
     if (!el.tutpt) { el.tutpt = h("div", { class: "tutpt" }, "▼"); root.appendChild(el.tutpt); }
-    var p = R.project(t.x, t.y, t.z), W = window.innerWidth, H = window.innerHeight;
+    var p = R.project(t.x, t.y, t.z), W = window.innerWidth, H = window.innerHeight, uz = (SB.Title && SB.Title.zoom) || 1;
+    if (uz !== 1) { p = { x: p.x / uz, y: p.y / uz, on: p.on }; W /= uz; H /= uz; } // 4.56: #ui is zoomed by the text size; the arrow sat off its target on big screens
     el.tutpt.classList.add("on");
     el.tutpt.classList.toggle("off", !p.on);
     el.tutpt.style.left = SB.clamp(p.x, 20, W - 20) + "px"; el.tutpt.style.top = SB.clamp(p.y, 70, H - 150) + "px";
