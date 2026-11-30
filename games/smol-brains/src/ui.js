@@ -1995,7 +1995,7 @@
     var sp = game.speed || 1; game.speed = 0;
     // back where you were: the first time, a word on what pods are; then straight to "send a rescue party?"
     var resume = function () {
-      if (!game.speed) game.speed = sp; podQ.shift();
+      if (!game.speed) game.speed = sp; podQ.shift(); lastEventClose = now(); // 4.56 (QA round 5): a breather after the pod film and map before the next card
       if (0) storyCard("podcard", "🛸", "the other pods", ["the ark had thousands of escape pods. some are still drifting in orbit, and every so often one falls.", "each one may hold survivors who aren't related to your tribe, so they can start new families. pods also carry supplies and the ark's logs, which tell the story (and the way home).", "send a rescue party, or they'll climb out after a while and come looking for you."]);
       if (SB.Director && !s.done && game.tutorial.done) setTimeout(function () { if (!s.done && !SB.Director.state(game).active) SB.Director.fire(game, "pod"); }, 20000); // not straight after the map: that ate taps (K-0025)
       if (podQ.length) setTimeout(nextPod, 4000);
@@ -2168,7 +2168,7 @@
     return { x: pip.x, y: (pip.y || SB.World.groundY(game.world, pip.x, pip.z)) + 1.7, z: pip.z };
   }
   function tutPoint() {
-    var t = tutTarget() || fnTarget();
+    var tt = tutTarget(), t = tt || fnTarget();
     if (SB.Render) SB.Render.focus = t ? { x: t.x, z: t.z, r: 3 } : null; // art 4.56: trees over the guide's target go see-through
     if (!t || !R.project) { if (el.tutpt) el.tutpt.classList.remove("on"); return; }
     if (!el.tutpt) { el.tutpt = h("div", { class: "tutpt" }, "▼"); root.appendChild(el.tutpt); }
@@ -2178,7 +2178,7 @@
     el.tutpt.classList.toggle("off", !p.on);
     el.tutpt.style.left = SB.clamp(p.x, 20, W - 20) + "px"; el.tutpt.style.top = SB.clamp(p.y, 70, H - 150) + "px";
     var off = !p.on || p.x < 20 || p.x > W - 20 || p.y < 70 || p.y > H - 150, nowT = Date.now(); // the thing has wandered off the screen: bring the camera to it (at most every four seconds, so a drag is not fought)
-    if (off && R.flyTo && nowT - tutFlyT > 4000 && !(game.hand && game.hand.held)) { tutFlyT = nowT; R.flyTo(t.x, t.z, Math.min(R.camera.tZoom || 8, 8), 0.8); }
+    if (off && tt && R.flyTo && nowT - tutFlyT > 4000 && !(game.hand && game.hand.held)) { tutFlyT = nowT; R.flyTo(t.x, t.z, Math.min(R.camera.tZoom || 8, 8), 0.8); }
   }
   function tutAdvance(to) {
     var st = game.tutorial;

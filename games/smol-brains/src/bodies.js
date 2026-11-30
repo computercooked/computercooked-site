@@ -313,9 +313,11 @@
 
   function drawItems(game, t) {
     var its = game.world.items, cam = R.camera, zoomFar = cam.zoom > 30;
+    var Pz = SB.Possess, me = cam.pov && Pz && Pz.active && Pz.c ? Pz.c.id : null;
     for (var i = 0; i < its.length; i++) {
       var o = its[i];
       if (o.inBag && o.heldBy != null) continue;
+      if (me != null && o.heldBy === me) continue; // art-1130 (QA round 5): in first person what you carry sat as a big card in front of the eye; the hotbar shows it
       if (o.heldBy == null && !SB.World.isSeen(game.world, o.x, o.z)) continue;
       if (Math.abs(o.x - cam.x) > cam.halfW * 1.4 + 2 || Math.abs(o.z - cam.z) > cam.halfH * 2.2 + 2) continue;
       if (zoomFar && !o.heldBy && o.kind !== "egg" && !K[o.kind].glow) continue;
@@ -476,8 +478,13 @@
         R.light(goal.x, gy + 2.5, goal.z, 7, 1, 0.82, 0.4);
         // K-0066: a beacon standing in the world, not just an arrow on the screen: a pillar of light 14 m up, and a ring on the ground
         setBase(goal.x, gy, goal.z, t * 0.6, 1);
-        part("p:beacon", 0, 0, 0, 0, 0, 0, 0.6 * pu, 14, 0.6 * pu, bt, [0, 1, 0]);
-        part("p:beacon", 0, 0, 0, 0, 0, 0, 0.2, 14.2, 0.2, [1, 0.97, 0.8], [0, 1, 0]); // a white-hot core
+        // art-1130 (QA round 5: a flat yellow column filled a third of the screen beside the nest): the pillar thins
+        // away as you reach it, gone inside 2.5 m (where povhud's beam hides too); the ring on the ground stays
+        var bc = R.camera, bk = bc.pov && bc.eye ? SB.clamp01((Math.hypot(bc.eye[0] - goal.x, bc.eye[2] - goal.z) - 2.5) / 4) : 1;
+        if (bk > 0.02) {
+          part("p:beacon", 0, 0, 0, 0, 0, 0, 0.6 * pu * bk, 14, 0.6 * pu * bk, bt, [0, 1, 0]);
+          part("p:beacon", 0, 0, 0, 0, 0, 0, 0.2 * bk, 14.2, 0.2 * bk, [1, 0.97, 0.8], [0, 1, 0]); // a white-hot core
+        }
         part("p:halo", 0, 0.15, 0, 0, 0, 0, 1.6 * pu, 1, 1.6 * pu, bt, [0, 1, 0]);
         part("p:halo", 0, 14, 0, 0, 0, 0, 0.9, 1, 0.9, bt, [0, 1, 0]);
       }

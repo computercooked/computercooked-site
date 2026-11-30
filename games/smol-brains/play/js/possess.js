@@ -154,6 +154,10 @@ var keep=NK[n.kind].r*(n.s||1)*SOLID[n.kind],rx=c.x-n.x,rz=c.z-n.z,rd=Math.hypot
 if(n.state==="stump")keep=Math.min(keep,0.3);
 if(rd<keep){if(rd<0.01){rx=1;rz=0;rd=1;}c.x=n.x+rx/rd*keep;c.z=n.z+rz/rd*keep;}
 });
+if(S.quest&&S.quest.kind==="blob"&&S.quest.friend!=null&&P.questStep()&&P.questStep().id==="share"){
+var hf=SB.Game.byId(game,S.quest.friend);
+if(hf&&hf.alive&&!hf.heldBy&&hf.chem.hunger>0.4){hf.action=null;hf.plan=null;hf.thinkT=Math.max(hf.thinkT||0,0.5);if(hf.vx!=null){hf.vx=0;hf.vz=0;}}
+}
 var lh=S.lastHun;
 if(S.meal!=null){ch.hunger=Math.min(ch.hunger,Math.max(0,S.meal-P.MEAL));S.meal=null;}
 else if(lh!=null){
@@ -532,6 +536,7 @@ if(!o.use&&!r&&held&&K[hk]&&K[hk].tool)o.use=op("swing your "+kl(hk),function(){
 if(SB.Ext)SB.Ext.options(game,c,r,o,{op:op,no:no,say:say,audio:audio,held:held,hk:hk,kl:kl,swing:swingAnim,openBag:function(tab){if(H())H().openBag(tab);},state:S});
 o.ctx=o.pick&&!o.pick.locked?o.pick:o.use&&!o.use.locked&&o.use.label!=="cancel"?o.use:o.place&&!o.place.locked?o.place:null;
 if(o.use&&o.use.nestLine)o.ctx=o.use;
+if(o.place&&!o.place.locked&&o.place.verb===V.give&&r&&r.type==="creature")o.ctx=o.place;
 var eatOp=[o.pick,o.use,o.place].filter(function(x){return x&&!x.locked&&x.verb===V.eat&&x.label!=="drink"&&!/^eat your /.test(x.label);})[0];
 if(eatOp&&c.chem.hunger>0.3)o.ctx=eatOp;
 var hungryNose=tier<2&&c.chem.hunger>0.5&&!(o.ctx&&o.ctx.verb===V.eat)&&!(r&&o.ctx&&o.ctx.label!=="drink");
@@ -1211,10 +1216,10 @@ if(!st.povHungry){st.povHungry=1;S.hungerClock=true;if(c.chem.hunger<P.START_HUN
 if(st.guide===false)return;
 if(c.tier<2){
 if(st.povBlobQuest==="done"||st.povBlobQuest==="skipped"||questStore(BKEY)==="done")return;
-S.quest={i:0,kind:"blob",started:game.time,flags:{}};
+S.quest={i:Math.min(st.povBlobStep||0,P.BLOB_QUEST.length-1),kind:"blob",started:game.time,flags:{}};
 }else{
 if(st.povQuest==="done"||st.povQuest==="skipped"||questStore()==="done")return;
-S.quest={i:0,started:game.time,flags:{}};
+S.quest={i:Math.min(st.povQuestStep||0,P.QUEST.length-1),started:game.time,flags:{}};
 }
 questTick();
 }
@@ -1257,6 +1262,7 @@ case"leanto":ok=!!q.flags.leanto;break;
 }
 if(ok){
 q.i++;
+if(q.kind!=="open")(game.settings||(game.settings={}))[q.kind==="blob"?"povBlobStep":"povQuestStep"]=q.i;
 audio("chime");
 if(q.kind==="blob"&&SB.Game.addSparks)SB.Game.addSparks(game,step.id==="share"?2:1,c);
 if(q.kind==="blob"&&list[q.i]&&list[q.i].id==="share")hungryFriend(game,c);
@@ -1276,6 +1282,7 @@ if(!f)return;
 if(f.chem.hunger<0.7)f.chem.hunger=0.7;
 SB.Creature.say(f,"so hungry…",game);
 S.quest.friend=f.id;
+f.plan=null;f.action=null;
 }
 function questDone(){
 var game=S.game;
@@ -1431,7 +1438,12 @@ S.pitch+=(-0.12-S.pitch)*Math.min(1,dt*1.5);
 if(!P.levelHinted&&H()){P.levelHinted=true;H().say(phone?"👆👆 tip: double-tap the right side of the screen to level your view":"tip: press O to face your goal with a level view");}
 }
 }
-P.goalPoint=function(){if(!S)return null;return S.goal||S.sniff||S.night||(S.quest&&S.quest.target)||null;};
+P.goalPoint=function(){
+if(!S)return null;
+var q=S.quest,fr=q&&q.kind==="blob"&&q.friend!=null&&P.questStep()&&P.questStep().id==="share"?SB.Game.byId(S.game,q.friend):null;
+if(fr&&fr.alive&&Sv().held(S.c))return{x:fr.x,z:fr.z,y:fr.y+1};
+return S.goal||S.sniff||S.night||(q&&q.target)||null;
+};
 P.faceGoal=function(){var t=P.goalPoint();if(!t)return false;P.faceTo(t.x,t.z,-0.12);S.lookT=0;return true;};
 P.recenter=function(){if(S){S.pitch=-0.12;S.lookT=0;}};
 var busHooked=false;

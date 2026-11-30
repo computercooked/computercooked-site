@@ -186,6 +186,11 @@
       if (n.state === "stump") keep = Math.min(keep, 0.3);
       if (rd < keep) { if (rd < 0.01) { rx = 1; rz = 0; rd = 1; } c.x = n.x + rx / rd * keep; c.z = n.z + rz / rd * keep; }
     });
+    // 4.56 (QA round 6: the hungry friend kept wandering off, 2 to 9 m): it sits and waits for you to bring food
+    if (S.quest && S.quest.kind === "blob" && S.quest.friend != null && P.questStep() && P.questStep().id === "share") {
+      var hf = SB.Game.byId(game, S.quest.friend);
+      if (hf && hf.alive && !hf.heldBy && hf.chem.hunger > 0.4) { hf.action = null; hf.plan = null; hf.thinkT = Math.max(hf.thinkT || 0, 0.5); if (hf.vx != null) { hf.vx = 0; hf.vz = 0; } }
+    }
     var lh = S.lastHun;
     if (S.meal != null) { ch.hunger = Math.min(ch.hunger, Math.max(0, S.meal - P.MEAL)); S.meal = null; } // a meal in a smol's body is a quarter of the bar or more
     else if (lh != null) {
@@ -596,6 +601,7 @@
     if (SB.Ext) SB.Ext.options(game, c, r, o, { op: op, no: no, say: say, audio: audio, held: held, hk: hk, kl: kl, swing: swingAnim, openBag: function (tab) { if (H()) H().openBag(tab); }, state: S }); // 4.33: plug-ins (ext.js)
     o.ctx = o.pick && !o.pick.locked ? o.pick : o.use && !o.use.locked && o.use.label !== "cancel" ? o.use : o.place && !o.place.locked ? o.place : null;
     if (o.use && o.use.nestLine) o.ctx = o.use;
+    if (o.place && !o.place.locked && o.place.verb === V.give && r && r.type === "creature") o.ctx = o.place; // 4.56 (QA round 6): holding something at a smol, the big button gives it ("ask Piet" hid the gift)
     // 4.56 (QA first look): a hungry smol next to food gets "eat" on the big button, not "sniff for food"
     var eatOp = [o.pick, o.use, o.place].filter(function (x) { return x && !x.locked && x.verb === V.eat && x.label !== "drink" && !/^eat your /.test(x.label); })[0]; // food in the world, never what you carry (QA round 3: a gift got eaten)
     if (eatOp && c.chem.hunger > 0.3) o.ctx = eatOp;
@@ -1318,10 +1324,10 @@
     if (st.guide === false) return; // 4.44: "no story prompts": no lesson line when you step into a smol
     if (c.tier < 2) {
       if (st.povBlobQuest === "done" || st.povBlobQuest === "skipped" || questStore(BKEY) === "done") return;
-      S.quest = { i: 0, kind: "blob", started: game.time, flags: {} };
+      S.quest = { i: Math.min(st.povBlobStep || 0, P.BLOB_QUEST.length - 1), kind: "blob", started: game.time, flags: {} }; // 4.56 (QA round 6): a reload carries on where you were
     } else {
       if (st.povQuest === "done" || st.povQuest === "skipped" || questStore() === "done") return;
-      S.quest = { i: 0, started: game.time, flags: {} };
+      S.quest = { i: Math.min(st.povQuestStep || 0, P.QUEST.length - 1), started: game.time, flags: {} };
     }
     questTick();
   }
@@ -1364,6 +1370,7 @@
     }
     if (ok) {
       q.i++;
+      if (q.kind !== "open") (game.settings || (game.settings = {}))[q.kind === "blob" ? "povBlobStep" : "povQuestStep"] = q.i;
       audio("chime");
       if (q.kind === "blob" && SB.Game.addSparks) SB.Game.addSparks(game, step.id === "share" ? 2 : 1, c); // every step of a blob's day pays a spark (feeding a friend, two)
       if (q.kind === "blob" && list[q.i] && list[q.i].id === "share") hungryFriend(game, c);
@@ -1385,6 +1392,7 @@
     if (f.chem.hunger < 0.7) f.chem.hunger = 0.7;
     SB.Creature.say(f, "so hungry…", game);
     S.quest.friend = f.id;
+    f.plan = null; f.action = null;
   }
   function questDone() {
     var game = S.game;
@@ -1552,7 +1560,12 @@
     }
   }
   // 4.56 (QA rounds 1-4: finding the goal was the top time sink): turn to face whatever the marker points at
-  P.goalPoint = function () { if (!S) return null; return S.goal || S.sniff || S.night || (S.quest && S.quest.target) || null; };
+  P.goalPoint = function () {
+    if (!S) return null;
+    var q = S.quest, fr = q && q.kind === "blob" && q.friend != null && P.questStep() && P.questStep().id === "share" ? SB.Game.byId(S.game, q.friend) : null;
+    if (fr && fr.alive && Sv().held(S.c)) return { x: fr.x, z: fr.z, y: fr.y + 1 }; // the friend where it is now, not where it was
+    return S.goal || S.sniff || S.night || (q && q.target) || null;
+  };
   P.faceGoal = function () { var t = P.goalPoint(); if (!t) return false; P.faceTo(t.x, t.z, -0.12); S.lookT = 0; return true; };
   P.recenter = function () { if (S) { S.pitch = -0.12; S.lookT = 0; } };
 
