@@ -349,7 +349,9 @@
         if (o.onBelt) { ry = o.rot; rz = 1.2; }
         setBase(o.x, y, o.z, ry, 1);
         // hd look: a drawn sprite instead of the mesh, when there is one (hd.js)
-        if (!(R.hd && SB.HD.item(o, o.x, y, o.z, s, o.data.rotten ? [0.55, 0.6, 0.4] : null, ext[1]))) part("i:" + o.kind, 0, 0, 0, 0, rx, rz, s, s, s, o.data.rotten ? [0.55, 0.6, 0.4] : null, ext);
+        // art-1130: animals in first person are small voxel models (voxel.js VX.critter), not cards
+        if (def.an && cam.pov && o.heldBy == null && SB.Voxel && SB.Voxel.critter && SB.Voxel.critter(o, def, o.x, y, o.z, t)) { /* drawn */ }
+        else if (!(R.hd && SB.HD.item(o, o.x, y, o.z, s, o.data.rotten ? [0.55, 0.6, 0.4] : null, ext[1]))) part("i:" + o.kind, 0, 0, 0, 0, rx, rz, s, s, s, o.data.rotten ? [0.55, 0.6, 0.4] : null, ext);
         // 4.36: a pet in a hat (wardrobe3.js)
         var ph = o.data.hat && SB.Wear && SB.Wear.HATS[o.data.hat];
         if (ph) part(ph[1] === "band" ? "p:ring" : "p:cone", 0, (o.r || 0.15) * 1.7 * s, 0, 0, 0, 0, 0.09, ph[1] === "band" ? 0.5 : 0.15, 0.09, c01(SB.Wear.rgb(ph[2])), EXT);

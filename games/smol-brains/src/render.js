@@ -323,9 +323,9 @@
 
   var VS_PT = [
     "attribute vec3 aPos; attribute vec4 aCol; attribute float aSize;",
-    "uniform mat4 uVP; uniform float uPx;",
+    "uniform mat4 uVP; uniform float uPx; uniform float uPovPx;", // uPovPx (art-1130): first person, buffer px per unit at distance 1
     "varying vec4 vCol;",
-    "void main() { vCol = aCol; gl_Position = uVP * vec4(aPos, 1.0); gl_PointSize = max(1.0, aSize * uPx); }"
+    "void main() { vCol = aCol; gl_Position = uVP * vec4(aPos, 1.0); gl_PointSize = uPovPx > 0.0 ? clamp(aSize * uPovPx / max(gl_Position.w, 0.05), 1.0, 48.0) : max(1.0, aSize * uPx); }"
   ].join("\n");
   var FS_PT = [
     PREC,
@@ -1220,12 +1220,14 @@
     if (povTo === 1) povAdj = 1; // in: adjusted from the first frame (K-0037/K-0039: dim and murky at the start)
     povAdj = snap || !(dt > 0) ? povTo : povAdj + (povTo - povAdj) * (1 - Math.exp(-dt / 1.5));
     if (povAdj > 0.002) {
-      var dk = (Math.max(env.night, oc * 0.6) * 1.3 + 0.3) * povAdj, add = [0.1, 0.11, 0.17]; // a smol's eyes: a lift by day too
+      // a smol's eyes: a lift by day too. art-1130: by day the lift is warm daylight bounce, not blue (the blue lift
+      // gave first person a lilac cast the sky view never had); it cools toward moonlight as night falls
+      var dk = (Math.max(env.night, oc * 0.6) * 1.3 + 0.3) * povAdj, add = SB.mixC([0.12, 0.115, 0.09], [0.1, 0.11, 0.17], SB.clamp01(env.night * 1.4));
       env.sky = env.sky.map(function (v, i) { return v + dk * add[i]; });
       env.gnd = env.gnd.map(function (v, i) { return v + dk * add[i] * 0.5; });
     }
     if (SB.Wilds && SB.Wilds.env) SB.Wilds.env(env, povAdj); // a night in a body is properly dark (wilds.js)
-    if (R.hd) SB.HD.env(env); // hd look: warmer sun, cooler shadows
+    if (R.hd) { SB.HD.env(env); if (povAdj > 0.002 && SB.HD.povEnv) SB.HD.povEnv(env, povAdj); } // hd look: warmer sun, cooler shadows (and first person's cozy daylight, art-1130)
     else if (R.voxel) SB.Vox.env(env); // voxel look: golden hour
     if (SB.Threats && SB.Threats.env) SB.Threats.env(env); // disasters tint the sky
     if (env.flash > 0) {
@@ -1361,7 +1363,7 @@
       lightCols[li * 3] = L[4] * nk; lightCols[li * 3 + 1] = L[5] * nk; lightCols[li * 3 + 2] = L[6] * nk;
     }
 
-    if (R.voxel && T) drawShadowMap(); // the sun's shadow map first
+    if ((R.voxel || (R.hd && cam.pov)) && T) drawShadowMap(); // the sun's shadow map first (art-1130: hd first person too: soft shade under trees and huts)
     var P = ensurePost();
     gl.bindFramebuffer(gl.FRAMEBUFFER, P ? P.fb : null);
     gl.viewport(0, 0, BW, BH);
@@ -1487,7 +1489,7 @@
   function drawShadowMap() {
     var was = shadow && shadow.on;
     if (shadow) shadow.on = false;
-    if (!R.voxel || !quality.fx || quality.shadows === false || !T) return;
+    if (!(R.voxel || (R.hd && cam.pov)) || !quality.fx || quality.shadows === false || !T) return;
     var sd = env.sunDir, k = SB.clamp01((sd[1] - 0.08) / 0.2) * (1 - env.night * 0.75) * (1 - SB.clamp01(env.cloud * 0.9 + env.rain) * 0.6);
     var half, cx, cz;
     if (cam.pov) { half = 30; cx = cam.eye[0] + cam.fwdXZ[0] * 18; cz = cam.eye[2] + cam.fwdXZ[1] * 18; }
@@ -1521,7 +1523,7 @@
     for (i = 0; i < list.length; i++) {
       var L = list[i].lod[list[i].drawStep || 1] || list[i].lod[1] || list[i].lod[2] || list[i].lod[4];
       if (!L) continue;
-      GL.attribs(ctx, L.buf, [[sh.pT.a.aPos, 3]], SB.Vox.STRIDE, 0);
+      GL.attribs(ctx, L.buf, [[sh.pT.a.aPos, 3]], R.voxel ? SB.Vox.STRIDE : TSTRIDE, 0);
       gl.drawArrays(gl.TRIANGLES, 0, L.count);
     }
     GL.resetAttribs(ctx);

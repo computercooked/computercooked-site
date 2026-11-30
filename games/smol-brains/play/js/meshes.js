@@ -266,7 +266,10 @@ b.push().translate(0.32,0.26,0.12).scale(0.4,0.31,0.4).blob(1,0.25,seed+1,0.5).p
 b.shadeY(null).smoothShade(false);
 for(var i=0;i<8;i++){
 var a=i*2.2+seed,ph=0.25+(i%3)*0.28,rr=0.6*Math.cos(ph)+0.03,y=0.33+0.44*Math.sin(ph)+0.02;
-b.color(i%3?0x4a34c8:0x6b4fe6).push().translate(Math.cos(a)*rr,y,Math.sin(a)*rr*0.95).scale(0.095).sphere(0).pop();
+var bx=Math.cos(a)*rr,bz=Math.sin(a)*rr*0.95,ta=a+1.3;
+b.color(i%3?0x4a34c8:0x6b4fe6).push().translate(bx,y,bz).scale(0.07).sphere(0).pop();
+b.color(i%3?0x5a40d8:0x7a5cf0).push().translate(bx+Math.cos(ta)*0.075,y-0.03,bz+Math.sin(ta)*0.075).scale(0.06).sphere(0).pop();
+b.color(0x3e2cb0).push().translate(bx-Math.sin(ta)*0.07,y-0.035,bz+Math.cos(ta)*0.07).scale(0.055).sphere(0).pop();
 }
 b.color(0xd8d0ff).push().translate(Math.cos(seed)*0.42,0.66,Math.sin(seed)*0.32).scale(0.04).sphere(0).pop();
 return b.finish();

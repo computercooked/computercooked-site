@@ -86,6 +86,15 @@ env.sun=[env.sun[0]*(1+0.16*day),env.sun[1]*(1+0.06*day),env.sun[2]*(1-0.08*day)
 env.sky=[env.sky[0]*(1-0.18*day),env.sky[1]*(1-0.15*day),env.sky[2]*(1-0.04*day)];
 env.fog=SB.mixC(env.fog,[env.fog[0]*1.06,env.fog[1]*1.0,env.fog[2]*0.9],day*0.6);
 };
+HD.POV_HAZE=[0.78,0.86,0.93];
+HD.povEnv=function(env,k){
+var day=(1-env.night)*k,mid=day*(1-SB.clamp01(env.cloud*0.8+env.rain));
+var warm=SB.clamp01((env.sun[0]-env.sun[2])*1.4-0.2);
+env.fog=SB.mixC(env.fog,HD.POV_HAZE,mid*0.55*(1-warm*0.6));
+env.gnd=SB.mixC(env.gnd,[0.3,0.34,0.2],day*0.45);
+env.sky=SB.mixC(env.sky,[0.55,0.63,0.78],day*0.25);
+env.sun=[env.sun[0]*(1+0.05*day),env.sun[1]*(1+0.03*day),env.sun[2]*(1-0.04*day)];
+};
 var slowT=0;
 HD.adapt=function(perf,dt,quality){
 if(!quality.fx||quality.fxPinned){slowT=0;return;}
@@ -139,7 +148,7 @@ var FS_COMP=[PREC,
 "  float l = dot(c, vec3(0.299, 0.587, 0.114));",
 "  c = mix(vec3(l), c, uGrade.x);",
 "  c = (c - 0.5) * uGrade.y + 0.5;",
-"  c *= mix(vec3(0.96, 0.95, 1.02), vec3(1.04, 1.0, 0.92), smoothstep(0.15, 0.75, l));",
+"  c *= mix(mix(vec3(0.96, 0.95, 1.02), vec3(0.97, 0.98, 0.99), uGrade.z), vec3(1.04, 1.0, 0.92), smoothstep(0.15, 0.75, l));",
 "  vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * uVig.x;",
 "  if (uVig.y > 0.5) c = uVig.y > 1.5 ? vec3(coc(vUv)) : texture2D(uBlur, vUv).rgb;",
 "  gl_FragColor = vec4(c, 1.0);",
@@ -215,12 +224,14 @@ gl.activeTexture(gl.TEXTURE0);
 var night=env.night;
 gl.uniform1f(pc.u.uFx,fx?1:0);
 if(R.voxel)gl.uniform4f(pc.u.uGrade,1.08,1.06,0,0.75+night*0.5);
+else if(cam.pov)gl.uniform4f(pc.u.uGrade,1.06,1.04,1,0.5+night*0.4);
 else gl.uniform4f(pc.u.uGrade,1.0,1.05,0,0.5+night*0.4);
 gl.uniform2f(pc.u.uVig,0.45,HD.debug||0);
 quadDraw(gl,ctx,pc);
 if(R.perf)R.perf.draws+=fx?(cam.pov?5:3):1;
 };
 var IS=13,inst=new Float32Array(IS*64),n=0,holder={},quad=null,prog=null,pp={};
+HD.POV_SPRITE_MAX=56;
 HD.item=function(o,x,y,z,s,tint,glow){
 if(!itemsTex||!itemIdx)return false;
 var e=itemIdx.items[o.kind];
@@ -229,7 +240,10 @@ var cam=R.camera,cs=R.canvasSize(),ppu=cs.h/(2*cam.halfH);
 var def=SB.KINDS[o.kind],r=def?def.r:0.15;
 if(cam.pov){ppu=R.ppuAt(x,y+0.1,z);if(!ppu||ppu>cam.povK/0.3)return true;}
 var want=ppu*r*2.6*s,size,k;
-if(cam.pov){size=want<14?12:want<26?16:32;k=want/size;}
+if(cam.pov){
+if(want>HD.POV_SPRITE_MAX)return false;
+size=want<14?12:want<26?16:32;k=want/size;
+}
 else if(want<14){size=12;k=want<7?Math.max(0.5,want/12):1;}
 else if(want<30){size=16;k=1;}
 else{size=32;k=Math.max(1,Math.min(2,Math.floor(want/32+0.2)));}

@@ -106,6 +106,19 @@
     env.fog = SB.mixC(env.fog, [env.fog[0] * 1.06, env.fog[1] * 1.0, env.fog[2] * 0.9], day * 0.6);
   };
 
+  // art-1130: first person by day reads like a cozy farm morning, the same island the sky view shows: a clean
+  // pale-blue haze on the horizon (distant hills go soft blue, not lilac), warm green bounce light off the grass
+  // and a honey key light. Dawn and dusk keep their own colours; night is untouched.
+  HD.POV_HAZE = [0.78, 0.86, 0.93];
+  HD.povEnv = function (env, k) {
+    var day = (1 - env.night) * k, mid = day * (1 - SB.clamp01(env.cloud * 0.8 + env.rain));
+    var warm = SB.clamp01((env.sun[0] - env.sun[2]) * 1.4 - 0.2); // how golden the hour already is (dawn, dusk)
+    env.fog = SB.mixC(env.fog, HD.POV_HAZE, mid * 0.55 * (1 - warm * 0.6));
+    env.gnd = SB.mixC(env.gnd, [0.3, 0.34, 0.2], day * 0.45); // bounce off the meadow
+    env.sky = SB.mixC(env.sky, [0.55, 0.63, 0.78], day * 0.25);
+    env.sun = [env.sun[0] * (1 + 0.05 * day), env.sun[1] * (1 + 0.03 * day), env.sun[2] * (1 - 0.04 * day)];
+  };
+
   // quality fallback: if the soft focus and glow are on and frames stay slow (under ~25 fps for 4 s), turn them
   // off for this visit (unless the player switched them on in settings). The tiles and sprites stay.
   var slowT = 0;
@@ -168,7 +181,7 @@
     "  float l = dot(c, vec3(0.299, 0.587, 0.114));",
     "  c = mix(vec3(l), c, uGrade.x);",                                // a little more colour
     "  c = (c - 0.5) * uGrade.y + 0.5;",                               // and contrast
-    "  c *= mix(vec3(0.96, 0.95, 1.02), vec3(1.04, 1.0, 0.92), smoothstep(0.15, 0.75, l));", // lilac shadows, honey highlights
+    "  c *= mix(mix(vec3(0.96, 0.95, 1.02), vec3(0.97, 0.98, 0.99), uGrade.z), vec3(1.04, 1.0, 0.92), smoothstep(0.15, 0.75, l));", // lilac shadows, honey highlights (first person, uGrade.z: neutral shadows, art-1130)
     "  vec2 q = vUv - 0.5; c *= 1.0 - dot(q, q) * uVig.x;",            // soft vignette
     "  if (uVig.y > 0.5) c = uVig.y > 1.5 ? vec3(coc(vUv)) : texture2D(uBlur, vUv).rgb;", // SB.HD.debug: 1 = the blur, 2 = focus
     "  gl_FragColor = vec4(c, 1.0);",
@@ -252,6 +265,7 @@
     var night = env.night;
     gl.uniform1f(pc.u.uFx, fx ? 1 : 0);
     if (R.voxel) gl.uniform4f(pc.u.uGrade, 1.08, 1.06, 0, 0.75 + night * 0.5); // voxel: a richer grade, the Lantern and eyes bloom
+    else if (cam.pov) gl.uniform4f(pc.u.uGrade, 1.06, 1.04, 1, 0.5 + night * 0.4); // art-1130: first person a touch richer, shadows neutral
     else gl.uniform4f(pc.u.uGrade, 1.0, 1.05, 0, 0.5 + night * 0.4);
     gl.uniform2f(pc.u.uVig, 0.45, HD.debug || 0);
     quadDraw(gl, ctx, pc);
@@ -262,6 +276,7 @@
   // Called by bodies.js for each item it would draw as a 3D mesh. Returns false (draw the mesh) for things
   // with no sprite (critters, the pod, plushies) or before the art has arrived.
   var IS = 13, inst = new Float32Array(IS * 64), n = 0, holder = {}, quad = null, prog = null, pp = {};
+  HD.POV_SPRITE_MAX = 56;
   HD.item = function (o, x, y, z, s, tint, glow) {
     if (!itemsTex || !itemIdx) return false;
     var e = itemIdx.items[o.kind];
@@ -271,7 +286,12 @@
     if (cam.pov) { ppu = R.ppuAt(x, y + 0.1, z); if (!ppu || ppu > cam.povK / 0.3) return true; }
     // how tall it should be in art pixels; a native sprite size when it's close to one (crisp), else scaled
     var want = ppu * r * 2.6 * s, size, k;
-    if (cam.pov) { size = want < 14 ? 12 : want < 26 ? 16 : 32; k = want / size; }
+    if (cam.pov) {
+      // art-1130: past about twice its biggest painting, a sprite is a blurry card filling your view: up close in
+      // first person the thing is drawn as its little 3D model instead (sharp edges, lit like everything round it)
+      if (want > HD.POV_SPRITE_MAX) return false;
+      size = want < 14 ? 12 : want < 26 ? 16 : 32; k = want / size;
+    }
     else if (want < 14) { size = 12; k = want < 7 ? Math.max(0.5, want / 12) : 1; }
     else if (want < 30) { size = 16; k = 1; }
     else { size = 32; k = Math.max(1, Math.min(2, Math.floor(want / 32 + 0.2))); }
