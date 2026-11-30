@@ -35,7 +35,7 @@ async function mockApi(ctx, opts) {
       if (m === "GET") return route.fulfill({ json: st.account ? { save: { data: st.account.data, updated_at: st.account.t, bytes: 1, version: null } } : { save: null } });
       if (m === "PUT") {
         const b = JSON.parse(route.request().postData() || "{}");
-        st.puts.push({ t: b.updated_at, wname: b.data && b.data.wname, wid: b.data && b.data.wid, day: b.data && Math.floor((b.data.time || 0) / 600) + 1 });
+        st.puts.push({ t: b.updated_at, wname: b.data && b.data.wname, wid: b.data && b.data.wid, day: b.data && Math.floor((b.data.time || 0) / 1200) + 1 });
         if (!st.account || b.updated_at > st.account.t) st.account = { data: b.data, t: b.updated_at }; // server keeps the newer copy
         return route.fulfill({ json: { ok: true } });
       }
@@ -127,7 +127,7 @@ async function waitBody(p, ms) { const t = Date.now(); while (Date.now() - t < m
 
     // 5. signed-in player, fresh device, account already has an island
     console.log("5. signed in on a new device, account already has an island");
-    const acct = JSON.parse(fixture); acct.wname = "ACCOUNT ISLAND"; acct.wid = "wACCOUNT"; acct.time = 600 * 9; acct.savedAt = Date.now() - 3600e3;
+    const acct = JSON.parse(fixture); acct.wname = "ACCOUNT ISLAND"; acct.wid = "wACCOUNT"; acct.time = 1200 * 9; acct.savedAt = Date.now() - 3600e3;
     ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     let api = await mockApi(ctx, { account: { data: acct, t: Date.now() - 3600e3 } });
     p = await ctx.newPage(); errs = watch(p); let dialogs = []; p.on("dialog", d => { dialogs.push(d.message()); d.dismiss(); });
@@ -143,14 +143,33 @@ async function waitBody(p, ms) { const t = Date.now(); while (Date.now() - t < m
     console.log("6. signed in, account newer than this device");
     ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
     const older = JSON.parse(fixture); older.savedAt = Date.now() - 7200e3;
+    const sameAcct = Object.assign({}, acct, { wid: older.wid, wname: older.wname }); // the same island, played further on another device
     await ctx.addInitScript((s) => { if (!localStorage.getItem("qa-seeded")) { localStorage.setItem("smolbrains-save-v2", s); localStorage.setItem("qa-seeded", "1"); } }, JSON.stringify(older));
-    api = await mockApi(ctx, { account: { data: acct, t: Date.now() - 60e3 } });
+    api = await mockApi(ctx, { account: { data: sameAcct, t: Date.now() - 60e3 } });
     p = await ctx.newPage(); dialogs = []; p.on("dialog", d => { dialogs.push(d.message()); d.accept(); });
     await p.goto(PLAY); await p.waitForTimeout(4000);
     const c6 = p.getByText("▶ continue").first(); if (await c6.count()) await c6.click();
-    await p.waitForTimeout(12000);
+    // accepting reloads the page onto the account copy; continue again from the title if it shows
+    await p.waitForEvent("load", { timeout: 40000 }).catch(() => {});
+    await p.waitForTimeout(5000);
+    const c6r = p.getByText("▶ continue").first(); if (await c6r.count()) await c6r.click();
+    await p.waitForTimeout(10000);
     const s6 = await state(p);
-    check("signed in, account newer: the game asks, then loads the account island", dialogs.length > 0 && s6.wid === "wACCOUNT", { dialogs, wid: s6.wid, accountNow: api.account && api.account.data && api.account.data.wid, puts: api.puts.length });
+    const day6 = await p.evaluate(() => SB.Game.current ? Math.floor(SB.Game.current.time / SB.DAY_LENGTH) + 1 : 0);
+    check("signed in, same island further on another device: the game asks, then loads the newer copy", dialogs.length > 0 && s6.wid === older.wid && day6 >= 10, { dialogs, wid: s6.wid, day: day6, accountNow: api.account && api.account.data && api.account.data.wid, puts: api.puts.length });
+    await ctx.close();
+
+    // 6b. signed in, the account holds a DIFFERENT island than this device: the player is asked, and saying no keeps both
+    console.log("6b. signed in, account holds a different island");
+    ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+    await ctx.addInitScript((s) => { if (!localStorage.getItem("qa-seeded")) { localStorage.setItem("smolbrains-save-v2", s); localStorage.setItem("qa-seeded", "1"); } }, JSON.stringify(older));
+    api = await mockApi(ctx, { account: { data: acct, t: Date.now() - 60e3 } });
+    p = await ctx.newPage(); dialogs = []; p.on("dialog", d => { dialogs.push(d.message()); d.dismiss(); });
+    await p.goto(PLAY); await p.waitForTimeout(4000);
+    const c6b = p.getByText("▶ continue").first(); if (await c6b.count()) await c6b.click();
+    await p.waitForTimeout(15000);
+    const s6b = await state(p);
+    check("signed in, different island: asks, and saying no keeps this island and leaves the account island alone", dialogs.length > 0 && s6b.wid === older.wid && api.account.data.wid === "wACCOUNT", { dialogs, wid: s6b.wid, accountNow: api.account.data.wid });
     await ctx.close();
   } catch (e) { report.notes.push("runner error: " + e.message); console.log("runner error", e); }
   await b.close();
